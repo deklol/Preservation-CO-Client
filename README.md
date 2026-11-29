@@ -40,17 +40,48 @@ Want to play the full client? **[Try it on the Preservation CO server](https://p
 
 ## Build and run
 
-You need a **Conquer Online 5065 installation**, Rust 1.95 or newer, and Visual Studio C++ Build Tools with the Windows SDK. Tested on Windows x64.
+You need a **Conquer Online 5065 installation**. The preferred local workflow uses
+Windows 11, PowerShell and Docker Desktop with Linux containers; Rust and the
+Windows cross linker run inside the dedicated 5065 image. Windows x64 is the
+primary target. Linux builds and headless checks are supported; graphical Linux
+validation remains open.
 
-[Download the 5065 client files](https://mega.nz/#!lVwQyJBZ!mIe5uRJu0SZGJQloky0l0kfbxRkT8UmrzYU7Z4Rb7Hg) and extract them into `C:\Conquer5065`. That folder must directly contain `ini`, `map`, `data.wdf` and `c3.wdf`, not another folder containing them. Keep these files separate from this source project.
+[Download the 5065 client files](https://mega.nz/#!lVwQyJBZ!mIe5uRJu0SZGJQloky0l0kfbxRkT8UmrzYU7Z4Rb7Hg) and extract them into `assets/5065`. That folder must directly contain `ini`, `map`, `data.wdf` and `c3.wdf`, not another folder containing them. The installation stays inside this checkout under ignored assets/5065; it is excluded from source packages.
+
+Build in Docker and launch the exported Rust executable natively on Windows:
+
+```powershell
+./scripts/windows/verify.ps1 -BuildImage -Action BuildWindows
+./scripts/windows/run.ps1 -AssetsPath 'assets/5065'
+```
+
+The default build exports `dist/windows-x64/debug/conquer-sandbox.exe`. Add
+`-Configuration Release` to both commands for release output. The original loader
+and server are not needed for the current offline sandbox. See the
+[tool guide](docs/tools.md) for checks, Linux builds and reference tools.
+
+The upstream native development route requires Rust 1.95 or newer plus Visual
+Studio C++ Build Tools and the Windows SDK. Coding agents in this workspace use
+the Docker workflow above.
 
 ```sh
 git clone https://github.com/deklol/Preservation-CO-Client.git
 cd Preservation-CO-Client
-cargo run --release --locked -- --assets "C:\Conquer5065"
+cargo run --release --locked -- --assets "assets/5065"
 ```
 
-If you extract somewhere else, replace `C:\Conquer5065` in the command with that folder's full path.
+For developer references, use the import workflow in [agent workflow](docs/agent-workflow.md).
+Normal commands use repository-local copies and preserve the original folders.
+
+On Debian, Ubuntu, Fedora, Arch or Bazzite:
+
+```sh
+bash scripts/linux/verify.sh tests --build-image
+bash scripts/linux/verify.sh build-linux
+bash scripts/linux/run.sh
+```
+
+See [Linux setup](docs/linux.md) for runtime libraries, Docker/Podman and Bazzite guidance.
 
 ## Controls
 
@@ -92,7 +123,23 @@ Credit in your README or credits screen is appreciated, but Apache 2.0 also allo
 
 ```sh
 cargo test --workspace --locked
-cargo run --release --locked -- --assets "C:\Conquer5065" --check-assets
+cargo run --release --locked -- --assets "assets/5065" --check-assets
 ```
 
-Run `./tools/package-source.ps1` to create a source ZIP in `dist/`. No game assets or build files are packaged.
+Run `./scripts/windows/package-source.ps1` to create a source ZIP in `dist/`. No game assets or build files are packaged.
+
+For Docker verification on Windows, run `./scripts/windows/verify.ps1 -BuildImage -Action Tests`.
+See the [5065 rewrite audit](docs/5065-audit.md) for original-client findings, reusable
+format-tool references, asset inventories, DAT checks and REA investigation commands.
+
+## Tools and coding agents
+
+- [Project and reference tools](docs/tools.md): commands, outputs, local path setup and compatibility limits.
+- [Coding agent workflow](docs/agent-workflow.md): setup for ChatGPT/Codex, Claude Code, Gemini CLI and Cursor.
+- [Shared agent instructions](AGENTS.md): project scope, Docker requirements, reference boundaries and completion checks.
+
+`CLAUDE.md`, `GEMINI.md` and `.cursor/rules/project.mdc` point to the shared
+instructions. Platform scripts are in `scripts/windows/` and `scripts/linux/`;
+portable utilities are in `tools/client-tools/`. All default inputs are inside
+this checkout. Copied game/server/reference files remain ignored and excluded
+from source packages.
