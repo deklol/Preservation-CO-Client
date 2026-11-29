@@ -1,0 +1,12 @@
+[package]
+name = "client-tools"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+sandbox-data.workspace = true
+image.workspace = true
+serde_json = "1.0"
+zip = { version = "9.9.0", default-features = false }

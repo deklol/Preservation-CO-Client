@@ -1,7 +1,7 @@
 # Source: @digitalm1nd on x.com / _dek on Discord — Preservation Conquer project — https://discord.gg/CvKPXEHYRY
 [workspace]
 resolver = "3"
-members = ["crates/sandbox-data", "crates/sandbox"]
+members = ["crates/sandbox-data", "crates/sandbox", "tools/client-tools"]
 default-members = ["crates/sandbox"]
 
 [workspace.package]
