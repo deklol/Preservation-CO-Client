@@ -2,6 +2,7 @@
 pub mod audio;
 pub mod c3;
 mod content;
+pub mod dat;
 pub mod ini;
 pub mod map;
 mod reader;
