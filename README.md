@@ -26,13 +26,14 @@
 
 ## What's here
 
-This is a small part of my Preservation Conquer client, shared for people who want to learn or build their own. It loads an empty Twin City locally as `dek`.
+This fork starts at a native offline login and character-creation preview, then loads an empty Twin City locally with the chosen name and body.
 
 - Map and character rendering, equipment, shadows and nameplates
 - Walking, running, jumping and collision
 - Movement sounds
 - Original minimap with a player marker, zoom and expand controls
 - Readers for the original client files
+- Native login, dynamic Server.dat groups/servers, creation and timed loading previews
 
 **This is the skeleton, not the full client.** There is no server connection, combat, skill system, effects or game windows. Game assets are not included.
 
@@ -54,6 +55,12 @@ Build in Docker and launch the exported Rust executable natively on Windows:
 ./scripts/windows/verify.ps1 -BuildImage -Action BuildWindows
 ./scripts/windows/run.ps1 -AssetsPath 'assets/5065'
 ```
+
+Prepare the original static UI artwork using the Windows or Linux instructions
+in [frontend preview](docs/frontend-preview.md). No Flash runtime is required.
+Use any nonempty preview credentials: login, 3.5 seconds loading, character
+creation, then another loading screen and Twin City. This does not use the server.
+Use `-Scene` (Linux `--scene`) to open the scene directly.
 
 The default build exports `dist/windows-x64/debug/conquer-sandbox.exe`. Add
 `-Configuration Release` to both commands for release output. The original loader
@@ -85,6 +92,10 @@ See [Linux setup](docs/linux.md) for runtime libraries, Docker/Podman and Bazzit
 
 ## Controls
 
+The window title shows average FPS and frame time, refreshed every half-second.
+These measure frames submitted for presentation over wall time, including frame
+pacing/waits; they are not GPU-only timings. Skipped surface frames are not counted.
+
 | Input | Action |
 | --- | --- |
 | Left click or hold | Move |
@@ -92,8 +103,14 @@ See [Linux setup](docs/linux.md) for runtime libraries, Docker/Podman and Bazzit
 | `/` | Toggle run/walk |
 | Shift + click | Turn |
 | Space | Stop after the current step or jump |
-| Escape | Exit |
+| F6 | Cycle render cap: 30, 60, 144, display rate |
+| F2 in world | Return to the login preview |
+| Escape | Login: confirm exit; creation: Back; world: open exit dialog |
 | Minimap buttons | Toggle crop/full-map view and expand/collapse |
+
+Movement uses a fixed simulation clock with interpolated rendering. Walk/run
+step durations come from the selected original animation clips. See the
+[timing audit and remaining fidelity limits](docs/movement-timing.md).
 
 Edit `character.ini` and rebuild to change the local character. Use `--help` for launch options. Layered PUX maps are not supported.
 
@@ -135,8 +152,17 @@ format-tool references, asset inventories, DAT checks and REA investigation comm
 ## Tools and coding agents
 
 - [Project and reference tools](docs/tools.md): commands, outputs, local path setup and compatibility limits.
+- [REA 7.0.0](docs/rea.md): pinned analysis container, local upstream docs and agent workflow snapshot.
+- [Native GM/PM commands](docs/server-admin.md) and [prison diagnosis](docs/server-prison.md): the private original-server lab.
+- [Skills and class equipment](docs/server-catalog.md): weapon proficiencies, all native magic types and level caps, maximum-level Super items and upgraded grant commands.
+- [Final fixed class attributes](docs/attribute-points.md): non-reborn class baselines and free points above the fixed-stat cap.
+- [Repo server baseline](server/README.md): SQL-first fresh setups preserving the configured character and inventory; [monster-name audit](docs/monster-names.md).
+- [Protocol investigation](docs/protocol.md): native client/server analysis, offline crypto/framing checks and remaining integration gates.
 - [Coding agent workflow](docs/agent-workflow.md): setup for ChatGPT/Codex, Claude Code, Gemini CLI and Cursor.
 - [Shared agent instructions](AGENTS.md): project scope, Docker requirements, reference boundaries and completion checks.
+- [5065 compatibility target](docs/compatibility-target.md): frozen input identity, known content gaps and comparison cases.
+- [Original-server lab](docs/server-lab.md): identified builds, disposable test copies and network-isolated startup evidence.
+- [Login, creation and loading reference](docs/login-ui-reference.md): original Flash design evidence for a native Rust UI, without a Flash runtime.
 
 `CLAUDE.md`, `GEMINI.md` and `.cursor/rules/project.mdc` point to the shared
 instructions. Platform scripts are in `scripts/windows/` and `scripts/linux/`;

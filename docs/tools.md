@@ -1,8 +1,83 @@
 # Tools and platform scripts
 
+`ui-assets.ps1` / `ui-assets.sh` prepare static original login/creation artwork
+under assets/ui/5065 using Rust extraction, transparent FFDec button/component and timeline
+exports and an offline FFmpeg decode of the embedded logo video.
+No Flash runtime runs in the rewritten game. See [native frontend preview](frontend-preview.md)
+for setup, local transitions, F2 replay, --scene and interaction PNG output.
+
+`market.ps1` / `market.sh` wrap the Rust NPC review, placement patch, map/spawn
+checks and collision-asset bundle. See [Market corrections](market-npcs.md) for
+source priority, unresolved identities and the combined SQL/map migration.
+`server-baseline.ps1 -Action Promote` / `server-baseline.sh promote` archive the
+old verified payload and activate a completed new baseline for fresh setups.
+
+The [protocol investigation](protocol.md) documents offline REA findings and
+Rust verification. `protocol.ps1` / `protocol.sh` validate saved greetings or
+decrypted packet envelopes without a running VM. The Windows-only
+`protocol-capture.ps1` is an optional, explicitly selected original-client
+experiment; it is not part of normal rewritten-client launch or validation.
+
+Use `protocol.ps1 -Action Packet -Profile <context>` or `protocol.sh packet
+<context> INPUT REPORT` for one plaintext packet without its footer. The Rust
+`inspect-packet` command validates the [native field catalog](protocol-packets.md),
+preserves unknown fields and redacts creation credentials. Reports stay private.
+
+Native reference administration and English text are documented in
+[server commands](server-admin.md) and [English localization](server-english.md).
+The [SQL-first server baseline](../server/README.md) replaces copied CQ database
+files as the seed for new prepared runtimes. `server-baseline.ps1` /
+`server-baseline.sh` prepare it or build a new version using complete database
+round-trip fingerprints. Current player data is retained on ordinary startup.
+`import-monster-reference.ps1` / `.sh` explicitly copy only the needed 5721
+reference files into this repo. Rust `review-monsters` compares IDs/stats and
+spawn geography; `patch-monster-names` writes guarded SQL and a change audit.
+Windows-only `export-native-server.ps1` and `guest-native-export.ps1` capture
+the prepared live VM, restart its writers and perform a one-use authenticated
+transfer. The Rust receiver/unpacker bounds sizes, verifies hashes and rejects
+unexpected archive entries. Exports and SQL containing players stay private.
+The [skill/equipment catalog](server-catalog.md) includes every recovered native
+magic type and maximum stored level, proficiency IDs and class equipment sets.
+`admin-catalog` in the Rust client-tools binary reads bounded native TSV exports,
+the original binary MagicType table and decrypted itemtype data; it writes
+Markdown plus native grant-action SQL without changing a character.
+`server-catalog.ps1` / `server-catalog.sh` run the isolated read-only export and
+the same Rust generator. See the server command guide for invocation and checks.
+Windows-only guest helpers `guest-native-rescue.ps1`, `guest-native-settings.ps1`
+and `guest-native-equipment.ps1` are scoped to the prepared Hyper-V native lab:
+respectively back up/move the PM fixture, persist the requested punishment flag,
+and install validated grant actions. They are not Linux server/runtime tools.
+`guest-native-progress.ps1` inspects or backs up and repairs the specific PM
+fixture's CPs, level and attributes. Its current target and source checks are in
+[the fixed-attribute reference](attribute-points.md); it is an explicit guest
+maintenance action, not part of ordinary tool verification or game startup.
+`server-english.ps1` / `server-english.sh` export a disposable database, prepare
+Rust translation jobs, run optional offline inference, and build guarded patches.
+Hyper-V staging/application is Windows-only. These tools do not enable networking
+in the offline Rust game.
+
 All maintained platform scripts are under scripts/windows/ or scripts/linux/.
 Portable utilities are implemented once in [client-tools](../tools/client-tools/Cargo.toml).
 Original inputs and research snapshots are copied inside this repository.
+
+See [original-client desktop research](original-client-vm.md) for private Rust
+payload packaging, Hyper-V inspection/staging, guest diagnostics, screenshot
+decoding and the experimental application-local Flash launcher. These are
+reference tools; the rewritten client does not embed Flash.
+
+[Reference-session scope](reference-session.md) explains why the original client
+needs a server for creation/loading captures, the native same-VM workflow,
+admin/admin fixture, bounded Rust account/relay tools and their validation limits.
+
+The [Rust reference hook](reference-hook.md) routes the original 5065 client's
+connections to the same-VM server while keeping its Flash pages. Build it with
+scripts/windows/reference-hook.ps1 or scripts/linux/reference-hook.sh; Hyper-V
+staging/control is Windows-only. It is separate from the native Rust game.
+
+Owner MP4 references can be indexed with scripts/windows/reference-video.ps1 or
+scripts/linux/reference-video.sh and tools/video/Dockerfile. They write bounded
+frame/contact-sheet evidence under private-validation. See
+[recording identities, observations and commands](login-ui-reference.md#owner-recordings).
 
 ## Layout and first steps
 
@@ -12,7 +87,7 @@ Original inputs and research snapshots are copied inside this repository.
 | scripts/linux/ | Bash equivalents for Debian, Ubuntu, Fedora, Arch and Bazzite |
 | tools/client-tools/ | Rust importer, reference checker, asset/DAT auditors, ZIP writer and REA JSON validator |
 | tools/Dockerfile.rust | Rust 1.95, Linux libraries and Windows GNU/MSVC target support |
-| tools/rea/Dockerfile | Pinned REA 6.10.1, Ghidra 12.2, Java, Node and archive-inspection environment |
+| tools/rea/Dockerfile | Pinned REA/rea-agents 7.0.0, Ghidra 12.2, Java, Node and archive-inspection environment |
 | tools/source-package.txt | Explicit public source-package allowlist |
 | assets/5065/ | Imported original game installation, ignored |
 | references/ | Imported tools/source/server/archive/cache inputs, ignored |
@@ -26,6 +101,15 @@ convenience variables derived entirely from this checkout; they contain no
 machine-specific source paths.
 
 ## Verification and builds
+
+Original Flash design inspection is development-only; the rewritten client uses
+native Rust UI and does not embed Flash. See [login, creation and loading references](login-ui-reference.md)
+for scripts/windows/flash.ps1, scripts/linux/flash.sh and the pinned tool image.
+
+The explicitly started legacy-server harness is described in [server lab](server-lab.md).
+Use scripts/windows/server-lab.ps1 or scripts/linux/server-lab.sh to inspect,
+build its separate image, prepare a new private copy and observe startup. These
+actions are separate from the normal Rust verification workflow.
 
 | Task | Windows PowerShell | Linux Bash |
 | --- | --- | --- |
@@ -79,6 +163,31 @@ and Escape exits. character.ini is compiled into the executable.
 
 ## Asset and content utilities
 
+### Frozen reference baseline
+
+Use [the compatibility target](compatibility-target.md) for the authoritative
+corpus fingerprint, known gaps and original/rewrite comparison cases.
+
+| Task | Windows | Linux |
+| --- | --- | --- |
+| Initial full installation snapshot | ./scripts/windows/baseline.ps1 -Action Snapshot | bash scripts/linux/baseline.sh snapshot |
+| Verify unchanged reference | ./scripts/windows/baseline.ps1 -Action Verify | bash scripts/linux/baseline.sh verify |
+
+Both wrappers build the Rust utility in the container and run it natively to avoid
+slow per-file container bind-mount IO. Defaults are assets/5065 and
+private-validation/baselines/5065-original.json. Use -AssetsPath/-Manifest on
+Windows or --assets/--manifest on Linux for other repository-local paths.
+The manifest's parent is created for snapshots; existing manifests are never
+overwritten. Close the original client/patcher and keep files quiescent. Verification
+hashes every file again and fails on missing, changed or added files; it does not
+silently repair or delete anything. Keep full manifests private and preserve the
+public fingerprint in docs/compatibility-target.md.
+
+Direct commands: `client-tools reference-snapshot <installation> <manifest.json>`
+and `client-tools reference-verify <installation> <manifest.json>`.
+
+### Existing asset checks
+
 | Task | Windows | Linux |
 | --- | --- | --- |
 | Existing smoke check for all four bodies | ./scripts/windows/verify.ps1 -Action CheckAssets | bash scripts/linux/verify.sh check-assets |
@@ -101,7 +210,7 @@ package-source and validate-evidence. Run its --help for direct usage.
 - sandbox_data::dat is the reusable classic byte transform. File extensions do
   not select a universal DAT codec. Binary MagicType.dat and plaintext Server.dat
   must not be passed through it indiscriminately.
-- CheckAssets exercises selected movement/pose, character texture, movement-audio
+- CheckAssets decodes the original frontend music/UI clips and exercises selected movement/pose, character texture, movement-audio
   and available minimap content. It does not prove rendering or live login.
 
 ## REA
@@ -123,12 +232,17 @@ bash scripts/linux/rea.sh decompile --query 0x004e34ce
 
 The default input is assets/5065/Conquer.exe. Select another local binary with
 -BinaryPath / --binary. Actions Analyze/analyze, Search/search, Trace/trace and
-Decompile/decompile use Ghidra; Imports/imports reads PE imports directly.
+Decompile/decompile, Function/function and Xrefs/xrefs use Ghidra;
+Imports/imports reads PE imports directly. Function returns a complete dossier
+including instructions; Xrefs accepts an address, while Trace searches literals.
 Search is literal. For advanced regex, mapping, instruction, bulk-export or
-archive work use the [REA CLI](https://github.com/morluto/rea/blob/main/docs/getting-started/cli.md)
+archive work use the [REA 7.0.0 CLI](https://github.com/morluto/rea/blob/rea-agents-7.0.0/docs/getting-started/cli.md)
 inside the local image. Addresses above belong to the executable in the audit.
 
-The image is preservation-co-rea:6.10.1 and its maintained recipe is here.
+The image is preservation-co-rea:7.0.0 and its maintained recipe is here.
+The `rea` and `rea-agents` commands come from the same pinned npm package.
+See [REA version and local documentation](rea.md) for the release identity,
+offline docs/workflow snapshot and version-specific evidence paths.
 If references/tool-downloads/ghidra_12.2.zip is absent, Image downloads the pinned
 official archive through a container; the Dockerfile verifies SHA256 before use.
 No image build uses another local repository.
@@ -191,6 +305,35 @@ required. A build, headless asset check, screenshot and real server session are
 different results.
 
 ## Verified repository-local workflow
+
+`server-baseline.ps1 -Action Refresh` and `server-baseline.sh refresh` rebuild a
+current-state SQL baseline without applying patches. They restore twice, compare
+all row/schema fingerprints, and preserve the verified Market assets only when
+the live capture matches. Promotion archives the preceding baseline. Windows
+Prepare/native packaging defaults use the active manifest hash in the directory
+name, preserving old preparations. See [the server baseline guide](../server/README.md).
+The Windows export helper verifies creature readiness after restart and supports
+`control-private-vm.ps1 -Action NativeExportResume` for transferring the latest
+already completed snapshot after a transfer/restart failure. Resume checks every
+payload hash; it does not take a fresh capture. Inspect its captured timestamp
+before promoting. The temporary receiver/firewall rule is cleaned up with the
+export helper's Status action after receipt, or Stop on cancellation/failure.
+
+The Windows-only Hyper-V desktop launcher is installed with
+`scripts/windows/stage-server-shortcut.ps1` from an administrator host shell.
+It copies versioned repo helpers into the prepared Win8.1Pro32bit guest and
+creates **Lab Server** on its desktop. `guest-server-desktop.ps1` checks service
+identity, routing, account/game readiness and punishment-off; it retains live
+player data. `guest-native-vip.ps1` is separate one-time account maintenance,
+with backup and SQL read-back. See [desktop startup](server-prison.md#desktop-startup-in-the-prepared-vm).
+`guest-native-creatures.ps1` verifies the creature service's connection at both
+endpoints and can restart only a disconnected prepared NpcServer. The maintained
+bootstrap waits for the game listener and desktop READY requires that connection.
+`control-private-vm.ps1 -Action NativeWorld [-Page 1]` provides read-only spawn
+counts/reference checks and service connections/logs. VIP=6 in the account
+database does not implement the later patch 5072 in-game VIP services in 5065.
+There is no Linux equivalent for controlling this Windows Hyper-V guest;
+portable lab/container scripts remain under `scripts/linux/`.
 
 The reorganized workspace passed 51 tests (48 client/data tests plus three tool
 regressions), formatting, Clippy with warnings denied and the Windows MSVC type

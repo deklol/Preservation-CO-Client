@@ -2,7 +2,9 @@
 
 Start with [AGENTS.md](../AGENTS.md), [the tool guide](tools.md) and
 [the audit and roadmap](5065-audit.md). The project is a Rust rewrite in progress;
-its current executable is an offline scene.
+its current executable is an offline login/creation preview followed by a scene.
+See [frontend preview](frontend-preview.md) for artwork preparation, transitions
+and direct scene startup. It does not yet connect to a server.
 
 ## ChatGPT Claude Gemini and Cursor
 
@@ -35,8 +37,12 @@ This workspace already contains the imported references:
 | references/conquer/emulators/ | Selected emulator source trees |
 | references/conquer/Loader.rar | Original loader archive for static inspection |
 | references/felixco/ | Selected Scene, DAT, map, launcher and research sources |
-| references/tool-downloads/ | Cached Ghidra archive for the local analysis image |
+| references/tool-downloads/ | Cached pinned Ghidra, REA, FFDec and translation-model archives |
+| references/tool-docs/rea/7.0.0/ | Verified upstream REA docs and published agent workflow snapshot |
 | private-validation/ | Local logs, captures, inventories and REA evidence |
+| references/recordings/ | Owner-supplied videos copied locally for UI/animation comparisons; private, excluded from packaging |
+| references/felixco/monster-reference-5721/ | Imported monster definitions, spawns and source context; no sibling-checkout runtime dependency |
+| server/baseline/ | Verified SQL baseline and English resources; player-bearing SQL/resources are local private payloads |
 
 All three input/evidence roots are ignored and excluded from source packaging.
 Do not depend on the original folders outside this repository.
@@ -95,6 +101,9 @@ game runs in a native desktop session. Builds do not certify every distro.
 ## Work and completion
 
 1. Read relevant source and git status. Define a concrete observable result.
+   For original/rewrite comparisons, follow [the compatibility contract](compatibility-target.md)
+   and verify the frozen installation with baseline.ps1 -Action Verify or
+   bash scripts/linux/baseline.sh verify before recording a session.
 2. Use local reference copies to resolve format/protocol questions.
 3. Make a focused change and preserve unrelated work.
 4. Run the relevant platform checks. Rust behavioral changes need workspace

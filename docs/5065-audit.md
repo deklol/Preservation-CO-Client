@@ -22,7 +22,7 @@ gameplay compatibility. There is no defensible completion percentage yet.
 | Map loading | DMap, flat puzzles, terrain sprites and fixed scenes | Layered PUX rendering, extra puzzle layers, portals, map effects and region behavior |
 | Rendering | Textured sprites, CPU character transforms, depth ordering, reusable GPU vertex buffer | Original material behavior, animated transparency/visibility/texture keys, effect rendering, representative Windows screenshot comparisons |
 | Audio | Cached local movement sounds | Ambient map sounds, region music, combat/effect sounds, remote sources, settings and volume controls |
-| Interface | Minimap, name/guild/health labels, basic controls | Login/creation, chat/input/IME, HUD, inventory/equipment, skills, NPC dialogs, shops, warehouse, trade, team, guild, friends, settings |
+| Interface | Native offline login/creation/loading preview with dynamic Server.dat catalog; minimap, name/guild/health labels, basic controls | Server-integrated login/creation, original animation/audio parity, chat/input/IME, HUD, inventory/equipment, skills, NPC dialogs, shops, warehouse, trade, team, guild, friends, settings |
 | Items and progression | Visual equipment from the local profile | Item instances, attributes, currencies, inventory transactions, stats, XP, proficiency, skills and status effects |
 | Combat and magic | Absent | Targeting, input commands, server result application, projectiles, attack/cast timing, damage presentation, death/revive |
 | Persistence and launch | Command-line asset path and compiled profile | Runtime preferences, account/server selection, packaging and Windows launch behavior |
@@ -87,12 +87,14 @@ and a linked MSVC executable remain separate validation tasks.
    uploads per frame, and add a texture memory budget. Measure frame times and
    cache residency with crowded scenes before choosing batching or GPU skinning.
 
-5. **Simulation currently follows redraw timing.**
-   `main.rs` ticks the local player on redraw, and `Player::tick` discards elapsed
-   time above 100 ms. This keeps a pause bounded, but can slow local movement
-   relative to wall time after a stall. Before networking, give simulation its own
-   clock and bounded catch-up policy, then reconcile to server state. Test focus
-   loss, frame stalls, corrections during jumps, and map changes.
+5. **Simulation uses a fixed clock with bounded catch-up.**
+   The local simulation now advances in 10 ms steps, with render interpolation
+   and held-input/audio updates inside the simulation loop. Ordinary stalls up
+   to one second retain elapsed time; longer gaps and focus changes follow the
+   suspension policy in [the timing audit](movement-timing.md). Walk/run cadence
+   uses the loaded foot clips rather than hardcoded speed constants. Networking
+   still needs server reconciliation, jump corrections and map-change handling;
+   these timing checks do not establish complete original-client speed parity.
 
 6. **Preserve intentional original behavior.**
    Both C3 transform implementations select the first positive bone influence.
@@ -315,12 +317,26 @@ replace the Rust client's intentionally tested first-positive-influence rule.
 
 1. **Define the exact compatibility target.** Freeze reference hashes and assets,
    inventory confirmed 5065 features, and define behavior and visual comparisons.
+   See [the stage-1 contract](compatibility-target.md) for the frozen corpus,
+   known gaps, comparison cases and original-capture acceptance procedure.
+   Target definition is complete; paired original/rewrite results remain pending.
 2. **Establish the server environments.** Verify the TQ server revision, configure
    isolated original-client/server tests, and prepare repeatable Rust fixtures.
    Assess the production server foundation without implementing its security yet.
+   See [the server lab](server-lab.md) for identified builds, emulated account
+   provenance, isolated startup/schema evidence and remaining compatibility gates.
+   The native VM now has an original-client creation/world/TwinCity recording;
+   see [the UI evidence](login-ui-reference.md#owner-recordings). This is reference
+   interoperability, not networking implemented in the Rust rewrite.
 3. **Finish protocol and encryption verification.** Record original sessions and
    verify authentication, field layouts, cipher vectors, IV direction, DH encoding
    and framing. Track observed behavior separately from emulator assumptions.
+   See [the protocol investigation](protocol.md): paired native handshake/IV/
+   framing analysis and four offline greeting vectors are verified. Full
+   post-exchange session validation remains pending; the current work prioritizes
+   offline REA rather than further automated original-client runs.
+   The [native packet catalog](protocol-packets.md) adds explicit account/game
+   type-1052 contexts and constructor-checked creation, walk and action layouts.
 4. **Build the Rust networking foundation.** Implement the legacy session state
    machine, partial reads/writes, bounded buffers, validation, timeouts, recording
    and replay. Keep transport replaceable for the later modern endpoint.
@@ -339,6 +355,8 @@ replace the Rust client's intentionally tested first-positive-influence rule.
 10. **Build the original interface and input behavior.** Cover login, HUD, chat,
     text input, inventory/equipment, skills, dialogs, shops, warehouse, trading,
     social windows, tooltips, shortcuts and settings.
+    Recreate the original Flash login/group/server, creation and loading behavior
+    natively in Rust without embedding Flash; see [the UI reference](login-ui-reference.md).
 11. **Implement items and progression.** Apply server-confirmed inventory,
     equipment, item transactions, upgrades, attributes, XP, proficiency and skills.
 12. **Implement combat and effects.** Cover targeting, attacks, spells, timing,
@@ -404,9 +422,12 @@ uses no container network, and retains separate hash-keyed 5065 checkpoints:
 ./scripts/windows/rea.ps1 -BinaryPath 'assets/5065/Conquer.exe' -Action Decompile -Query 0x004e34ce
 ```
 
-Read [REA's official documentation](https://github.com/morluto/rea/blob/main/README.md)
+Read [REA 7.0.0's documentation](https://github.com/morluto/rea/blob/rea-agents-7.0.0/README.md)
 for the CLI/provider model. Keep raw decompilation and game files in ignored local
 storage; the report and tools contain no bundled game assets.
+The maintained toolchain has since moved to REA/rea-agents 7.0.0; see
+[the current tool guide](rea.md). Earlier analysis observations above remain
+attributed to 6.10.1 rather than being relabeled as fresh 7.0.0 evidence.
 
 ## Verification results
 
