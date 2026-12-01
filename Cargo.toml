@@ -21,3 +21,7 @@ bytemuck = { version = "1.24", features = ["derive"] }
 
 [profile.release]
 strip = "debuginfo"
+
+# Keep debug symbols/assertions while optimizing the native animation compositor.
+[profile.dev.package.conquer-sandbox]
+opt-level = 2

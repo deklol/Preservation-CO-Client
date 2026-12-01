@@ -5,15 +5,45 @@ use crate::motion_math::*;
 use std::{
     cmp::Reverse,
     collections::{BinaryHeap, HashMap, VecDeque},
+    time::Duration,
 };
 
 struct Segment {
     start: [f32; 2],
     target: [f32; 2],
-    elapsed: f32,
-    duration: f32,
+    elapsed: Duration,
+    duration: Duration,
     peak: f32,
     jump: bool,
+}
+#[derive(Clone, Copy)]
+pub struct Pose {
+    pub position: [f32; 2],
+    pub height: f32,
+    pub facing: f32,
+    pub action: Action,
+    pub progress: Option<f32>,
+    instance: u64,
+}
+impl Pose {
+    pub fn interpolate(previous: Self, current: Self, alpha: f32) -> Self {
+        let alpha = alpha.clamp(0.0, 1.0);
+        let mix = |a: f32, b: f32| a + (b - a) * alpha;
+        Self {
+            position: [0, 1].map(|axis| mix(previous.position[axis], current.position[axis])),
+            height: mix(previous.height, current.height),
+            progress: if previous.instance == current.instance && previous.action == current.action
+            {
+                previous
+                    .progress
+                    .zip(current.progress)
+                    .map(|(a, b)| mix(a, b))
+            } else {
+                current.progress
+            },
+            ..current
+        }
+    }
 }
 pub struct Player {
     pub position: [f32; 2],
@@ -23,11 +53,19 @@ pub struct Player {
     pub action: Action,
     pub action_instance: u64,
     right_foot: bool,
+    step_durations: [Duration; 4],
     route: VecDeque<[i32; 2]>,
     segment: Option<Segment>,
 }
 impl Player {
-    pub fn new(map: &Map, spawn: Option<[i32; 2]>) -> Result<Self, String> {
+    pub fn new(
+        map: &Map,
+        spawn: Option<[i32; 2]>,
+        step_durations: [Duration; 4],
+    ) -> Result<Self, String> {
+        if step_durations.iter().any(Duration::is_zero) {
+            return Err("Movement clip has zero duration".into());
+        }
         let spawn = spawn
             .or_else(|| {
                 let center = [map.data.width as i32 / 2, map.data.height as i32 / 2];
@@ -56,6 +94,7 @@ impl Player {
             action: Action::Idle,
             action_instance: 0,
             right_foot: false,
+            step_durations,
             route: VecDeque::new(),
             segment: None,
         })
@@ -69,7 +108,17 @@ impl Player {
     pub fn progress(&self) -> Option<f32> {
         self.segment
             .as_ref()
-            .map(|s| (s.elapsed / s.duration).clamp(0.0, 1.0))
+            .map(|s| (s.elapsed.as_secs_f32() / s.duration.as_secs_f32()).clamp(0.0, 1.0))
+    }
+    pub fn pose(&self) -> Pose {
+        Pose {
+            position: self.position,
+            height: self.height,
+            facing: self.facing,
+            action: self.action,
+            progress: self.progress(),
+            instance: self.action_instance,
+        }
     }
     pub fn stop(&mut self) {
         self.route.clear();
@@ -106,8 +155,8 @@ impl Player {
         self.segment = Some(Segment {
             start: self.position,
             target,
-            elapsed: 0.0,
-            duration: motion.duration.as_secs_f32(),
+            elapsed: Duration::ZERO,
+            duration: motion.duration,
             peak: motion.peak_screen_pixels,
             jump: true,
         });
@@ -120,7 +169,10 @@ impl Player {
         }
     }
     pub fn tick(&mut self, dt: f32) {
-        let mut remaining = dt.clamp(0.0, 0.1);
+        if !dt.is_finite() || dt <= 0.0 {
+            return;
+        }
+        let mut remaining = Duration::from_secs_f32(dt.min(1.0));
         loop {
             if self.segment.is_none() {
                 if let Some(target) = self.route.pop_front() {
@@ -138,8 +190,8 @@ impl Player {
                     self.segment = Some(Segment {
                         start: self.position,
                         target,
-                        elapsed: 0.0,
-                        duration: step_duration(self.running).as_secs_f32(),
+                        elapsed: Duration::ZERO,
+                        duration: self.step_durations[self.action.index() - 1],
                         peak: 0.0,
                         jump: false,
                     });
@@ -152,7 +204,8 @@ impl Player {
             let used = remaining.min(segment.duration - segment.elapsed);
             segment.elapsed += used;
             remaining -= used;
-            let progress = (segment.elapsed / segment.duration).min(1.0);
+            let progress =
+                (segment.elapsed.as_secs_f32() / segment.duration.as_secs_f32()).min(1.0);
             self.position = [
                 segment.start[0] + (segment.target[0] - segment.start[0]) * progress,
                 segment.start[1] + (segment.target[1] - segment.start[1]) * progress,
@@ -162,7 +215,7 @@ impl Player {
             } else {
                 0.0
             };
-            if progress >= 1.0 {
+            if segment.elapsed >= segment.duration {
                 self.position = segment.target;
                 self.height = 0.0;
                 self.segment = None;
@@ -265,6 +318,153 @@ fn route(
 #[cfg(test)]
 mod tests {
     use super::*;
+    fn straight_route(running: bool) -> Player {
+        Player {
+            position: [0.0, 0.0],
+            facing: 0.0,
+            running,
+            height: 0.0,
+            action: Action::Idle,
+            action_instance: 0,
+            right_foot: false,
+            step_durations: [
+                Duration::from_millis(525),
+                Duration::from_millis(525),
+                Duration::from_millis(200),
+                Duration::from_millis(200),
+            ],
+            route: (1..=100).map(|x| [x, 0]).collect(),
+            segment: None,
+        }
+    }
+    #[test]
+    fn equal_elapsed_time_moves_the_same_distance_at_different_frame_rates() {
+        for running in [false, true] {
+            for fps in [30, 60, 144, 240] {
+                let mut player = straight_route(running);
+                for _ in 0..fps * 4 {
+                    player.tick(1.0 / fps as f32);
+                }
+                let expected = if running { 20.0 } else { 4.0 / 0.525 };
+                assert!(
+                    (player.position[0] - expected).abs() < 0.001,
+                    "running={running}, fps={fps}, x={}",
+                    player.position[0]
+                );
+            }
+        }
+    }
+    #[test]
+    fn stalled_frames_and_invalid_time_do_not_distort_movement() {
+        let mut player = straight_route(true);
+        player.tick(0.25);
+        assert!((player.position[0] - 1.25).abs() < 0.0001);
+        for dt in [f32::NAN, f32::INFINITY, -1.0, 0.0] {
+            player.tick(dt);
+        }
+        assert!((player.position[0] - 1.25).abs() < 0.0001);
+    }
+    #[test]
+    fn paired_foot_actions_use_their_own_authored_durations() {
+        let mut player = straight_route(true);
+        player.step_durations[2] = Duration::from_millis(150);
+        player.step_durations[3] = Duration::from_millis(250);
+        player.tick(0.15);
+        assert!((player.position[0] - 1.0).abs() < 0.0001);
+        assert_eq!(player.action, Action::RunRight);
+        player.tick(0.25);
+        assert!((player.position[0] - 2.0).abs() < 0.0001);
+        assert_eq!(player.action, Action::RunLeft);
+        assert_eq!(player.action_instance, 3);
+    }
+    #[test]
+    fn mixed_actions_and_held_restarts_are_independent_of_render_batches() {
+        use crate::simulation_clock::{STEP, SimulationClock};
+        let mut reference = None;
+        for fps in [5u64, 30, 60, 144, 240] {
+            let mut player = straight_route(false);
+            player.route.clear();
+            let mut clock = SimulationClock::default();
+            let mut previous = Duration::ZERO;
+            let mut ticks = 0;
+            let mut events = Vec::new();
+            let mut last_action = (player.action, player.action_instance);
+            for frame in 1..=fps * 6 {
+                let now = Duration::from_nanos(frame * 1_000_000_000 / fps);
+                for _ in 0..clock.advance(now - previous) {
+                    player.running = (100..200).contains(&ticks);
+                    if !player.moving() {
+                        if !(200..450).contains(&ticks) {
+                            if ticks >= 450 {
+                                player.face([player.cell()[0], 1]);
+                            }
+                            player.route.push_back([player.cell()[0] + 1, 0]);
+                        } else if ticks < 400 {
+                            player.action = Action::Jump;
+                            player.action_instance += 1;
+                            player.segment = Some(Segment {
+                                start: player.position,
+                                target: [player.position[0] + 4.0, 0.0],
+                                elapsed: Duration::ZERO,
+                                duration: Duration::from_millis(500),
+                                peak: 60.0,
+                                jump: true,
+                            });
+                        }
+                    }
+                    player.tick(STEP.as_secs_f32());
+                    let action = (player.action, player.action_instance);
+                    if action != last_action {
+                        events.push((
+                            ticks,
+                            action,
+                            player.position[0].to_bits(),
+                            player.height.to_bits(),
+                        ));
+                        last_action = action;
+                    }
+                    ticks += 1;
+                }
+                previous = now;
+            }
+            assert_eq!(ticks, 600);
+            assert!(events.iter().any(|e| e.1.0 == Action::WalkLeft));
+            assert!(events.iter().any(|e| e.1.0 == Action::RunLeft));
+            assert!(events.iter().any(|e| e.1.0 == Action::Jump));
+            assert!(events.iter().any(|e| e.1.0 == Action::Idle));
+            let result = (
+                events,
+                player.position[0].to_bits(),
+                player.facing.to_bits(),
+            );
+            if let Some(reference) = &reference {
+                assert_eq!(&result, reference, "fps={fps}");
+            } else {
+                reference = Some(result);
+            }
+        }
+    }
+    #[test]
+    fn presentation_interpolates_position_without_blending_different_actions() {
+        let mut player = straight_route(false);
+        player.tick(0.01);
+        let before = player.pose();
+        player.tick(0.01);
+        let after = player.pose();
+        let middle = Pose::interpolate(before, after, 0.5);
+        assert!(
+            (middle.position[0] - (before.position[0] + after.position[0]) * 0.5).abs() < 0.00001
+        );
+        assert!(middle.progress.unwrap() > before.progress.unwrap());
+        let next = Pose {
+            progress: Some(0.0),
+            instance: after.instance + 1,
+            action: Action::Jump,
+            ..after
+        };
+        assert_eq!(Pose::interpolate(after, next, 0.5).progress, Some(0.0));
+        assert_eq!(Pose::interpolate(after, next, 0.5).action, Action::Jump);
+    }
     #[test]
     fn routes_around_wall() {
         let open = |p: [i32; 2]| {

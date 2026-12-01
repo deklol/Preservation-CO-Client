@@ -1,9 +1,10 @@
 // Source: @digitalm1nd on x.com / _dek on Discord — Preservation Conquer project — https://discord.gg/CvKPXEHYRY
+use crate::weapon_effects::Blend;
 use crate::{
     assets::{Assets, Result},
     character::Character,
     map::Map,
-    movement::Player,
+    movement::Pose,
 };
 use std::{
     collections::{HashMap, HashSet},
@@ -16,11 +17,13 @@ use winit::window::Window;
 struct Vertex {
     position: [f32; 3],
     uv: [f32; 2],
+    opacity: f32,
 }
 struct Draw {
     texture: String,
     vertices: Vec<Vertex>,
     depth_test: bool,
+    blend: Blend,
     sort_depth: f32,
 }
 
@@ -29,6 +32,7 @@ struct Texture {
     size: [f32; 2],
 }
 pub struct Renderer {
+    zoom: crate::scene_zoom::SceneZoom,
     surface: wgpu::Surface<'static>,
     device: wgpu::Device,
     queue: wgpu::Queue,
@@ -36,6 +40,8 @@ pub struct Renderer {
     layout: wgpu::BindGroupLayout,
     sprites: wgpu::RenderPipeline,
     actor: wgpu::RenderPipeline,
+    additive: wgpu::RenderPipeline,
+    color_additive: wgpu::RenderPipeline,
     depth: wgpu::TextureView,
     vertex_buffer: wgpu::Buffer,
     vertex_capacity: u64,
@@ -43,6 +49,9 @@ pub struct Renderer {
     missing: HashSet<String>,
     minimap: Option<crate::minimap::Minimap>,
     minimap_map: Option<u32>,
+    front_revision: Option<u64>,
+    world_dialog_revision: Option<u64>,
+    server_name: String,
 }
 impl Renderer {
     pub async fn new(window: Arc<Window>) -> Result<Self> {
@@ -93,7 +102,7 @@ impl Renderer {
             bind_group_layouts: &[Some(&layout)],
             immediate_size: 0,
         });
-        let pipeline = |actor| {
+        let pipeline = |actor, blend: Blend| {
             device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
                 label: None,
                 layout: Some(&pipeline_layout),
@@ -102,9 +111,9 @@ impl Renderer {
                     entry_point: Some("vertex_main"),
                     compilation_options: Default::default(),
                     buffers: &[Some(wgpu::VertexBufferLayout {
-                        array_stride: 20,
+                        array_stride: 24,
                         step_mode: wgpu::VertexStepMode::Vertex,
-                        attributes: &wgpu::vertex_attr_array![0=>Float32x3,1=>Float32x2],
+                        attributes: &wgpu::vertex_attr_array![0=>Float32x3,1=>Float32x2,2=>Float32],
                     })],
                 },
                 fragment: Some(wgpu::FragmentState {
@@ -113,7 +122,25 @@ impl Renderer {
                     compilation_options: Default::default(),
                     targets: &[Some(wgpu::ColorTargetState {
                         format: config.format,
-                        blend: Some(wgpu::BlendState::ALPHA_BLENDING),
+                        blend: Some(match blend {
+                            Blend::Alpha => wgpu::BlendState::ALPHA_BLENDING,
+                            _ => wgpu::BlendState {
+                                color: wgpu::BlendComponent {
+                                    src_factor: if blend == Blend::ColorAdditive {
+                                        wgpu::BlendFactor::Src
+                                    } else {
+                                        wgpu::BlendFactor::SrcAlpha
+                                    },
+                                    dst_factor: wgpu::BlendFactor::One,
+                                    operation: wgpu::BlendOperation::Add,
+                                },
+                                alpha: wgpu::BlendComponent {
+                                    src_factor: wgpu::BlendFactor::Zero,
+                                    dst_factor: wgpu::BlendFactor::One,
+                                    operation: wgpu::BlendOperation::Add,
+                                },
+                            },
+                        }),
                         write_mask: wgpu::ColorWrites::ALL,
                     })],
                 }),
@@ -123,7 +150,7 @@ impl Renderer {
                 },
                 depth_stencil: Some(wgpu::DepthStencilState {
                     format: wgpu::TextureFormat::Depth32Float,
-                    depth_write_enabled: Some(actor),
+                    depth_write_enabled: Some(actor && blend == Blend::Alpha),
                     depth_compare: Some(if actor {
                         wgpu::CompareFunction::LessEqual
                     } else {
@@ -137,8 +164,10 @@ impl Renderer {
                 cache: None,
             })
         };
-        let sprites = pipeline(false);
-        let actor = pipeline(true);
+        let sprites = pipeline(false, Blend::Alpha);
+        let actor = pipeline(true, Blend::Alpha);
+        let additive = pipeline(true, Blend::Additive);
+        let color_additive = pipeline(true, Blend::ColorAdditive);
         let depth = depth(&device, &config);
         let vertex_capacity = 4096;
         let vertex_buffer = device.create_buffer(&wgpu::BufferDescriptor {
@@ -155,6 +184,8 @@ impl Renderer {
             layout,
             sprites,
             actor,
+            additive,
+            color_additive,
             depth,
             vertex_buffer,
             vertex_capacity,
@@ -162,6 +193,10 @@ impl Renderer {
             missing: HashSet::new(),
             minimap: None,
             minimap_map: None,
+            front_revision: None,
+            world_dialog_revision: None,
+            server_name: "Local preview".into(),
+            zoom: crate::scene_zoom::SceneZoom::default(),
         })
     }
     pub fn resize(&mut self, width: u32, height: u32) {
@@ -172,6 +207,13 @@ impl Renderer {
         self.config.height = height;
         self.surface.configure(&self.device, &self.config);
         self.depth = depth(&self.device, &self.config);
+    }
+    pub fn set_server_name(&mut self, name: &str) -> Result<()> {
+        if self.server_name != name || !self.textures.contains_key("@build") {
+            self.upload("@build", crate::labels::build_banner(name)?);
+            self.server_name = name.to_owned();
+        }
+        Ok(())
     }
     fn texture(&mut self, assets: &mut Assets, path: &str) {
         if self.textures.contains_key(path) || self.missing.contains(path) {
@@ -246,12 +288,24 @@ impl Renderer {
             },
         );
     }
-    pub fn camera(&self, map: &Map, player: &Player) -> [f32; 2] {
-        let p = map.project(player.position);
+    pub fn camera(&self, map: &Map, position: [f32; 2]) -> [f32; 2] {
+        let p = map.project(position);
         [
             p[0] - self.config.width as f32 * 0.5,
             p[1] - self.config.height as f32 * 0.5,
         ]
+    }
+    pub fn scroll_zoom(&mut self, lines: f32) {
+        self.zoom.scroll(lines);
+    }
+    pub fn zoom_factor(&self) -> f32 {
+        self.zoom.factor()
+    }
+    pub fn unzoom_cursor(&self, position: [f32; 2]) -> [f32; 2] {
+        self.zoom.unzoom(
+            position,
+            [self.config.width as f32, self.config.height as f32],
+        )
     }
     pub fn minimap_pointer(&mut self, position: [f32; 2], down: bool) -> bool {
         self.minimap.as_mut().is_some_and(|minimap| {
@@ -267,10 +321,11 @@ impl Renderer {
         assets: &mut Assets,
         map: &Map,
         character: &Character,
-        player: &Player,
+        player: &Pose,
         time: f32,
-    ) -> Result<()> {
-        let camera = self.camera(map, player);
+        overlay: Option<(&image::RgbaImage, u64)>,
+    ) -> Result<bool> {
+        let camera = self.camera(map, player.position);
         let viewport = [self.config.width as f32, self.config.height as f32];
         let mut draws = Vec::new();
         for sprite in &map.sprites {
@@ -297,6 +352,7 @@ impl Renderer {
                 texture: path.clone(),
                 vertices: quad(p, size, viewport),
                 depth_test: false,
+                blend: Blend::Alpha,
                 sort_depth: sprite.depth,
             });
         }
@@ -340,13 +396,17 @@ impl Renderer {
                     viewport,
                 ),
                 depth_test: false,
+                blend: Blend::Alpha,
                 sort_depth: actor_depth - 0.01,
             });
         }
         for part in &character.parts {
+            if part.opacity(time) <= 0.0 {
+                continue;
+            }
             self.texture(assets, &part.texture);
             let vertices =
-                character.vertices(part, time, player.action, player.facing, player.progress());
+                character.vertices(part, time, player.action, player.facing, player.progress);
             let triangles = part
                 .mesh
                 .opaque_indices
@@ -361,6 +421,7 @@ impl Renderer {
                             viewport,
                         ),
                         uv,
+                        opacity: part.opacity(time),
                     }
                 })
                 .collect();
@@ -368,6 +429,41 @@ impl Renderer {
                 texture: part.texture.clone(),
                 vertices: triangles,
                 depth_test: true,
+                blend: part
+                    .effect
+                    .as_ref()
+                    .map_or(Blend::Alpha, |effect| effect.blend),
+                sort_depth: actor_depth,
+            });
+        }
+        for effect in &character.particles {
+            let vertices = character.particle_vertices(
+                effect,
+                time,
+                player.action,
+                player.facing,
+                player.progress,
+            );
+            if vertices.is_empty() {
+                continue;
+            }
+            self.texture(assets, &effect.texture);
+            draws.push(Draw {
+                texture: effect.texture.clone(),
+                vertices: vertices
+                    .into_iter()
+                    .map(|(p, uv, opacity)| Vertex {
+                        position: clip(
+                            [origin[0] + p[0], origin[1] + p[1]],
+                            (0.5 + p[2] * 0.0005).clamp(0.001, 0.999),
+                            viewport,
+                        ),
+                        uv,
+                        opacity,
+                    })
+                    .collect(),
+                depth_test: true,
+                blend: effect.timing.blend,
                 sort_depth: actor_depth,
             });
         }
@@ -382,15 +478,25 @@ impl Renderer {
                 viewport,
             ),
             depth_test: false,
+            blend: Blend::Alpha,
             sort_depth: f32::INFINITY,
         });
+        // Magnify only the scene around the player's ground position. HUD,
+        // minimap, cursors and dialogs below remain in window coordinates.
+        for draw in &mut draws {
+            for vertex in &mut draw.vertices {
+                vertex.position[0] *= self.zoom.factor();
+                vertex.position[1] *= self.zoom.factor();
+            }
+        }
         if !self.textures.contains_key("@build") {
-            self.upload("@build", crate::labels::build_banner()?);
+            self.upload("@build", crate::labels::build_banner(&self.server_name)?);
         }
         draws.push(Draw {
             texture: "@build".into(),
             vertices: quad([4.0, 3.0], self.textures["@build"].size, viewport),
             depth_test: false,
+            blend: Blend::Alpha,
             sort_depth: f32::INFINITY,
         });
         if self.minimap_map != Some(map.id) {
@@ -424,10 +530,47 @@ impl Renderer {
                     texture: item.texture.into(),
                     vertices,
                     depth_test: false,
+                    blend: Blend::Alpha,
                     sort_depth: f32::INFINITY,
                 });
             }
         }
+        if let Some((image, revision)) = overlay {
+            if self.world_dialog_revision != Some(revision) {
+                self.upload("@world-dialog", image.clone());
+                self.world_dialog_revision = Some(revision);
+            }
+            let rect = crate::world_dialog::panel(viewport);
+            draws.push(Draw {
+                texture: "@world-dialog".into(),
+                vertices: quad([rect[0], rect[1]], [rect[2], rect[3]], viewport),
+                depth_test: false,
+                blend: Blend::Alpha,
+                sort_depth: f32::INFINITY,
+            });
+        }
+        self.present(draws)
+    }
+    pub fn reset_character(&mut self) {
+        self.textures.remove("@label");
+    }
+    pub fn draw_front(&mut self, image: &image::RgbaImage, revision: u64) -> Result<bool> {
+        if self.front_revision != Some(revision) {
+            self.upload("@front", image.clone());
+            self.front_revision = Some(revision);
+        }
+        let viewport = [self.config.width as f32, self.config.height as f32];
+        let size = viewport;
+        let origin = [0.0, 0.0];
+        self.present(vec![Draw {
+            texture: "@front".into(),
+            vertices: quad(origin, size, viewport),
+            depth_test: false,
+            blend: Blend::Alpha,
+            sort_depth: 0.0,
+        }])
+    }
+    fn present(&mut self, mut draws: Vec<Draw>) -> Result<bool> {
         draws.sort_by(|a, b| a.sort_depth.total_cmp(&b.sort_depth));
         // All draw vertices share one growable GPU buffer. Creating one
         // buffer per draw every frame is disproportionately expensive on
@@ -472,10 +615,10 @@ impl Renderer {
             | wgpu::CurrentSurfaceTexture::Suboptimal(frame) => frame,
             wgpu::CurrentSurfaceTexture::Lost | wgpu::CurrentSurfaceTexture::Outdated => {
                 self.surface.configure(&self.device, &self.config);
-                return Ok(());
+                return Ok(false);
             }
             wgpu::CurrentSurfaceTexture::Timeout | wgpu::CurrentSurfaceTexture::Occluded => {
-                return Ok(());
+                return Ok(false);
             }
             wgpu::CurrentSurfaceTexture::Validation => {
                 return Err("Surface validation failed".into());
@@ -511,10 +654,11 @@ impl Renderer {
                 let Some(texture) = self.textures.get(&draw.texture) else {
                     continue;
                 };
-                pass.set_pipeline(if draw.depth_test {
-                    &self.actor
-                } else {
-                    &self.sprites
+                pass.set_pipeline(match draw.blend {
+                    Blend::Additive => &self.additive,
+                    Blend::ColorAdditive => &self.color_additive,
+                    Blend::Alpha if draw.depth_test => &self.actor,
+                    _ => &self.sprites,
                 });
                 pass.set_bind_group(0, &texture.bind, &[]);
                 pass.set_vertex_buffer(0, self.vertex_buffer.slice(..));
@@ -523,7 +667,7 @@ impl Renderer {
         }
         self.queue.submit([encoder.finish()]);
         self.queue.present(frame);
-        Ok(())
+        Ok(true)
     }
 }
 fn clip(p: [f32; 2], z: f32, viewport: [f32; 2]) -> [f32; 3] {
@@ -544,6 +688,7 @@ fn quad(p: [f32; 2], size: [f32; 2], viewport: [f32; 2]) -> Vec<Vertex> {
         .map(|i| Vertex {
             position: clip(points[i].0, 0.9, viewport),
             uv: points[i].1,
+            opacity: 1.0,
         })
         .to_vec()
 }

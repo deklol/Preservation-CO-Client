@@ -1,0 +1,5394 @@
+[
+    {
+        "id":  1,
+        "original_name":  "叫天鸡",
+        "name":  "Pheasant",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              1
+                          ],
+        "maps":  [
+                     1002
+                 ],
+        "exact_regions":  8,
+        "overlapping_regions":  8,
+        "lookface":  104,
+        "level":  1,
+        "life":  33
+    },
+    {
+        "id":  2,
+        "original_name":  "斑鸠王",
+        "name":  "Turtledove",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              2
+                          ],
+        "maps":  [
+                     1002
+                 ],
+        "exact_regions":  2,
+        "overlapping_regions":  2,
+        "lookface":  304,
+        "level":  7,
+        "life":  81
+    },
+    {
+        "id":  3,
+        "original_name":  "罗罗鸟",
+        "name":  "Robin",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3
+                          ],
+        "maps":  [
+                     1002,
+                     1523
+                 ],
+        "exact_regions":  3,
+        "overlapping_regions":  3,
+        "lookface":  132,
+        "level":  12,
+        "life":  183
+    },
+    {
+        "id":  4,
+        "original_name":  "幽冥鬼斧王",
+        "name":  "Apparition",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              4
+                          ],
+        "maps":  [
+                     1002
+                 ],
+        "exact_regions":  2,
+        "overlapping_regions":  2,
+        "lookface":  108,
+        "level":  17,
+        "life":  303
+    },
+    {
+        "id":  5,
+        "original_name":  "蹑空鬼斧王",
+        "name":  "Poltergeist",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              5
+                          ],
+        "maps":  [
+                     1002
+                 ],
+        "exact_regions":  2,
+        "overlapping_regions":  2,
+        "lookface":  108,
+        "level":  22,
+        "life":  548
+    },
+    {
+        "id":  6,
+        "original_name":  "翼蛇",
+        "name":  "WingedSnake",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              6
+                          ],
+        "maps":  [
+                     1011,
+                     1076,
+                     1523
+                 ],
+        "exact_regions":  3,
+        "overlapping_regions":  3,
+        "lookface":  203,
+        "level":  27,
+        "life":  667
+    },
+    {
+        "id":  7,
+        "original_name":  "土匪",
+        "name":  "Bandit",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              7
+                          ],
+        "maps":  [
+                     1011,
+                     1076
+                 ],
+        "exact_regions":  4,
+        "overlapping_regions":  4,
+        "lookface":  201,
+        "level":  32,
+        "life":  817
+    },
+    {
+        "id":  8,
+        "original_name":  "火鼠",
+        "name":  "Ratling",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8
+                          ],
+        "maps":  [
+                     1011,
+                     1076
+                 ],
+        "exact_regions":  2,
+        "overlapping_regions":  2,
+        "lookface":  202,
+        "level":  37,
+        "life":  999
+    },
+    {
+        "id":  9,
+        "original_name":  "火精灵",
+        "name":  "FireSpirit",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              9
+                          ],
+        "maps":  [
+                     1011,
+                     1076
+                 ],
+        "exact_regions":  4,
+        "overlapping_regions":  4,
+        "lookface":  202,
+        "level":  42,
+        "life":  1828
+    },
+    {
+        "id":  10,
+        "original_name":  "须猕猴",
+        "name":  "Macaque",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              10
+                          ],
+        "maps":  [
+                     1020,
+                     1075,
+                     1523
+                 ],
+        "exact_regions":  12,
+        "overlapping_regions":  12,
+        "lookface":  156,
+        "level":  47,
+        "life":  2199
+    },
+    {
+        "id":  11,
+        "original_name":  "巨臂猿",
+        "name":  "GiantApe",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              11
+                          ],
+        "maps":  [
+                     1020,
+                     1075
+                 ],
+        "exact_regions":  24,
+        "overlapping_regions":  24,
+        "lookface":  156,
+        "level":  52,
+        "life":  2643
+    },
+    {
+        "id":  12,
+        "original_name":  "天雷巨猿",
+        "name":  "ThunderApe",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              12
+                          ],
+        "maps":  [
+                     1020,
+                     1075
+                 ],
+        "exact_regions":  13,
+        "overlapping_regions":  13,
+        "lookface":  103,
+        "level":  57,
+        "life":  3184
+    },
+    {
+        "id":  13,
+        "original_name":  "蛇人",
+        "name":  "Snakeman",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              13
+                          ],
+        "maps":  [
+                     1020,
+                     1075
+                 ],
+        "exact_regions":  10,
+        "overlapping_regions":  10,
+        "lookface":  204,
+        "level":  62,
+        "life":  4771
+    },
+    {
+        "id":  14,
+        "original_name":  "沙怪",
+        "name":  "SandMonster",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              14
+                          ],
+        "maps":  [
+                     1000,
+                     1077
+                 ],
+        "exact_regions":  10,
+        "overlapping_regions":  10,
+        "lookface":  131,
+        "level":  67,
+        "life":  5760
+    },
+    {
+        "id":  15,
+        "original_name":  "锤山怪",
+        "name":  "HillMonster",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              15
+                          ],
+        "maps":  [
+                     1000,
+                     1077
+                 ],
+        "exact_regions":  4,
+        "overlapping_regions":  4,
+        "lookface":  105,
+        "level":  72,
+        "life":  7358
+    },
+    {
+        "id":  16,
+        "original_name":  "巨石怪",
+        "name":  "RockMonster",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              16
+                          ],
+        "maps":  [
+                     1000,
+                     1077
+                 ],
+        "exact_regions":  12,
+        "overlapping_regions":  12,
+        "lookface":  105,
+        "level":  77,
+        "life":  8459
+    },
+    {
+        "id":  17,
+        "original_name":  "鬼刃",
+        "name":  "BladeGhost",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              17
+                          ],
+        "maps":  [
+                     1000,
+                     1061,
+                     1077
+                 ],
+        "exact_regions":  22,
+        "overlapping_regions":  22,
+        "lookface":  200,
+        "level":  82,
+        "life":  11673
+    },
+    {
+        "id":  18,
+        "original_name":  "金臂鸟人",
+        "name":  "Birdman",
+        "score":  135,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              18
+                          ],
+        "maps":  [
+                     1015
+                 ],
+        "exact_regions":  3,
+        "overlapping_regions":  3,
+        "lookface":  205,
+        "level":  87,
+        "life":  13422
+    },
+    {
+        "id":  19,
+        "original_name":  "银羽鹰王",
+        "name":  "HawKing",
+        "score":  135,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              19
+                          ],
+        "maps":  [
+                     1013,
+                     1015
+                 ],
+        "exact_regions":  3,
+        "overlapping_regions":  3,
+        "lookface":  205,
+        "level":  92,
+        "life":  15432
+    },
+    {
+        "id":  20,
+        "original_name":  "土墓蝠",
+        "name":  "TombBat",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              20
+                          ],
+        "maps":  [
+                     1001,
+                     1016
+                 ],
+        "exact_regions":  8,
+        "overlapping_regions":  8,
+        "lookface":  206,
+        "level":  102,
+        "life":  24472
+    },
+    {
+        "id":  21,
+        "original_name":  "飞天鸡",
+        "name":  "FlyingRooster",
+        "score":  135,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              21
+                          ],
+        "maps":  [
+                     1002
+                 ],
+        "exact_regions":  2,
+        "overlapping_regions":  2,
+        "lookface":  304,
+        "level":  3,
+        "life":  33
+    },
+    {
+        "id":  22,
+        "original_name":  "宝蓝鸠",
+        "name":  "BlueCooer",
+        "score":  135,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              22
+                          ],
+        "maps":  [
+                     1002,
+                     1523
+                 ],
+        "exact_regions":  3,
+        "overlapping_regions":  3,
+        "lookface":  304,
+        "level":  10,
+        "life":  81
+    },
+    {
+        "id":  23,
+        "original_name":  "卜卜鸟",
+        "name":  "GameBird",
+        "score":  135,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              23
+                          ],
+        "maps":  [
+                     1002
+                 ],
+        "exact_regions":  2,
+        "overlapping_regions":  2,
+        "lookface":  332,
+        "level":  15,
+        "life":  183
+    },
+    {
+        "id":  24,
+        "original_name":  "蹑空鬼斧卫",
+        "name":  "WarGhost",
+        "score":  135,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              24
+                          ],
+        "maps":  [
+                     1002
+                 ],
+        "exact_regions":  2,
+        "overlapping_regions":  2,
+        "lookface":  308,
+        "level":  20,
+        "life":  303
+    },
+    {
+        "id":  25,
+        "original_name":  "蹑空战鬼王",
+        "name":  "BattleGhost",
+        "score":  135,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              25
+                          ],
+        "maps":  [
+                     1002
+                 ],
+        "exact_regions":  2,
+        "overlapping_regions":  2,
+        "lookface":  308,
+        "level":  25,
+        "life":  548
+    },
+    {
+        "id":  26,
+        "original_name":  "火蛇",
+        "name":  "FireSnake",
+        "score":  135,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              26
+                          ],
+        "maps":  [
+                     1011
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  403,
+        "level":  30,
+        "life":  667
+    },
+    {
+        "id":  27,
+        "original_name":  "恶山贼",
+        "name":  "CateranBoss",
+        "score":  135,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              27
+                          ],
+        "maps":  [
+                     1011
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  401,
+        "level":  35,
+        "life":  817
+    },
+    {
+        "id":  28,
+        "original_name":  "蓝灵",
+        "name":  "BlueElf",
+        "score":  135,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              28
+                          ],
+        "maps":  [
+                     1011,
+                     1523
+                 ],
+        "exact_regions":  2,
+        "overlapping_regions":  2,
+        "lookface":  402,
+        "level":  40,
+        "life":  999
+    },
+    {
+        "id":  29,
+        "original_name":  "蓝灵王",
+        "name":  "ElfKing",
+        "score":  135,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              29
+                          ],
+        "maps":  [
+                     1011
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  402,
+        "level":  45,
+        "life":  1828
+    },
+    {
+        "id":  30,
+        "original_name":  "灵猕猴",
+        "name":  "SmartMonkey",
+        "score":  135,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              30
+                          ],
+        "maps":  [
+                     1020
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  356,
+        "level":  50,
+        "life":  2199
+    },
+    {
+        "id":  31,
+        "original_name":  "巨吼猿",
+        "name":  "RoaringApe",
+        "score":  135,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              31
+                          ],
+        "maps":  [
+                     1020
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  356,
+        "level":  55,
+        "life":  2643
+    },
+    {
+        "id":  32,
+        "original_name":  "野莽雪猿",
+        "name":  "SnowApe",
+        "score":  135,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              32
+                          ],
+        "maps":  [
+                     1000,
+                     1020
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  303,
+        "level":  60,
+        "life":  3184
+    },
+    {
+        "id":  33,
+        "original_name":  "狂蛇妖",
+        "name":  "CrazySnake",
+        "score":  135,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              33
+                          ],
+        "maps":  [
+                     1000,
+                     1020
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  404,
+        "level":  65,
+        "life":  4771
+    },
+    {
+        "id":  34,
+        "original_name":  "沙魔",
+        "name":  "SandDevil",
+        "score":  135,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              34
+                          ],
+        "maps":  [
+                     1000
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  131,
+        "level":  70,
+        "life":  5760
+    },
+    {
+        "id":  35,
+        "original_name":  "敲山怪",
+        "name":  "MountMonster",
+        "score":  135,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              35
+                          ],
+        "maps":  [
+                     1000
+                 ],
+        "exact_regions":  2,
+        "overlapping_regions":  2,
+        "lookface":  305,
+        "level":  75,
+        "life":  7358
+    },
+    {
+        "id":  36,
+        "original_name":  "擂石怪",
+        "name":  "StoneMonster",
+        "score":  135,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              36
+                          ],
+        "maps":  [
+                     1000
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  305,
+        "level":  80,
+        "life":  8459
+    },
+    {
+        "id":  37,
+        "original_name":  "魔刃",
+        "name":  "BladeMonster",
+        "score":  135,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              37
+                          ],
+        "maps":  [
+                     1000
+                 ],
+        "exact_regions":  2,
+        "overlapping_regions":  2,
+        "lookface":  400,
+        "level":  85,
+        "life":  11673
+    },
+    {
+        "id":  38,
+        "original_name":  "金臂鸟王",
+        "name":  "BirdKing",
+        "score":  135,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              38
+                          ],
+        "maps":  [
+                     1015
+                 ],
+        "exact_regions":  2,
+        "overlapping_regions":  2,
+        "lookface":  405,
+        "level":  90,
+        "life":  13422
+    },
+    {
+        "id":  39,
+        "original_name":  "银羽魔鹰",
+        "name":  "SilverHawk",
+        "score":  135,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              39
+                          ],
+        "maps":  [
+                     1015
+                 ],
+        "exact_regions":  2,
+        "overlapping_regions":  2,
+        "lookface":  405,
+        "level":  95,
+        "life":  15432
+    },
+    {
+        "id":  40,
+        "original_name":  "大盗",
+        "name":  "Robber",
+        "score":  135,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              40
+                          ],
+        "maps":  [
+                     1015
+                 ],
+        "exact_regions":  2,
+        "overlapping_regions":  2,
+        "lookface":  401,
+        "level":  100,
+        "life":  20697
+    },
+    {
+        "id":  51,
+        "original_name":  "石怪",
+        "name":  "RockMonster",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              51
+                          ],
+        "maps":  [
+                     1021
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  136,
+        "level":  42,
+        "life":  7358
+    },
+    {
+        "id":  55,
+        "original_name":  "湖岛强匪",
+        "name":  "BanditL97",
+        "score":  135,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              55
+                          ],
+        "maps":  [
+                     1014,
+                     1015
+                 ],
+        "exact_regions":  4,
+        "overlapping_regions":  4,
+        "lookface":  201,
+        "level":  97,
+        "life":  20697
+    },
+    {
+        "id":  56,
+        "original_name":  "嗜血蝙蝠",
+        "name":  "BloodyBat",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              56
+                          ],
+        "maps":  [
+                     1001
+                 ],
+        "exact_regions":  6,
+        "overlapping_regions":  6,
+        "lookface":  148,
+        "level":  107,
+        "life":  28140
+    },
+    {
+        "id":  57,
+        "original_name":  "牛怪",
+        "name":  "BullMonster",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              57
+                          ],
+        "maps":  [
+                     1001
+                 ],
+        "exact_regions":  5,
+        "overlapping_regions":  5,
+        "lookface":  117,
+        "level":  112,
+        "life":  35050
+    },
+    {
+        "id":  58,
+        "original_name":  "血影红魔",
+        "name":  "RedDevilL117",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              58
+                          ],
+        "maps":  [
+                     1001
+                 ],
+        "exact_regions":  5,
+        "overlapping_regions":  5,
+        "lookface":  197,
+        "level":  117,
+        "life":  60460
+    },
+    {
+        "id":  59,
+        "original_name":  "15级石怪",
+        "name":  "RockMonsterL17",
+        "score":  135,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              59
+                          ],
+        "maps":  [
+                     1003
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  536,
+        "level":  15,
+        "life":  1000
+    },
+    {
+        "id":  64,
+        "original_name":  "破空鬼斧王",
+        "name":  "HeavyGhostL23",
+        "score":  135,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              64
+                          ],
+        "maps":  [
+                     1002
+                 ],
+        "exact_regions":  2,
+        "overlapping_regions":  2,
+        "lookface":  508,
+        "level":  23,
+        "life":  1096
+    },
+    {
+        "id":  65,
+        "original_name":  "尖啸翼蛇",
+        "name":  "WingedSnakeL28",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              65
+                          ],
+        "maps":  [
+                     1011
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  603,
+        "level":  28,
+        "life":  1334
+    },
+    {
+        "id":  66,
+        "original_name":  "精悍土匪",
+        "name":  "BanditL33",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              66
+                          ],
+        "maps":  [
+                     1011
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  601,
+        "level":  33,
+        "life":  2451
+    },
+    {
+        "id":  67,
+        "original_name":  "尖牙火鼠",
+        "name":  "FireRatL38",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              67
+                          ],
+        "maps":  [
+                     1011
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  602,
+        "level":  38,
+        "life":  2997
+    },
+    {
+        "id":  68,
+        "original_name":  "怒火精灵",
+        "name":  "FireSpiritL43",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              68
+                          ],
+        "maps":  [
+                     1011,
+                     1523
+                 ],
+        "exact_regions":  3,
+        "overlapping_regions":  3,
+        "lookface":  602,
+        "level":  43,
+        "life":  5484
+    },
+    {
+        "id":  69,
+        "original_name":  "成年猕猴",
+        "name":  "MacaqueL48",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              69
+                          ],
+        "maps":  [
+                     1020
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  556,
+        "level":  48,
+        "life":  6597
+    },
+    {
+        "id":  70,
+        "original_name":  "长臂猿",
+        "name":  "GiantApeL53",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              70
+                          ],
+        "maps":  [
+                     1020
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  556,
+        "level":  53,
+        "life":  7929
+    },
+    {
+        "id":  71,
+        "original_name":  "暴雷巨猿",
+        "name":  "ThunderApeL58",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              71
+                          ],
+        "maps":  [
+                     1020
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  503,
+        "level":  58,
+        "life":  9552
+    },
+    {
+        "id":  72,
+        "original_name":  "血怒蛇人",
+        "name":  "SnakemanL63",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              72
+                          ],
+        "maps":  [
+                     1020
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  604,
+        "level":  63,
+        "life":  14313
+    },
+    {
+        "id":  73,
+        "original_name":  "砾沙怪",
+        "name":  "SandMonsterL68",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              73
+                          ],
+        "maps":  [
+                     1000
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  531,
+        "level":  68,
+        "life":  17280
+    },
+    {
+        "id":  74,
+        "original_name":  "震山怪",
+        "name":  "HillMonsterL73",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              74
+                          ],
+        "maps":  [
+                     1000
+                 ],
+        "exact_regions":  2,
+        "overlapping_regions":  2,
+        "lookface":  505,
+        "level":  73,
+        "life":  22074
+    },
+    {
+        "id":  75,
+        "original_name":  "雷石怪",
+        "name":  "RockMonsterL78",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              75
+                          ],
+        "maps":  [
+                     1000
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  505,
+        "level":  78,
+        "life":  16918
+    },
+    {
+        "id":  76,
+        "original_name":  "狡诈鬼刃",
+        "name":  "BladeGhostL83",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              76
+                          ],
+        "maps":  [
+                     1000
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  200,
+        "level":  83,
+        "life":  23346
+    },
+    {
+        "id":  77,
+        "original_name":  "狂暴鸟人",
+        "name":  "BirdmanL88",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              77
+                          ],
+        "maps":  [
+                     1015
+                 ],
+        "exact_regions":  2,
+        "overlapping_regions":  2,
+        "lookface":  605,
+        "level":  88,
+        "life":  26844
+    },
+    {
+        "id":  78,
+        "original_name":  "银羽鹰魔",
+        "name":  "HawkL93",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              78
+                          ],
+        "maps":  [
+                     1015,
+                     1523
+                 ],
+        "exact_regions":  3,
+        "overlapping_regions":  3,
+        "lookface":  605,
+        "level":  93,
+        "life":  30864
+    },
+    {
+        "id":  79,
+        "original_name":  "湖岛悍匪",
+        "name":  "BanditL98",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              79
+                          ],
+        "maps":  [
+                     1015
+                 ],
+        "exact_regions":  2,
+        "overlapping_regions":  2,
+        "lookface":  601,
+        "level":  98,
+        "life":  41394
+    },
+    {
+        "id":  80,
+        "original_name":  "巨型土墓蝠",
+        "name":  "TombBatL103",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              80
+                          ],
+        "maps":  [
+                     1001
+                 ],
+        "exact_regions":  6,
+        "overlapping_regions":  6,
+        "lookface":  606,
+        "level":  103,
+        "life":  48944
+    },
+    {
+        "id":  81,
+        "original_name":  "血翼蝙蝠",
+        "name":  "BloodyBatL108",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              81
+                          ],
+        "maps":  [
+                     1001
+                 ],
+        "exact_regions":  6,
+        "overlapping_regions":  6,
+        "lookface":  548,
+        "level":  108,
+        "life":  56280
+    },
+    {
+        "id":  82,
+        "original_name":  "蛮牛怪",
+        "name":  "BullMonsterL113",
+        "score":  135,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              82
+                          ],
+        "maps":  [
+                     1001
+                 ],
+        "exact_regions":  5,
+        "overlapping_regions":  5,
+        "lookface":  517,
+        "level":  113,
+        "life":  65535
+    },
+    {
+        "id":  83,
+        "original_name":  "魅影红魔",
+        "name":  "RedDevilL118",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              83
+                          ],
+        "maps":  [
+                     1001
+                 ],
+        "exact_regions":  5,
+        "overlapping_regions":  5,
+        "lookface":  597,
+        "level":  118,
+        "life":  65535
+    },
+    {
+        "id":  84,
+        "original_name":  "匪兵",
+        "name":  "Banditti",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              84
+                          ],
+        "maps":  [
+                     1015
+                 ],
+        "exact_regions":  2,
+        "overlapping_regions":  2,
+        "lookface":  201,
+        "level":  98,
+        "life":  40000
+    },
+    {
+        "id":  85,
+        "original_name":  "匪王",
+        "name":  "SeniorBandit",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              85
+                          ],
+        "maps":  [
+                     1015
+                 ],
+        "exact_regions":  2,
+        "overlapping_regions":  2,
+        "lookface":  201,
+        "level":  103,
+        "life":  45000
+    },
+    {
+        "id":  86,
+        "original_name":  "吸血蝙蝠",
+        "name":  "VampireBat",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              86
+                          ],
+        "maps":  [
+                     1001
+                 ],
+        "exact_regions":  5,
+        "overlapping_regions":  5,
+        "lookface":  148,
+        "level":  108,
+        "life":  50000
+    },
+    {
+        "id":  87,
+        "original_name":  "吸血蝠王",
+        "name":  "VampireKing",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              87
+                          ],
+        "maps":  [
+                     1001
+                 ],
+        "exact_regions":  5,
+        "overlapping_regions":  5,
+        "lookface":  148,
+        "level":  113,
+        "life":  55000
+    },
+    {
+        "id":  88,
+        "original_name":  "血魔",
+        "name":  "BloodyDevil",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              88
+                          ],
+        "maps":  [
+                     1001
+                 ],
+        "exact_regions":  5,
+        "overlapping_regions":  5,
+        "lookface":  197,
+        "level":  118,
+        "life":  60000
+    },
+    {
+        "id":  89,
+        "original_name":  "冷血魔头",
+        "name":  "DevilKing",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              89
+                          ],
+        "maps":  [
+                     1001
+                 ],
+        "exact_regions":  5,
+        "overlapping_regions":  5,
+        "lookface":  197,
+        "level":  120,
+        "life":  65000
+    },
+    {
+        "id":  90,
+        "original_name":  "飞天蝠",
+        "name":  "FlyingBat",
+        "score":  135,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              90
+                          ],
+        "maps":  [
+                     1015
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  406,
+        "level":  105,
+        "life":  24472
+    },
+    {
+        "id":  91,
+        "original_name":  "嗜血蝠王",
+        "name":  "BloodyKing",
+        "score":  135,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              91
+                          ],
+        "maps":  [
+                     1001
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  348,
+        "level":  110,
+        "life":  28140
+    },
+    {
+        "id":  92,
+        "original_name":  "牛魔",
+        "name":  "BullDevil",
+        "score":  135,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              92
+                          ],
+        "maps":  [
+                     1001
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  317,
+        "level":  115,
+        "life":  35050
+    },
+    {
+        "id":  93,
+        "original_name":  "绿魔",
+        "name":  "GreenDevil",
+        "score":  135,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              93
+                          ],
+        "maps":  [
+                     1001,
+                     1523
+                 ],
+        "exact_regions":  2,
+        "overlapping_regions":  2,
+        "lookface":  397,
+        "level":  120,
+        "life":  60460
+    },
+    {
+        "id":  105,
+        "original_name":  "铁石怪",
+        "name":  "RockMonsterL17",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              105
+                          ],
+        "maps":  [
+                     1028
+                 ],
+        "exact_regions":  3,
+        "overlapping_regions":  3,
+        "lookface":  136,
+        "level":  17,
+        "life":  606
+    },
+    {
+        "id":  106,
+        "original_name":  "铜石怪",
+        "name":  "RockMonsterL42",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              106
+                          ],
+        "maps":  [
+                     1025
+                 ],
+        "exact_regions":  3,
+        "overlapping_regions":  3,
+        "lookface":  136,
+        "level":  42,
+        "life":  3656
+    },
+    {
+        "id":  107,
+        "original_name":  "银石怪",
+        "name":  "RockMonsterL72",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              107
+                          ],
+        "maps":  [
+                     1026
+                 ],
+        "exact_regions":  3,
+        "overlapping_regions":  3,
+        "lookface":  136,
+        "level":  72,
+        "life":  14716
+    },
+    {
+        "id":  108,
+        "original_name":  "金石怪",
+        "name":  "RockMonsterL92",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              108
+                          ],
+        "maps":  [
+                     1027
+                 ],
+        "exact_regions":  2,
+        "overlapping_regions":  2,
+        "lookface":  136,
+        "level":  92,
+        "life":  30864
+    },
+    {
+        "id":  125,
+        "original_name":  "投石怪",
+        "name":  "LapidatingMob",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              125
+                          ],
+        "maps":  [
+                     1077
+                 ],
+        "exact_regions":  2,
+        "overlapping_regions":  2,
+        "lookface":  105,
+        "level":  72,
+        "life":  5886
+    },
+    {
+        "id":  200,
+        "original_name":  "嗜血魔头",
+        "name":  "DevilKingL120",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              200
+                          ],
+        "maps":  [
+                     1300
+                 ],
+        "exact_regions":  21,
+        "overlapping_regions":  21,
+        "lookface":  197,
+        "level":  120,
+        "life":  65000
+    },
+    {
+        "id":  201,
+        "original_name":  "沥血魔头",
+        "name":  "DevilKingL122",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              201
+                          ],
+        "maps":  [
+                     1300
+                 ],
+        "exact_regions":  43,
+        "overlapping_regions":  43,
+        "lookface":  197,
+        "level":  122,
+        "life":  65000
+    },
+    {
+        "id":  900,
+        "original_name":  "治安卫兵",
+        "name":  "Guard1",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              900
+                          ],
+        "maps":  [
+                     700,
+                     1000,
+                     1001,
+                     1002,
+                     1005,
+                     1007,
+                     1008,
+                     1009,
+                     1011,
+                     1015,
+                     1020,
+                     1210,
+                     1213,
+                     1360,
+                     1361,
+                     1362,
+                     1363,
+                     1364,
+                     1511
+                 ],
+        "exact_regions":  69,
+        "overlapping_regions":  72,
+        "lookface":  900,
+        "level":  200,
+        "life":  50000
+    },
+    {
+        "id":  910,
+        "original_name":  "巡逻卫兵",
+        "name":  "Guard2",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              910
+                          ],
+        "maps":  [
+                     1002,
+                     1011
+                 ],
+        "exact_regions":  4,
+        "overlapping_regions":  6,
+        "lookface":  910,
+        "level":  60,
+        "life":  5000
+    },
+    {
+        "id":  911,
+        "original_name":  "巡逻卫兵",
+        "name":  "Guard2",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              911
+                          ],
+        "maps":  [
+                     1002
+                 ],
+        "exact_regions":  3,
+        "overlapping_regions":  3,
+        "lookface":  910,
+        "level":  60,
+        "life":  5000
+    },
+    {
+        "id":  1400,
+        "original_name":  "大型翼蛇",
+        "name":  "HugeSnake",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              1400
+                          ],
+        "maps":  [
+                     1215
+                 ],
+        "exact_regions":  10,
+        "overlapping_regions":  10,
+        "lookface":  203,
+        "level":  42,
+        "life":  1828
+    },
+    {
+        "id":  1401,
+        "original_name":  "土匪头目",
+        "name":  "BanditLeader",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              1401
+                          ],
+        "maps":  [
+                     1215
+                 ],
+        "exact_regions":  7,
+        "overlapping_regions":  7,
+        "lookface":  201,
+        "level":  52,
+        "life":  2643
+    },
+    {
+        "id":  1402,
+        "original_name":  "大型火精灵",
+        "name":  "HugeSpirit",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              1402
+                          ],
+        "maps":  [
+                     1215
+                 ],
+        "exact_regions":  7,
+        "overlapping_regions":  7,
+        "lookface":  202,
+        "level":  57,
+        "life":  3184
+    },
+    {
+        "id":  1403,
+        "original_name":  "山贼喽啰",
+        "name":  "CateranSoldier",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              1403
+                          ],
+        "maps":  [
+                     1207
+                 ],
+        "exact_regions":  6,
+        "overlapping_regions":  6,
+        "lookface":  401,
+        "level":  62,
+        "life":  4771
+    },
+    {
+        "id":  1404,
+        "original_name":  "高级山贼",
+        "name":  "SeniorCateran",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              1404
+                          ],
+        "maps":  [
+                     1207
+                 ],
+        "exact_regions":  10,
+        "overlapping_regions":  10,
+        "lookface":  401,
+        "level":  67,
+        "life":  5760
+    },
+    {
+        "id":  1405,
+        "original_name":  "山贼头目",
+        "name":  "CateranLeader",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              1405
+                          ],
+        "maps":  [
+                     1207
+                 ],
+        "exact_regions":  7,
+        "overlapping_regions":  7,
+        "lookface":  211,
+        "level":  72,
+        "life":  7358
+    },
+    {
+        "id":  1406,
+        "original_name":  "高级山贼头目",
+        "name":  "ChiefCateran",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              1406
+                          ],
+        "maps":  [
+                     1208
+                 ],
+        "exact_regions":  10,
+        "overlapping_regions":  10,
+        "lookface":  211,
+        "level":  78,
+        "life":  8459
+    },
+    {
+        "id":  1407,
+        "original_name":  "巨猿",
+        "name":  "HugeApe",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              1407
+                          ],
+        "maps":  [
+                     1214
+                 ],
+        "exact_regions":  6,
+        "overlapping_regions":  6,
+        "lookface":  156,
+        "level":  82,
+        "life":  11673
+    },
+    {
+        "id":  1408,
+        "original_name":  "高级巨猿",
+        "name":  "SeniorApe",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              1408
+                          ],
+        "maps":  [
+                     1214
+                 ],
+        "exact_regions":  10,
+        "overlapping_regions":  10,
+        "lookface":  103,
+        "level":  88,
+        "life":  13422
+    },
+    {
+        "id":  1409,
+        "original_name":  "变异巨猿",
+        "name":  "AlienApe",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              1409
+                          ],
+        "maps":  [
+                     1214
+                 ],
+        "exact_regions":  10,
+        "overlapping_regions":  10,
+        "lookface":  503,
+        "level":  92,
+        "life":  15432
+    },
+    {
+        "id":  1410,
+        "original_name":  "高级蛇人",
+        "name":  "SeniorSnakeman",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              1410
+                          ],
+        "maps":  [
+                     1214
+                 ],
+        "exact_regions":  10,
+        "overlapping_regions":  10,
+        "lookface":  204,
+        "level":  97,
+        "life":  20697
+    },
+    {
+        "id":  1411,
+        "original_name":  "巨蛇人",
+        "name":  "Serpent",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              1411
+                          ],
+        "maps":  [
+                     1217
+                 ],
+        "exact_regions":  10,
+        "overlapping_regions":  10,
+        "lookface":  404,
+        "level":  102,
+        "life":  24472
+    },
+    {
+        "id":  1412,
+        "original_name":  "高级巨蛇人",
+        "name":  "SeniorSerpent",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              1412
+                          ],
+        "maps":  [
+                     1217
+                 ],
+        "exact_regions":  6,
+        "overlapping_regions":  6,
+        "lookface":  604,
+        "level":  107,
+        "life":  28140
+    },
+    {
+        "id":  1413,
+        "original_name":  "变异巨蛇人",
+        "name":  "AlienSerpent",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              1413
+                          ],
+        "maps":  [
+                     1217
+                 ],
+        "exact_regions":  7,
+        "overlapping_regions":  7,
+        "lookface":  244,
+        "level":  112,
+        "life":  35050
+    },
+    {
+        "id":  1414,
+        "original_name":  "巨蛇怪",
+        "name":  "Basilisk",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              1414
+                          ],
+        "maps":  [
+                     1217
+                 ],
+        "exact_regions":  9,
+        "overlapping_regions":  9,
+        "lookface":  244,
+        "level":  117,
+        "life":  60460
+    },
+    {
+        "id":  2093,
+        "original_name":  "银羽使者",
+        "name":  "BirdmanRain",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              2093
+                          ],
+        "maps":  [
+                     1013,
+                     1015
+                 ],
+        "exact_regions":  2,
+        "overlapping_regions":  2,
+        "lookface":  445,
+        "level":  97,
+        "life":  11000
+    },
+    {
+        "id":  2094,
+        "original_name":  "变异巨蛇人使者",
+        "name":  "RainSerpent",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              2094
+                          ],
+        "maps":  [
+                     1217
+                 ],
+        "exact_regions":  7,
+        "overlapping_regions":  7,
+        "lookface":  804,
+        "level":  112,
+        "life":  18000
+    },
+    {
+        "id":  3000,
+        "original_name":  "藏山怪",
+        "name":  "OddMonster",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3000
+                          ],
+        "maps":  [
+                     1040
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  105,
+        "level":  118,
+        "life":  18205
+    },
+    {
+        "id":  3001,
+        "original_name":  "北山怪",
+        "name":  "NorthMonster",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3001
+                          ],
+        "maps":  [
+                     1040
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  105,
+        "level":  108,
+        "life":  14335
+    },
+    {
+        "id":  3002,
+        "original_name":  "南山怪",
+        "name":  "SouthMonster",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3002
+                          ],
+        "maps":  [
+                     1040
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  105,
+        "level":  98,
+        "life":  9937
+    },
+    {
+        "id":  3003,
+        "original_name":  "西山怪",
+        "name":  "WestMonster",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3003
+                          ],
+        "maps":  [
+                     1040
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  105,
+        "level":  88,
+        "life":  6813
+    },
+    {
+        "id":  3004,
+        "original_name":  "东山怪",
+        "name":  "EastMonster",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3004
+                          ],
+        "maps":  [
+                     1040
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  105,
+        "level":  78,
+        "life":  4545
+    },
+    {
+        "id":  3005,
+        "original_name":  "暴怒鬼刃",
+        "name":  "FuryGhost",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3005
+                          ],
+        "maps":  [
+                     1040
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  200,
+        "level":  78,
+        "life":  4545
+    },
+    {
+        "id":  3006,
+        "original_name":  "狂啸鬼刃",
+        "name":  "CrazyGhost",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3006
+                          ],
+        "maps":  [
+                     1040
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  200,
+        "level":  88,
+        "life":  6813
+    },
+    {
+        "id":  3007,
+        "original_name":  "嘶吼鬼刃",
+        "name":  "RoaringGhost",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3007
+                          ],
+        "maps":  [
+                     1040
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  200,
+        "level":  98,
+        "life":  9937
+    },
+    {
+        "id":  3008,
+        "original_name":  "惊慑鬼刃",
+        "name":  "ScaryGhost",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3008
+                          ],
+        "maps":  [
+                     1040
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  200,
+        "level":  108,
+        "life":  14335
+    },
+    {
+        "id":  3009,
+        "original_name":  "酣血鬼刃",
+        "name":  "BloodGhost",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3009
+                          ],
+        "maps":  [
+                     1040
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  200,
+        "level":  118,
+        "life":  18205
+    },
+    {
+        "id":  3010,
+        "original_name":  "铁头鸟怪",
+        "name":  "IronBird",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3010
+                          ],
+        "maps":  [
+                     1040
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  205,
+        "level":  78,
+        "life":  4545
+    },
+    {
+        "id":  3011,
+        "original_name":  "铜腹鸟怪",
+        "name":  "CopperBird",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3011
+                          ],
+        "maps":  [
+                     1040
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  205,
+        "level":  88,
+        "life":  6813
+    },
+    {
+        "id":  3012,
+        "original_name":  "银臂鸟怪",
+        "name":  "SilverBird",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3012
+                          ],
+        "maps":  [
+                     1040
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  205,
+        "level":  98,
+        "life":  9937
+    },
+    {
+        "id":  3013,
+        "original_name":  "金羽鸟怪",
+        "name":  "GoldenBird",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3013
+                          ],
+        "maps":  [
+                     1040
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  205,
+        "level":  108,
+        "life":  14335
+    },
+    {
+        "id":  3014,
+        "original_name":  "冲霄鸟怪",
+        "name":  "FastBird",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3014
+                          ],
+        "maps":  [
+                     1040
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  205,
+        "level":  118,
+        "life":  18205
+    },
+    {
+        "id":  3015,
+        "original_name":  "暴走土匪",
+        "name":  "BrutalBandit",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3015
+                          ],
+        "maps":  [
+                     1040
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  201,
+        "level":  78,
+        "life":  4545
+    },
+    {
+        "id":  3016,
+        "original_name":  "暴走狂匪",
+        "name":  "WildBandit",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3016
+                          ],
+        "maps":  [
+                     1040
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  201,
+        "level":  88,
+        "life":  6813
+    },
+    {
+        "id":  3017,
+        "original_name":  "独眼暴匪",
+        "name":  "CruelBandit",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3017
+                          ],
+        "maps":  [
+                     1040
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  201,
+        "level":  98,
+        "life":  9937
+    },
+    {
+        "id":  3018,
+        "original_name":  "独眼悍匪",
+        "name":  "SingleEye",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3018
+                          ],
+        "maps":  [
+                     1040
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  201,
+        "level":  108,
+        "life":  14335
+    },
+    {
+        "id":  3019,
+        "original_name":  "霸刀寇匪",
+        "name":  "TyrantBandit",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3019
+                          ],
+        "maps":  [
+                     1040
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  201,
+        "level":  118,
+        "life":  18205
+    },
+    {
+        "id":  3020,
+        "original_name":  "变种血魔",
+        "name":  "AberrantEvil",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3020
+                          ],
+        "maps":  [
+                     1040
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  197,
+        "level":  118,
+        "life":  18205
+    },
+    {
+        "id":  3021,
+        "original_name":  "蛇妖",
+        "name":  "CecropsBoss",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3021
+                          ],
+        "maps":  [
+                     1040
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  204,
+        "level":  108,
+        "life":  14335
+    },
+    {
+        "id":  3022,
+        "original_name":  "顽固牛精",
+        "name":  "Minotaur",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3022
+                          ],
+        "maps":  [
+                     1040
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  117,
+        "level":  98,
+        "life":  9937
+    },
+    {
+        "id":  3023,
+        "original_name":  "砍头鬼",
+        "name":  "Jumpy",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3023
+                          ],
+        "maps":  [
+                     1040
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  200,
+        "level":  88,
+        "life":  6813
+    },
+    {
+        "id":  3024,
+        "original_name":  "劣猴精",
+        "name":  "EvilMonkey",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3024
+                          ],
+        "maps":  [
+                     1040
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  156,
+        "level":  78,
+        "life":  4545
+    },
+    {
+        "id":  3031,
+        "original_name":  "山贼王",
+        "name":  "Cateran",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3031
+                          ],
+        "maps":  [
+                     1011
+                 ],
+        "exact_regions":  2,
+        "overlapping_regions":  2,
+        "lookface":  211,
+        "level":  32,
+        "life":  817
+    },
+    {
+        "id":  3032,
+        "original_name":  "毒火鼠",
+        "name":  "PoisonousRat",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3032
+                          ],
+        "maps":  [
+                     1011
+                 ],
+        "exact_regions":  2,
+        "overlapping_regions":  2,
+        "lookface":  202,
+        "level":  37,
+        "life":  999
+    },
+    {
+        "id":  3033,
+        "original_name":  "石匪",
+        "name":  "StoneBandit",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3033
+                          ],
+        "maps":  [
+                     1000
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  105,
+        "level":  77,
+        "life":  8459
+    },
+    {
+        "id":  3050,
+        "original_name":  "异族蛇人",
+        "name":  "HeresySnakeman",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3050
+                          ],
+        "maps":  [
+                     1020
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  404,
+        "level":  62,
+        "life":  4771
+    },
+    {
+        "id":  3100,
+        "original_name":  "火蛇精",
+        "name":  "FireSnakeSpirit",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3100
+                          ],
+        "maps":  [
+                     1063
+                 ],
+        "exact_regions":  30,
+        "overlapping_regions":  30,
+        "lookface":  403,
+        "level":  1,
+        "life":  500
+    },
+    {
+        "id":  3101,
+        "original_name":  "火蛇怪",
+        "name":  "ToughSnake",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3101
+                          ],
+        "maps":  [
+                     1063
+                 ],
+        "exact_regions":  15,
+        "overlapping_regions":  15,
+        "lookface":  403,
+        "level":  1,
+        "life":  500
+    },
+    {
+        "id":  3102,
+        "original_name":  "蛇王",
+        "name":  "SnakeKing",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3102
+                          ],
+        "maps":  [
+                     1063
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  404,
+        "level":  120,
+        "life":  65535
+    },
+    {
+        "id":  3103,
+        "original_name":  "水蛇",
+        "name":  "WaterSnake",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3103
+                          ],
+        "maps":  [
+                     1063
+                 ],
+        "exact_regions":  8,
+        "overlapping_regions":  8,
+        "lookface":  203,
+        "level":  80,
+        "life":  47853
+    },
+    {
+        "id":  3120,
+        "original_name":  "帮派神兽",
+        "name":  "GuildBeast",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3120
+                          ],
+        "maps":  [
+                     1038
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  240,
+        "level":  120,
+        "life":  65535
+    },
+    {
+        "id":  3130,
+        "original_name":  "雪芝精",
+        "name":  "GanodermaL72",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3130
+                          ],
+        "maps":  [
+                     1011
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  133,
+        "level":  72,
+        "life":  39796
+    },
+    {
+        "id":  3131,
+        "original_name":  "血芝精",
+        "name":  "GanodermaL70",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3131
+                          ],
+        "maps":  [
+                     1011
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  133,
+        "level":  72,
+        "life":  26478
+    },
+    {
+        "id":  3132,
+        "original_name":  "琼芝精",
+        "name":  "GanodermaL74",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3132
+                          ],
+        "maps":  [
+                     1011
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  133,
+        "level":  72,
+        "life":  40000
+    },
+    {
+        "id":  3133,
+        "original_name":  "何芝精",
+        "name":  "GanodermaL76",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3133
+                          ],
+        "maps":  [
+                     1011
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  133,
+        "level":  72,
+        "life":  45672
+    },
+    {
+        "id":  3134,
+        "original_name":  "巨斧王",
+        "name":  "TitanL77",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3134
+                          ],
+        "maps":  [
+                     1020
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  153,
+        "level":  77,
+        "life":  42549
+    },
+    {
+        "id":  3135,
+        "original_name":  "巨斧君",
+        "name":  "TitanL75",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3135
+                          ],
+        "maps":  [
+                     1020
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  153,
+        "level":  77,
+        "life":  26719
+    },
+    {
+        "id":  3136,
+        "original_name":  "巨斧尊",
+        "name":  "TitanL79",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3136
+                          ],
+        "maps":  [
+                     1020
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  153,
+        "level":  77,
+        "life":  50800
+    },
+    {
+        "id":  3137,
+        "original_name":  "巨斧将",
+        "name":  "TitanL81",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3137
+                          ],
+        "maps":  [
+                     1020
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  153,
+        "level":  77,
+        "life":  54312
+    },
+    {
+        "id":  3141,
+        "original_name":  "晶奴",
+        "name":  "Slinger",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3141
+                          ],
+        "maps":  [
+                     1351
+                 ],
+        "exact_regions":  74,
+        "overlapping_regions":  74,
+        "lookface":  145,
+        "level":  105,
+        "life":  30110
+    },
+    {
+        "id":  3142,
+        "original_name":  "臾鬼",
+        "name":  "GoldGhost",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3142
+                          ],
+        "maps":  [
+                     1351
+                 ],
+        "exact_regions":  8,
+        "overlapping_regions":  8,
+        "lookface":  308,
+        "level":  108,
+        "life":  56180
+    },
+    {
+        "id":  3143,
+        "original_name":  "夷光",
+        "name":  "Gibbon",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3143
+                          ],
+        "maps":  [
+                     1351
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  127,
+        "level":  110,
+        "life":  65535
+    },
+    {
+        "id":  3144,
+        "original_name":  "修罗斩",
+        "name":  "Bladeling",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3144
+                          ],
+        "maps":  [
+                     1352
+                 ],
+        "exact_regions":  124,
+        "overlapping_regions":  124,
+        "lookface":  240,
+        "level":  110,
+        "life":  33140
+    },
+    {
+        "id":  3145,
+        "original_name":  "灵鼠",
+        "name":  "AgileRat",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3145
+                          ],
+        "maps":  [
+                     1352
+                 ],
+        "exact_regions":  19,
+        "overlapping_regions":  19,
+        "lookface":  442,
+        "level":  112,
+        "life":  58110
+    },
+    {
+        "id":  3146,
+        "original_name":  "玄兜",
+        "name":  "NagaLord",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3146
+                          ],
+        "maps":  [
+                     1352
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  162,
+        "level":  115,
+        "life":  65535
+    },
+    {
+        "id":  3147,
+        "original_name":  "火鹫",
+        "name":  "BlueBird",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3147
+                          ],
+        "maps":  [
+                     1353
+                 ],
+        "exact_regions":  129,
+        "overlapping_regions":  129,
+        "lookface":  332,
+        "level":  115,
+        "life":  38050
+    },
+    {
+        "id":  3148,
+        "original_name":  "蝠獍",
+        "name":  "FiendBat",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3148
+                          ],
+        "maps":  [
+                     1353
+                 ],
+        "exact_regions":  39,
+        "overlapping_regions":  39,
+        "lookface":  606,
+        "level":  117,
+        "life":  60460
+    },
+    {
+        "id":  3149,
+        "original_name":  "厉爪",
+        "name":  "Talon",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3149
+                          ],
+        "maps":  [
+                     1353
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  225,
+        "level":  120,
+        "life":  65535
+    },
+    {
+        "id":  3155,
+        "original_name":  "牛精",
+        "name":  "MinotaurL120",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3155
+                          ],
+        "maps":  [
+                     1354
+                 ],
+        "exact_regions":  207,
+        "overlapping_regions":  207,
+        "lookface":  117,
+        "level":  120,
+        "life":  60460
+    },
+    {
+        "id":  3156,
+        "original_name":  "瑶姬",
+        "name":  "Howler",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3156
+                          ],
+        "maps":  [
+                     1354
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  130,
+        "level":  125,
+        "life":  65535
+    },
+    {
+        "id":  3526,
+        "original_name":  "火灵蝠",
+        "name":  "FireBat",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3526
+                          ],
+        "maps":  [
+                     1000
+                 ],
+        "exact_regions":  3,
+        "overlapping_regions":  3,
+        "lookface":  548,
+        "level":  85,
+        "life":  50000
+    },
+    {
+        "id":  3550,
+        "original_name":  "生命神猿",
+        "name":  "LifeApe",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3550
+                          ],
+        "maps":  [
+                     1550
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  156,
+        "level":  77,
+        "life":  60000
+    },
+    {
+        "id":  3551,
+        "original_name":  "力量神猿",
+        "name":  "StrengthApe",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3551
+                          ],
+        "maps":  [
+                     1551
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  156,
+        "level":  77,
+        "life":  35000
+    },
+    {
+        "id":  3552,
+        "original_name":  "灵巧神猿",
+        "name":  "DexterityApe",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3552
+                          ],
+        "maps":  [
+                     1552
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  156,
+        "level":  77,
+        "life":  40000
+    },
+    {
+        "id":  3553,
+        "original_name":  "魔法神猿",
+        "name":  "ManaApe",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3553
+                          ],
+        "maps":  [
+                     1553
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  156,
+        "level":  77,
+        "life":  40000
+    },
+    {
+        "id":  3600,
+        "original_name":  "溪谷邪鬼",
+        "name":  "ValeDemon",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3600
+                          ],
+        "maps":  [
+                     1700
+                 ],
+        "exact_regions":  5,
+        "overlapping_regions":  5,
+        "lookface":  127,
+        "level":  120,
+        "life":  50000
+    },
+    {
+        "id":  3601,
+        "original_name":  "泥潭邪鬼",
+        "name":  "MudDemon",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3601
+                          ],
+        "maps":  [
+                     1700
+                 ],
+        "exact_regions":  3,
+        "overlapping_regions":  3,
+        "lookface":  227,
+        "level":  120,
+        "life":  50000
+    },
+    {
+        "id":  3602,
+        "original_name":  "深渊邪鬼",
+        "name":  "AbyssDemon",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3602
+                          ],
+        "maps":  [
+                     1700
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  327,
+        "level":  120,
+        "life":  50000
+    },
+    {
+        "id":  3603,
+        "original_name":  "邪鬼王",
+        "name":  "DemonLord",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3603
+                          ],
+        "maps":  [
+                     1700
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  127,
+        "level":  120,
+        "life":  50000
+    },
+    {
+        "id":  3604,
+        "original_name":  "鸣蛇",
+        "name":  "SingingSerpent",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3604
+                          ],
+        "maps":  [
+                     1700
+                 ],
+        "exact_regions":  5,
+        "overlapping_regions":  5,
+        "lookface":  155,
+        "level":  120,
+        "life":  50000
+    },
+    {
+        "id":  3605,
+        "original_name":  "吼蛇",
+        "name":  "RoaringSerpent",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3605
+                          ],
+        "maps":  [
+                     1700
+                 ],
+        "exact_regions":  3,
+        "overlapping_regions":  3,
+        "lookface":  355,
+        "level":  120,
+        "life":  50000
+    },
+    {
+        "id":  3606,
+        "original_name":  "泣蛇",
+        "name":  "CryingSerpent",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3606
+                          ],
+        "maps":  [
+                     1700
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  255,
+        "level":  120,
+        "life":  50000
+    },
+    {
+        "id":  3607,
+        "original_name":  "千年蛇精",
+        "name":  "SerpentSpirit",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3607
+                          ],
+        "maps":  [
+                     1700
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  355,
+        "level":  120,
+        "life":  50000
+    },
+    {
+        "id":  3608,
+        "original_name":  "青角",
+        "name":  "BlueFiend",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3608
+                          ],
+        "maps":  [
+                     1700
+                 ],
+        "exact_regions":  5,
+        "overlapping_regions":  5,
+        "lookface":  326,
+        "level":  120,
+        "life":  50000
+    },
+    {
+        "id":  3609,
+        "original_name":  "赤角",
+        "name":  "RedFiend",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3609
+                          ],
+        "maps":  [
+                     1700
+                 ],
+        "exact_regions":  4,
+        "overlapping_regions":  4,
+        "lookface":  426,
+        "level":  120,
+        "life":  50000
+    },
+    {
+        "id":  3610,
+        "original_name":  "玄角",
+        "name":  "WhiteFiend",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3610
+                          ],
+        "maps":  [
+                     1700
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  226,
+        "level":  120,
+        "life":  50000
+    },
+    {
+        "id":  3611,
+        "original_name":  "角鬼将",
+        "name":  "FiendLord",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3611
+                          ],
+        "maps":  [
+                     1700
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  126,
+        "level":  120,
+        "life":  50000
+    },
+    {
+        "id":  3612,
+        "original_name":  "风猿",
+        "name":  "WindApe",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3612
+                          ],
+        "maps":  [
+                     1700
+                 ],
+        "exact_regions":  5,
+        "overlapping_regions":  5,
+        "lookface":  325,
+        "level":  120,
+        "life":  50000
+    },
+    {
+        "id":  3613,
+        "original_name":  "雨猿",
+        "name":  "RainApe",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3613
+                          ],
+        "maps":  [
+                     1700
+                 ],
+        "exact_regions":  4,
+        "overlapping_regions":  4,
+        "lookface":  425,
+        "level":  120,
+        "life":  50000
+    },
+    {
+        "id":  3614,
+        "original_name":  "雷猿",
+        "name":  "LightningApe",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3614
+                          ],
+        "maps":  [
+                     1700
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  225,
+        "level":  120,
+        "life":  50000
+    },
+    {
+        "id":  3615,
+        "original_name":  "暴怒神猿",
+        "name":  "FuryApe",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3615
+                          ],
+        "maps":  [
+                     1700
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  225,
+        "level":  120,
+        "life":  50000
+    },
+    {
+        "id":  3616,
+        "original_name":  "木灵冥车",
+        "name":  "WoodHades",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3616
+                          ],
+        "maps":  [
+                     1700
+                 ],
+        "exact_regions":  5,
+        "overlapping_regions":  5,
+        "lookface":  160,
+        "level":  120,
+        "life":  50000
+    },
+    {
+        "id":  3617,
+        "original_name":  "水灵冥车",
+        "name":  "WaterHades",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3617
+                          ],
+        "maps":  [
+                     1700
+                 ],
+        "exact_regions":  4,
+        "overlapping_regions":  4,
+        "lookface":  260,
+        "level":  120,
+        "life":  50000
+    },
+    {
+        "id":  3618,
+        "original_name":  "土灵冥车",
+        "name":  "EarthHades",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3618
+                          ],
+        "maps":  [
+                     1700
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  360,
+        "level":  120,
+        "life":  50000
+    },
+    {
+        "id":  3619,
+        "original_name":  "冥车首领",
+        "name":  "HadesLord",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3619
+                          ],
+        "maps":  [
+                     1700
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  260,
+        "level":  120,
+        "life":  50000
+    },
+    {
+        "id":  3620,
+        "original_name":  "赤焰",
+        "name":  "FuryBat",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3620
+                          ],
+        "maps":  [
+                     1700
+                 ],
+        "exact_regions":  5,
+        "overlapping_regions":  5,
+        "lookface":  157,
+        "level":  120,
+        "life":  50000
+    },
+    {
+        "id":  3621,
+        "original_name":  "嗜血",
+        "name":  "CruelBat",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3621
+                          ],
+        "maps":  [
+                     1700
+                 ],
+        "exact_regions":  4,
+        "overlapping_regions":  4,
+        "lookface":  257,
+        "level":  120,
+        "life":  50000
+    },
+    {
+        "id":  3622,
+        "original_name":  "食仙",
+        "name":  "ViciousBat",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3622
+                          ],
+        "maps":  [
+                     1700
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  357,
+        "level":  120,
+        "life":  50000
+    },
+    {
+        "id":  3623,
+        "original_name":  "空灵魔",
+        "name":  "DemonBat",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3623
+                          ],
+        "maps":  [
+                     1700
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  357,
+        "level":  120,
+        "life":  50000
+    },
+    {
+        "id":  3624,
+        "original_name":  "嚼骨骷髅",
+        "name":  "BoneSkeleton",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3624
+                          ],
+        "maps":  [
+                     1700
+                 ],
+        "exact_regions":  5,
+        "overlapping_regions":  5,
+        "lookface":  163,
+        "level":  120,
+        "life":  50000
+    },
+    {
+        "id":  3625,
+        "original_name":  "残肢骷髅",
+        "name":  "LameSkeleton",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3625
+                          ],
+        "maps":  [
+                     1700
+                 ],
+        "exact_regions":  5,
+        "overlapping_regions":  5,
+        "lookface":  363,
+        "level":  120,
+        "life":  50000
+    },
+    {
+        "id":  3626,
+        "original_name":  "腐肉骷髅",
+        "name":  "CarrionSkeleton",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3626
+                          ],
+        "maps":  [
+                     1700
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  263,
+        "level":  120,
+        "life":  50000
+    },
+    {
+        "id":  3627,
+        "original_name":  "积怨恶魂",
+        "name":  "FurySkeleton",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3627
+                          ],
+        "maps":  [
+                     1700
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  463,
+        "level":  120,
+        "life":  50000
+    },
+    {
+        "id":  3628,
+        "original_name":  "嗔兽",
+        "name":  "AngryBeast",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3628
+                          ],
+        "maps":  [
+                     1700
+                 ],
+        "exact_regions":  5,
+        "overlapping_regions":  5,
+        "lookface":  154,
+        "level":  120,
+        "life":  50000
+    },
+    {
+        "id":  3629,
+        "original_name":  "疑兽",
+        "name":  "SensitiveBeast",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3629
+                          ],
+        "maps":  [
+                     1700
+                 ],
+        "exact_regions":  4,
+        "overlapping_regions":  4,
+        "lookface":  254,
+        "level":  120,
+        "life":  50000
+    },
+    {
+        "id":  3630,
+        "original_name":  "痴兽",
+        "name":  "CrazyBeast",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3630
+                          ],
+        "maps":  [
+                     1700
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  354,
+        "level":  120,
+        "life":  50000
+    },
+    {
+        "id":  3631,
+        "original_name":  "无妄兽",
+        "name":  "FearlessBeast",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3631
+                          ],
+        "maps":  [
+                     1700
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  354,
+        "level":  120,
+        "life":  50000
+    },
+    {
+        "id":  3632,
+        "original_name":  "山童",
+        "name":  "HillSpirit",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3632
+                          ],
+        "maps":  [
+                     1700
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  153,
+        "level":  120,
+        "life":  50000
+    },
+    {
+        "id":  3633,
+        "original_name":  "飞缘魔",
+        "name":  "SwiftDevil",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3633
+                          ],
+        "maps":  [
+                     1700
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  133,
+        "level":  120,
+        "life":  55000
+    },
+    {
+        "id":  3634,
+        "original_name":  "焚书妖妃",
+        "name":  "Banshee",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3634
+                          ],
+        "maps":  [
+                     1700
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  252,
+        "level":  120,
+        "life":  60460
+    },
+    {
+        "id":  3635,
+        "original_name":  "净珏魔",
+        "name":  "CleansingDevil",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3635
+                          ],
+        "maps":  [
+                     1700
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  168,
+        "level":  120,
+        "life":  65535
+    },
+    {
+        "id":  3646,
+        "original_name":  "狂躁蚩尤",
+        "name":  "FurySatan",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              3646
+                          ],
+        "maps":  [
+                     1700
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  104,
+        "level":  120,
+        "life":  65535
+    },
+    {
+        "id":  5045,
+        "original_name":  "邪鬼卒",
+        "name":  "UndeadSoldier",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              5045
+                          ],
+        "maps":  [
+                     4021
+                 ],
+        "exact_regions":  3,
+        "overlapping_regions":  3,
+        "lookface":  263,
+        "level":  120,
+        "life":  3451
+    },
+    {
+        "id":  5046,
+        "original_name":  "冥鬼卒",
+        "name":  "Phantom",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              5046
+                          ],
+        "maps":  [
+                     4021
+                 ],
+        "exact_regions":  2,
+        "overlapping_regions":  2,
+        "lookface":  363,
+        "level":  120,
+        "life":  3451
+    },
+    {
+        "id":  5049,
+        "original_name":  "邪鬼枪卒",
+        "name":  "UndeadSpearman",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              5049
+                          ],
+        "maps":  [
+                     4021
+                 ],
+        "exact_regions":  3,
+        "overlapping_regions":  3,
+        "lookface":  165,
+        "level":  121,
+        "life":  5176
+    },
+    {
+        "id":  5050,
+        "original_name":  "冥鬼枪卒",
+        "name":  "Revenant",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              5050
+                          ],
+        "maps":  [
+                     4021
+                 ],
+        "exact_regions":  2,
+        "overlapping_regions":  2,
+        "lookface":  265,
+        "level":  121,
+        "life":  5136
+    },
+    {
+        "id":  5051,
+        "original_name":  "冥卒统领",
+        "name":  "Eidolon",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              5051
+                          ],
+        "maps":  [
+                     4021
+                 ],
+        "exact_regions":  2,
+        "overlapping_regions":  2,
+        "lookface":  266,
+        "level":  123,
+        "life":  4108
+    },
+    {
+        "id":  5053,
+        "original_name":  "恶鬼妇",
+        "name":  "Temptress",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              5053
+                          ],
+        "maps":  [
+                     4022
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  2,
+        "lookface":  230,
+        "level":  122,
+        "life":  6794
+    },
+    {
+        "id":  5054,
+        "original_name":  "幽冥犬",
+        "name":  "Centicore",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              5054
+                          ],
+        "maps":  [
+                     4022
+                 ],
+        "exact_regions":  2,
+        "overlapping_regions":  2,
+        "lookface":  179,
+        "level":  122,
+        "life":  6794
+    },
+    {
+        "id":  5056,
+        "original_name":  "巨冥魔",
+        "name":  "HellTroll",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              5056
+                          ],
+        "maps":  [
+                     4022
+                 ],
+        "exact_regions":  2,
+        "overlapping_regions":  2,
+        "lookface":  353,
+        "level":  123,
+        "life":  20368
+    },
+    {
+        "id":  5057,
+        "original_name":  "冥蛇卫",
+        "name":  "Naga",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              5057
+                          ],
+        "maps":  [
+                     4022
+                 ],
+        "exact_regions":  2,
+        "overlapping_regions":  2,
+        "lookface":  262,
+        "level":  122,
+        "life":  6794
+    },
+    {
+        "id":  5058,
+        "original_name":  "护阵妖姬",
+        "name":  "Syren",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              5058
+                          ],
+        "maps":  [
+                     4025
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  152,
+        "level":  124,
+        "life":  20707
+    },
+    {
+        "id":  6000,
+        "original_name":  "蛮角",
+        "name":  "ToughHorn",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              6000
+                          ],
+        "maps":  [
+                     1043
+                 ],
+        "exact_regions":  6,
+        "overlapping_regions":  6,
+        "lookface":  200,
+        "level":  1,
+        "life":  38500
+    },
+    {
+        "id":  6001,
+        "original_name":  "蛮角",
+        "name":  "ToughHorn",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              6001
+                          ],
+        "maps":  [
+                     1044
+                 ],
+        "exact_regions":  6,
+        "overlapping_regions":  6,
+        "lookface":  200,
+        "level":  1,
+        "life":  38500
+    },
+    {
+        "id":  6002,
+        "original_name":  "蛮角",
+        "name":  "ToughHorn",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              6002
+                          ],
+        "maps":  [
+                     1045
+                 ],
+        "exact_regions":  6,
+        "overlapping_regions":  6,
+        "lookface":  200,
+        "level":  1,
+        "life":  38500
+    },
+    {
+        "id":  6003,
+        "original_name":  "蛮角",
+        "name":  "ToughHorn",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              6003
+                          ],
+        "maps":  [
+                     1046
+                 ],
+        "exact_regions":  6,
+        "overlapping_regions":  6,
+        "lookface":  200,
+        "level":  1,
+        "life":  38500
+    },
+    {
+        "id":  6004,
+        "original_name":  "蛮角",
+        "name":  "ToughHorn",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              6004
+                          ],
+        "maps":  [
+                     1047
+                 ],
+        "exact_regions":  6,
+        "overlapping_regions":  6,
+        "lookface":  200,
+        "level":  1,
+        "life":  38500
+    },
+    {
+        "id":  6005,
+        "original_name":  "蛮角",
+        "name":  "ToughHorn",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              6005
+                          ],
+        "maps":  [
+                     1048
+                 ],
+        "exact_regions":  6,
+        "overlapping_regions":  6,
+        "lookface":  200,
+        "level":  1,
+        "life":  38500
+    },
+    {
+        "id":  6006,
+        "original_name":  "蛮角",
+        "name":  "ToughHorn",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              6006
+                          ],
+        "maps":  [
+                     1049
+                 ],
+        "exact_regions":  6,
+        "overlapping_regions":  6,
+        "lookface":  200,
+        "level":  100,
+        "life":  38500
+    },
+    {
+        "id":  6010,
+        "original_name":  "独霸天",
+        "name":  "LonelyTyrant",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              6010
+                          ],
+        "maps":  [
+                     1011
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  401,
+        "level":  45,
+        "life":  2100
+    },
+    {
+        "id":  6011,
+        "original_name":  "鬼王",
+        "name":  "Ghost",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              6011
+                          ],
+        "maps":  [
+                     1000
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  200,
+        "level":  82,
+        "life":  20673
+    },
+    {
+        "id":  6015,
+        "original_name":  "猴精",
+        "name":  "MonkeyMonster",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              6015
+                          ],
+        "maps":  [
+                     1070
+                 ],
+        "exact_regions":  2,
+        "overlapping_regions":  2,
+        "lookface":  156,
+        "level":  60,
+        "life":  10200
+    },
+    {
+        "id":  6016,
+        "original_name":  "怒蛇妖",
+        "name":  "Cecrops",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              6016
+                          ],
+        "maps":  [
+                     1070
+                 ],
+        "exact_regions":  2,
+        "overlapping_regions":  2,
+        "lookface":  204,
+        "level":  60,
+        "life":  10200
+    },
+    {
+        "id":  6017,
+        "original_name":  "猿怪",
+        "name":  "ApeMonster",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              6017
+                          ],
+        "maps":  [
+                     1070
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  103,
+        "level":  60,
+        "life":  10200
+    },
+    {
+        "id":  6018,
+        "original_name":  "巨蟒蛇精",
+        "name":  "Python",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              6018
+                          ],
+        "maps":  [
+                     1070
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  204,
+        "level":  70,
+        "life":  30200
+    },
+    {
+        "id":  7000,
+        "original_name":  "神魔护卫",
+        "name":  "DevilGuard",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              7000
+                          ],
+        "maps":  [
+                     1052
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  405,
+        "level":  130,
+        "life":  6590
+    },
+    {
+        "id":  7001,
+        "original_name":  "试炼战魔",
+        "name":  "WarriorDevil",
+        "score":  135,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              7001
+                          ],
+        "maps":  [
+                     1052
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  205,
+        "level":  70,
+        "life":  23588
+    },
+    {
+        "id":  7002,
+        "original_name":  "试炼武魔",
+        "name":  "TrojanDevil",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              7002
+                          ],
+        "maps":  [
+                     1052
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  205,
+        "level":  70,
+        "life":  9436
+    },
+    {
+        "id":  7003,
+        "original_name":  "试炼弓魔",
+        "name":  "ArcherDevil",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              7003
+                          ],
+        "maps":  [
+                     1052
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  205,
+        "level":  70,
+        "life":  33964
+    },
+    {
+        "id":  7004,
+        "original_name":  "试炼火魔",
+        "name":  "FireDevil",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              7004
+                          ],
+        "maps":  [
+                     1052
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  205,
+        "level":  70,
+        "life":  38550
+    },
+    {
+        "id":  7005,
+        "original_name":  "试炼水魔",
+        "name":  "WaterDevil",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              7005
+                          ],
+        "maps":  [
+                     1052
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  205,
+        "level":  70,
+        "life":  38550
+    },
+    {
+        "id":  7006,
+        "original_name":  "虚空灵兽",
+        "name":  "GuildBeast",
+        "score":  135,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              7006
+                          ],
+        "maps":  [
+                     1038
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  279,
+        "level":  120,
+        "life":  65535
+    },
+    {
+        "id":  8100,
+        "original_name":  "帝君使者",
+        "name":  "HumanMessenger",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8100
+                          ],
+        "maps":  [
+                     1002
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  108,
+        "level":  22,
+        "life":  1100
+    },
+    {
+        "id":  8101,
+        "original_name":  "翼蛇王使者",
+        "name":  "WingedSnakeMsgr",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8101
+                          ],
+        "maps":  [
+                     1011
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  243,
+        "level":  27,
+        "life":  1200
+    },
+    {
+        "id":  8102,
+        "original_name":  "匪王使者",
+        "name":  "BanditMessenger",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8102
+                          ],
+        "maps":  [
+                     1011
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  241,
+        "level":  32,
+        "life":  1600
+    },
+    {
+        "id":  8103,
+        "original_name":  "鼠王使者",
+        "name":  "RatMessenger",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8103
+                          ],
+        "maps":  [
+                     1011
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  242,
+        "level":  37,
+        "life":  2000
+    },
+    {
+        "id":  8104,
+        "original_name":  "精灵王使者",
+        "name":  "ElfMessenger",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8104
+                          ],
+        "maps":  [
+                     1011
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  242,
+        "level":  42,
+        "life":  3600
+    },
+    {
+        "id":  8105,
+        "original_name":  "猴王使者",
+        "name":  "MonkeyMessenger",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8105
+                          ],
+        "maps":  [
+                     1020
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  196,
+        "level":  47,
+        "life":  4400
+    },
+    {
+        "id":  8106,
+        "original_name":  "巨臂猿君使者",
+        "name":  "GiantApeMsgr",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8106
+                          ],
+        "maps":  [
+                     1020
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  196,
+        "level":  52,
+        "life":  5300
+    },
+    {
+        "id":  8107,
+        "original_name":  "天雷猿君使者",
+        "name":  "ThunderApeMsgr",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8107
+                          ],
+        "maps":  [
+                     1020
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  103,
+        "level":  57,
+        "life":  6300
+    },
+    {
+        "id":  8108,
+        "original_name":  "蛇人王使者",
+        "name":  "SnakemanMsgr",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8108
+                          ],
+        "maps":  [
+                     1020
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  244,
+        "level":  62,
+        "life":  9500
+    },
+    {
+        "id":  8109,
+        "original_name":  "沙怪王使者",
+        "name":  "SandMonsterMsgr",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8109
+                          ],
+        "maps":  [
+                     1000
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  171,
+        "level":  67,
+        "life":  11000
+    },
+    {
+        "id":  8110,
+        "original_name":  "锤山王使者",
+        "name":  "HillMonsterMsgr",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8110
+                          ],
+        "maps":  [
+                     1000
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  145,
+        "level":  72,
+        "life":  14000
+    },
+    {
+        "id":  8111,
+        "original_name":  "巨石王使者",
+        "name":  "RockMonsterMsgr",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8111
+                          ],
+        "maps":  [
+                     1000
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  145,
+        "level":  77,
+        "life":  17000
+    },
+    {
+        "id":  8112,
+        "original_name":  "鬼刃王使者",
+        "name":  "BladeGhostMsgr",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8112
+                          ],
+        "maps":  [
+                     1000
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  240,
+        "level":  82,
+        "life":  22000
+    },
+    {
+        "id":  8113,
+        "original_name":  "鸟人王使者",
+        "name":  "BirdmanMsgr",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8113
+                          ],
+        "maps":  [
+                     1015
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  245,
+        "level":  87,
+        "life":  26000
+    },
+    {
+        "id":  8114,
+        "original_name":  "鹰王使者",
+        "name":  "HawkMessenger",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8114
+                          ],
+        "maps":  [
+                     1015
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  245,
+        "level":  92,
+        "life":  30000
+    },
+    {
+        "id":  8115,
+        "original_name":  "匪君使者",
+        "name":  "RobberMessenger",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8115
+                          ],
+        "maps":  [
+                     1015
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  241,
+        "level":  97,
+        "life":  40000
+    },
+    {
+        "id":  8116,
+        "original_name":  "蝠王使者",
+        "name":  "BatMessenger",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8116
+                          ],
+        "maps":  [
+                     1001
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  246,
+        "level":  102,
+        "life":  45000
+    },
+    {
+        "id":  8117,
+        "original_name":  "血翼蝠王使者",
+        "name":  "BloodyBatMsgr",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8117
+                          ],
+        "maps":  [
+                     1001
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  188,
+        "level":  107,
+        "life":  50000
+    },
+    {
+        "id":  8118,
+        "original_name":  "牛王使者",
+        "name":  "BullMessenger",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8118
+                          ],
+        "maps":  [
+                     1001
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  117,
+        "level":  112,
+        "life":  55000
+    },
+    {
+        "id":  8119,
+        "original_name":  "魔君使者",
+        "name":  "DevilMessenger",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8119
+                          ],
+        "maps":  [
+                     1001
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  197,
+        "level":  117,
+        "life":  60460
+    },
+    {
+        "id":  8200,
+        "original_name":  "帝君侍卫",
+        "name":  "HumanAide",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8200
+                          ],
+        "maps":  [
+                     1002
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  108,
+        "level":  22,
+        "life":  1100
+    },
+    {
+        "id":  8201,
+        "original_name":  "翼蛇王侍卫",
+        "name":  "WingedSnakeAide",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8201
+                          ],
+        "maps":  [
+                     1011
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  243,
+        "level":  27,
+        "life":  1200
+    },
+    {
+        "id":  8202,
+        "original_name":  "匪王侍卫",
+        "name":  "BanditAide",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8202
+                          ],
+        "maps":  [
+                     1011
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  241,
+        "level":  32,
+        "life":  1600
+    },
+    {
+        "id":  8203,
+        "original_name":  "鼠王侍卫",
+        "name":  "RatAide",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8203
+                          ],
+        "maps":  [
+                     1011
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  242,
+        "level":  37,
+        "life":  2000
+    },
+    {
+        "id":  8204,
+        "original_name":  "精灵王侍卫",
+        "name":  "ElfAide",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8204
+                          ],
+        "maps":  [
+                     1011
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  242,
+        "level":  42,
+        "life":  3600
+    },
+    {
+        "id":  8205,
+        "original_name":  "猴王侍卫",
+        "name":  "MonkeyAide",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8205
+                          ],
+        "maps":  [
+                     1020
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  196,
+        "level":  47,
+        "life":  4400
+    },
+    {
+        "id":  8206,
+        "original_name":  "巨臂猿君侍卫",
+        "name":  "GiantApeAide",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8206
+                          ],
+        "maps":  [
+                     1020
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  196,
+        "level":  52,
+        "life":  5300
+    },
+    {
+        "id":  8207,
+        "original_name":  "天雷猿君侍卫",
+        "name":  "ThunderApeAide",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8207
+                          ],
+        "maps":  [
+                     1020
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  103,
+        "level":  57,
+        "life":  6300
+    },
+    {
+        "id":  8208,
+        "original_name":  "蛇人王侍卫",
+        "name":  "SnakemanAide",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8208
+                          ],
+        "maps":  [
+                     1020
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  244,
+        "level":  62,
+        "life":  9500
+    },
+    {
+        "id":  8209,
+        "original_name":  "沙怪王侍卫",
+        "name":  "SandMonsterAide",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8209
+                          ],
+        "maps":  [
+                     1000
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  171,
+        "level":  67,
+        "life":  11000
+    },
+    {
+        "id":  8210,
+        "original_name":  "锤山王侍卫",
+        "name":  "HillMonsterAide",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8210
+                          ],
+        "maps":  [
+                     1000
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  145,
+        "level":  72,
+        "life":  14000
+    },
+    {
+        "id":  8211,
+        "original_name":  "巨石王侍卫",
+        "name":  "RockMonsterAide",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8211
+                          ],
+        "maps":  [
+                     1000
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  145,
+        "level":  77,
+        "life":  17000
+    },
+    {
+        "id":  8212,
+        "original_name":  "鬼刃王侍卫",
+        "name":  "BladeGhostAide",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8212
+                          ],
+        "maps":  [
+                     1000
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  240,
+        "level":  82,
+        "life":  22000
+    },
+    {
+        "id":  8213,
+        "original_name":  "鸟人王侍卫",
+        "name":  "BirdmanAide",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8213
+                          ],
+        "maps":  [
+                     1015
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  245,
+        "level":  87,
+        "life":  26000
+    },
+    {
+        "id":  8214,
+        "original_name":  "鹰王侍卫",
+        "name":  "HawkAide",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8214
+                          ],
+        "maps":  [
+                     1015
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  245,
+        "level":  92,
+        "life":  30000
+    },
+    {
+        "id":  8215,
+        "original_name":  "匪君侍卫",
+        "name":  "RobberAide",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8215
+                          ],
+        "maps":  [
+                     1015
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  241,
+        "level":  97,
+        "life":  40000
+    },
+    {
+        "id":  8216,
+        "original_name":  "蝠王侍卫",
+        "name":  "BatAide",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8216
+                          ],
+        "maps":  [
+                     1001
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  246,
+        "level":  102,
+        "life":  45000
+    },
+    {
+        "id":  8217,
+        "original_name":  "血翼蝠王侍卫",
+        "name":  "BloodyBatAide",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8217
+                          ],
+        "maps":  [
+                     1001
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  188,
+        "level":  107,
+        "life":  50000
+    },
+    {
+        "id":  8218,
+        "original_name":  "牛王侍卫",
+        "name":  "BullAide",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8218
+                          ],
+        "maps":  [
+                     1001
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  117,
+        "level":  112,
+        "life":  55000
+    },
+    {
+        "id":  8219,
+        "original_name":  "魔君侍卫",
+        "name":  "DevilAide",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8219
+                          ],
+        "maps":  [
+                     1001
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  197,
+        "level":  117,
+        "life":  60460
+    },
+    {
+        "id":  8300,
+        "original_name":  "鬼斧帝君",
+        "name":  "GhostKing",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8300
+                          ],
+        "maps":  [
+                     1002
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  108,
+        "level":  22,
+        "life":  30000
+    },
+    {
+        "id":  8301,
+        "original_name":  "翼蛇王",
+        "name":  "WingedSnakeKing",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8301
+                          ],
+        "maps":  [
+                     1011
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  443,
+        "level":  27,
+        "life":  40000
+    },
+    {
+        "id":  8302,
+        "original_name":  "匪王",
+        "name":  "BanditKing",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8302
+                          ],
+        "maps":  [
+                     1011
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  241,
+        "level":  32,
+        "life":  45000
+    },
+    {
+        "id":  8303,
+        "original_name":  "鼠王",
+        "name":  "RatKing",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8303
+                          ],
+        "maps":  [
+                     1011
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  442,
+        "level":  37,
+        "life":  45000
+    },
+    {
+        "id":  8304,
+        "original_name":  "精灵王",
+        "name":  "ElfBoss",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8304
+                          ],
+        "maps":  [
+                     1011
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  442,
+        "level":  42,
+        "life":  45000
+    },
+    {
+        "id":  8305,
+        "original_name":  "猴王",
+        "name":  "MonkeyKing",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8305
+                          ],
+        "maps":  [
+                     1020
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  196,
+        "level":  47,
+        "life":  45000
+    },
+    {
+        "id":  8306,
+        "original_name":  "巨臂猿君",
+        "name":  "GiantApeKing",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8306
+                          ],
+        "maps":  [
+                     1020
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  196,
+        "level":  52,
+        "life":  45000
+    },
+    {
+        "id":  8307,
+        "original_name":  "天雷猿君",
+        "name":  "ThunderApeKing",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8307
+                          ],
+        "maps":  [
+                     1020
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  103,
+        "level":  57,
+        "life":  45000
+    },
+    {
+        "id":  8308,
+        "original_name":  "蛇人王",
+        "name":  "SnakemanKing",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8308
+                          ],
+        "maps":  [
+                     1020
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  244,
+        "level":  62,
+        "life":  46000
+    },
+    {
+        "id":  8309,
+        "original_name":  "沙怪王",
+        "name":  "SandMonsterKing",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8309
+                          ],
+        "maps":  [
+                     1000
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  171,
+        "level":  67,
+        "life":  47000
+    },
+    {
+        "id":  8310,
+        "original_name":  "锤山王",
+        "name":  "HillMonsterKing",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8310
+                          ],
+        "maps":  [
+                     1000
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  145,
+        "level":  72,
+        "life":  47000
+    },
+    {
+        "id":  8311,
+        "original_name":  "巨石王",
+        "name":  "RockMonsterKing",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8311
+                          ],
+        "maps":  [
+                     1000
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  145,
+        "level":  77,
+        "life":  48000
+    },
+    {
+        "id":  8312,
+        "original_name":  "鬼刃王",
+        "name":  "BladeGhostKing",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8312
+                          ],
+        "maps":  [
+                     1000
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  240,
+        "level":  82,
+        "life":  50000
+    },
+    {
+        "id":  8313,
+        "original_name":  "鸟人王",
+        "name":  "BirdmanKing",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8313
+                          ],
+        "maps":  [
+                     1015
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  245,
+        "level":  87,
+        "life":  60460
+    },
+    {
+        "id":  8314,
+        "original_name":  "鹰王",
+        "name":  "HawkBoss",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8314
+                          ],
+        "maps":  [
+                     1015
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  245,
+        "level":  92,
+        "life":  65535
+    },
+    {
+        "id":  8315,
+        "original_name":  "匪君",
+        "name":  "RobberKing",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8315
+                          ],
+        "maps":  [
+                     1015
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  241,
+        "level":  97,
+        "life":  65535
+    },
+    {
+        "id":  8316,
+        "original_name":  "蝠王",
+        "name":  "BatKing",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8316
+                          ],
+        "maps":  [
+                     1001
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  246,
+        "level":  102,
+        "life":  65535
+    },
+    {
+        "id":  8317,
+        "original_name":  "血翼蝠王",
+        "name":  "BloodyKing",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8317
+                          ],
+        "maps":  [
+                     1001
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  188,
+        "level":  107,
+        "life":  65535
+    },
+    {
+        "id":  8318,
+        "original_name":  "牛王",
+        "name":  "BullKing",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8318
+                          ],
+        "maps":  [
+                     1001
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  117,
+        "level":  112,
+        "life":  65535
+    },
+    {
+        "id":  8319,
+        "original_name":  "魔君",
+        "name":  "EvilLord",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8319
+                          ],
+        "maps":  [
+                     1001
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  197,
+        "level":  117,
+        "life":  65535
+    },
+    {
+        "id":  8415,
+        "original_name":  "嗜宝鸡",
+        "name":  "MeteorDove",
+        "score":  135,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8415
+                          ],
+        "maps":  [
+                     1210
+                 ],
+        "exact_regions":  7,
+        "overlapping_regions":  7,
+        "lookface":  304,
+        "level":  32,
+        "life":  1000
+    },
+    {
+        "id":  8416,
+        "original_name":  "嗜宝鸡",
+        "name":  "MeteorDove",
+        "score":  135,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8416
+                          ],
+        "maps":  [
+                     1210
+                 ],
+        "exact_regions":  13,
+        "overlapping_regions":  13,
+        "lookface":  304,
+        "level":  32,
+        "life":  1000
+    },
+    {
+        "id":  8417,
+        "original_name":  "恶鬼",
+        "name":  "EvilGhost",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8417
+                          ],
+        "maps":  [
+                     1211
+                 ],
+        "exact_regions":  8,
+        "overlapping_regions":  8,
+        "lookface":  274,
+        "level":  103,
+        "life":  48944
+    },
+    {
+        "id":  8418,
+        "original_name":  "夜叉",
+        "name":  "NightDevil",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8418
+                          ],
+        "maps":  [
+                     1211
+                 ],
+        "exact_regions":  8,
+        "overlapping_regions":  8,
+        "lookface":  277,
+        "level":  120,
+        "life":  60460
+    },
+    {
+        "id":  8419,
+        "original_name":  "水魔兽",
+        "name":  "WaterDevil",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8419
+                          ],
+        "maps":  [
+                     1212
+                 ],
+        "exact_regions":  30,
+        "overlapping_regions":  30,
+        "lookface":  273,
+        "level":  120,
+        "life":  30000
+    },
+    {
+        "id":  8420,
+        "original_name":  "水魔兽",
+        "name":  "WaterDevil",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8420
+                          ],
+        "maps":  [
+                     1212
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  273,
+        "level":  120,
+        "life":  30000
+    },
+    {
+        "id":  8421,
+        "original_name":  "水魔兽",
+        "name":  "WaterDevil",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8421
+                          ],
+        "maps":  [
+                     1212
+                 ],
+        "exact_regions":  9,
+        "overlapping_regions":  9,
+        "lookface":  273,
+        "level":  120,
+        "life":  30000
+    },
+    {
+        "id":  8422,
+        "original_name":  "水魔兽",
+        "name":  "WaterDevil",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8422
+                          ],
+        "maps":  [
+                     1219
+                 ],
+        "exact_regions":  40,
+        "overlapping_regions":  40,
+        "lookface":  273,
+        "level":  120,
+        "life":  30000
+    },
+    {
+        "id":  8500,
+        "original_name":  "水魔尊",
+        "name":  "WaterLord",
+        "score":  150,
+        "evidence":  "Unique name; same map and exact spawn rectangle",
+        "reference_ids":  [
+                              8500
+                          ],
+        "maps":  [
+                     1212
+                 ],
+        "exact_regions":  1,
+        "overlapping_regions":  1,
+        "lookface":  273,
+        "level":  120,
+        "life":  60000
+    }
+]

@@ -6,6 +6,7 @@ pub mod dat;
 pub mod ini;
 pub mod map;
 mod reader;
+pub mod servers;
 mod tq_archive_hash;
 pub mod wdf;
 pub mod weapon_action;

@@ -18,6 +18,15 @@ pub struct MovementAudio {
 }
 
 impl MovementAudio {
+    pub fn mixer(&self) -> Option<&rodio::mixer::Mixer> {
+        self.device.as_ref().map(|device| device.mixer())
+    }
+    pub fn reconfigure(&mut self, assets: &mut Assets, character: &Character) -> Result<()> {
+        let mut next = Self::load(assets, character)?;
+        next.device = self.device.take();
+        *self = next;
+        Ok(())
+    }
     pub fn load(assets: &mut Assets, character: &Character) -> Result<Self> {
         let catalog = ActionSoundCatalog::parse(
             &assets.read("ini/sound.ini").unwrap_or_default(),
@@ -116,7 +125,7 @@ fn action_sound(
         })
 }
 
-fn decode_audio_bytes(bytes: Vec<u8>) -> Result<SamplesBuffer> {
+pub(crate) fn decode_audio_bytes(bytes: Vec<u8>) -> Result<SamplesBuffer> {
     if bytes.len() > 32 * 1024 * 1024 {
         return Err("Audio exceeds 32 MiB safety limit".into());
     }

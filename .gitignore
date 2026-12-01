@@ -404,6 +404,11 @@ desktop.ini
 .DS_Store
 *.bak
 # Converted dumps contain player data; maintained schema/migration SQL stays included.
+/server/baseline/cq.sql
+/server/baseline-*/
+/server/baseline/assets/
+/server/baseline/Cn_Res.ini
+/server/baseline/StrRes.ini
 import.sql
 *.dump
 *.backup

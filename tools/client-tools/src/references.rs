@@ -65,7 +65,12 @@ fn excluded(path: &Path, sources_only: bool) -> bool {
     })
 }
 
-fn copy_tree(source: &Path, destination: &Path, sources_only: bool, count: &mut u64) -> Result<()> {
+pub(crate) fn copy_tree(
+    source: &Path,
+    destination: &Path,
+    sources_only: bool,
+    count: &mut u64,
+) -> Result<()> {
     for ancestor in destination.ancestors() {
         match fs::symlink_metadata(ancestor) {
             Ok(metadata) if metadata.file_type().is_symlink() => {

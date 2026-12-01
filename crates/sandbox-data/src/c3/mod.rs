@@ -1,10 +1,12 @@
 // Source: @digitalm1nd on x.com / _dek on Discord — Preservation Conquer project — https://discord.gg/CvKPXEHYRY
 mod mesh;
 mod motion;
+mod particle;
 
 use crate::{ContentError, SliceReader};
 pub use mesh::{C3Mesh, C3Vertex, DrawKey, TextureKey, TransparencyKey};
 pub use motion::{C3Motion, MotionKey};
+pub use particle::{C3Particle, C3ParticleFrame, C3ParticleSystem};
 
 const FILE_HEADER_LENGTH: usize = 16;
 const CHUNK_HEADER_LENGTH: usize = 8;
@@ -83,6 +85,7 @@ pub struct C3Document {
     pub version: String,
     pub meshes: Vec<C3Mesh>,
     pub motions: Vec<C3Motion>,
+    pub particles: Vec<C3ParticleSystem>,
     pub unknown_chunks: Vec<UnknownChunk>,
 }
 
@@ -114,6 +117,7 @@ impl C3Document {
                     document.meshes.push(C3Mesh::parse(tag, chunk)?)
                 }
                 b"MOTI" => document.motions.push(C3Motion::parse(chunk)?),
+                b"PTCL" => document.particles.push(C3ParticleSystem::parse(chunk)?),
                 _ => document.unknown_chunks.push(UnknownChunk {
                     tag,
                     length: chunk_length,

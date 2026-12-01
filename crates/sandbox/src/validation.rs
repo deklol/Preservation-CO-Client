@@ -1,6 +1,75 @@
 // Source: @digitalm1nd on x.com / _dek on Discord — Preservation Conquer project — https://discord.gg/CvKPXEHYRY
 use crate::action::Action;
+use crate::simulation_clock::{STEP, SimulationClock};
 use crate::{assets::Result, character::Character, map::Map, movement::Player};
+use std::time::Duration;
+
+pub fn weapon_hands(character: &Character) -> Result<()> {
+    use sandbox_data::weapon_action::WeaponSlot::{Main, Off};
+    let expected: &[(u32, sandbox_data::weapon_action::WeaponSlot, &str)] =
+        match character.profession {
+            Some(10) => &[(420_239, Main, "v_r_weapon"), (480_239, Off, "v_l_weapon")],
+            Some(20) => &[(410_339, Main, "v_r_weapon"), (900_109, Off, "v_l_weapon")],
+            Some(40) => &[(500_329, Main, "v_l_weapon")],
+            Some(100) => &[(421_339, Main, "v_r_weapon")],
+            _ => return Err("Hand audit requires a class preview".into()),
+        };
+    if character.weapons.len() != expected.len() {
+        return Err("Unexpected preview weapon count".into());
+    }
+    for (binding, (item, slot, socket)) in character.weapons.iter().zip(expected) {
+        if binding.item != *item || binding.slot != *slot || binding.socket != *socket {
+            return Err("Weapon hand/slot mismatch".into());
+        }
+        if !character
+            .parts
+            .iter()
+            .any(|part| part.track == binding.track && part.effect.is_none())
+        {
+            return Err("Weapon mesh missing from attachment".into());
+        }
+        if !character
+            .parts
+            .iter()
+            .any(|part| part.track == binding.track && part.effect.is_some())
+            && !character
+                .particles
+                .iter()
+                .any(|effect| effect.track == binding.track)
+        {
+            return Err("Super effect missing from weapon hand".into());
+        }
+        println!(
+            "Hand OK: {} body {} item {} {:?} slot -> {} track {}",
+            character.profession_name(),
+            character.body_id,
+            binding.item,
+            binding.slot,
+            binding.socket,
+            binding.track
+        );
+    }
+    if character
+        .parts
+        .iter()
+        .filter(|part| part.effect.is_some())
+        .any(|part| {
+            !character
+                .weapons
+                .iter()
+                .any(|weapon| weapon.track == part.track)
+        })
+        || character.particles.iter().any(|effect| {
+            !character
+                .weapons
+                .iter()
+                .any(|weapon| weapon.track == effect.track)
+        })
+    {
+        return Err("Detached Super effect track".into());
+    }
+    Ok(())
+}
 
 pub fn movement(map: &Map, character: &Character, spawn: [i32; 2]) -> Result<()> {
     let world = map.project(spawn.map(|v| v as f32));
@@ -13,38 +82,57 @@ pub fn movement(map: &Map, character: &Character, spawn: [i32; 2]) -> Result<()>
         .find(|p| *p != spawn && map.walkable(*p))
         .ok_or("No nearby movement test cell")?;
     for running in [false, true] {
-        let mut player = Player::new(map, Some(spawn))?;
-        player.running = running;
-        player.go(map, target);
-        if !player.moving() {
-            return Err("Asset-backed route was not created".into());
-        }
-        let mut last_instance = 0;
-        let mut steps = Vec::new();
-        for _ in 0..3600 {
-            player.tick(1.0 / 120.0);
-            if player.action_instance != last_instance {
-                let expected = match (running, steps.len() % 2 == 1) {
-                    (false, false) => Action::WalkLeft,
-                    (false, true) => Action::WalkRight,
-                    (true, false) => Action::RunLeft,
-                    (true, true) => Action::RunRight,
-                };
-                if player.action != expected {
-                    return Err("Movement did not alternate left/right actions".into());
-                }
-                last_instance = player.action_instance;
-                steps.push(player.action);
-            }
+        let mut reference = None;
+        for fps in [5u64, 30, 60, 144, 240] {
+            let mut player = Player::new(map, Some(spawn), character.step_durations())?;
+            player.running = running;
+            player.go(map, target);
             if !player.moving() {
-                break;
+                return Err("Asset-backed route was not created".into());
             }
-        }
-        if player.cell() != target {
-            return Err("Route did not reach destination".into());
-        }
-        if steps.len() < 2 {
-            return Err("Movement check needs both foot actions".into());
+            let mut last_instance = 0;
+            let mut steps = Vec::new();
+            let mut clock = SimulationClock::default();
+            let mut previous = Duration::ZERO;
+            let mut ticks = 0;
+            'frames: for frame in 1..=fps * 30 {
+                let now = Duration::from_nanos(frame * 1_000_000_000 / fps);
+                for _ in 0..clock.advance(now - previous) {
+                    player.tick(STEP.as_secs_f32());
+                    ticks += 1;
+                    if player.action_instance != last_instance {
+                        let expected = match (running, steps.len() % 2 == 1) {
+                            (false, false) => Action::WalkLeft,
+                            (false, true) => Action::WalkRight,
+                            (true, false) => Action::RunLeft,
+                            (true, true) => Action::RunRight,
+                        };
+                        if player.action != expected {
+                            return Err("Movement did not alternate left/right actions".into());
+                        }
+                        last_instance = player.action_instance;
+                        steps.push(player.action);
+                    }
+                    if !player.moving() {
+                        break 'frames;
+                    }
+                }
+                previous = now;
+            }
+            if player.cell() != target {
+                return Err("Route did not reach destination".into());
+            }
+            if steps.len() < 2 {
+                return Err("Movement check needs both foot actions".into());
+            }
+            let result = (ticks, steps);
+            if let Some(reference) = &reference {
+                if &result != reference {
+                    return Err("Asset-backed movement cadence depends on redraw rate".into());
+                }
+            } else {
+                reference = Some(result);
+            }
         }
     }
     for action in Action::ALL {
@@ -61,23 +149,54 @@ pub fn movement(map: &Map, character: &Character, spawn: [i32; 2]) -> Result<()>
             }
         }
     }
-    let mut player = Player::new(map, Some(spawn))?;
-    player.jump(map, target, character.duration(Action::Jump));
-    if !player.moving() {
-        return Err("Asset-backed jump rejected".into());
-    }
-    let mut peak = 0.0_f32;
-    for _ in 0..1200 {
-        player.tick(1.0 / 120.0);
-        peak = peak.max(player.height);
+    let mut jump_reference = None;
+    for fps in [5u64, 30, 60, 144, 240] {
+        let mut player = Player::new(map, Some(spawn), character.step_durations())?;
+        player.jump(map, target, character.duration(Action::Jump));
         if !player.moving() {
-            break;
+            return Err("Asset-backed jump rejected".into());
+        }
+        let mut peak = 0.0_f32;
+        let mut clock = SimulationClock::default();
+        let mut previous = Duration::ZERO;
+        let mut ticks = 0;
+        'frames: for frame in 1..=fps * 10 {
+            let now = Duration::from_nanos(frame * 1_000_000_000 / fps);
+            for _ in 0..clock.advance(now - previous) {
+                player.tick(STEP.as_secs_f32());
+                ticks += 1;
+                peak = peak.max(player.height);
+                if !player.moving() {
+                    break 'frames;
+                }
+            }
+            previous = now;
+        }
+        if peak <= 0.0
+            || player.height != 0.0
+            || !map.walkable(player.cell())
+            || player.cell() == spawn
+        {
+            return Err("Jump/landing validation failed".into());
+        }
+        let result = (ticks, peak.to_bits(), player.cell());
+        if let Some(reference) = &jump_reference {
+            if &result != reference {
+                return Err("Asset-backed jump timing depends on redraw rate".into());
+            }
+        } else {
+            jump_reference = Some(result);
         }
     }
-    if peak <= 0.0 || player.height != 0.0 || !map.walkable(player.cell()) || player.cell() == spawn
-    {
-        return Err("Jump/landing validation failed".into());
+    println!(
+        "Movement OK: original-map walk/run steps, jump arc/landing and all six action poses; matching simulation timing at 5/30/60/144/240 FPS"
+    );
+    for action in Action::ALL {
+        println!(
+            "Action {} authored duration: {:.1} ms",
+            action.catalog_id(),
+            character.duration(action).as_secs_f64() * 1000.0
+        );
     }
-    println!("Movement OK: walk, run, jump arc/landing, projection; jump peak {peak:.1}px");
     Ok(())
 }

@@ -6,14 +6,36 @@ const FONT_SIZE: f32 = 12.0;
 const GUILD_COLOUR: [u8; 3] = [255, 255, 0];
 const RANK_COLOUR: [u8; 3] = [145, 185, 255];
 pub const BUILD_TEXT: &str =
-    "[Preservation] Skeleton test build by @digitalm1nd | Discord: _dek | discord.gg/CvKPXEHYRY";
+    "Skeleton test build by @digitalm1nd | Discord: _dek | discord.gg/CvKPXEHYRY";
 
-fn font() -> Result<fontdue::Font> {
+pub(crate) fn font() -> Result<fontdue::Font> {
+    system_font(&[fontdb::Family::Name("Arial"), fontdb::Family::SansSerif])
+}
+pub(crate) fn monospace_font() -> Result<fontdue::Font> {
+    system_font(&[
+        fontdb::Family::Name("Courier New"),
+        fontdb::Family::Monospace,
+    ])
+}
+fn system_font(families: &[fontdb::Family<'_>]) -> Result<fontdue::Font> {
+    system_font_style(families, fontdb::Style::Normal)
+}
+pub(crate) fn italic_font() -> Result<fontdue::Font> {
+    system_font_style(
+        &[fontdb::Family::Name("Arial"), fontdb::Family::SansSerif],
+        fontdb::Style::Italic,
+    )
+}
+fn system_font_style(
+    families: &[fontdb::Family<'_>],
+    style: fontdb::Style,
+) -> Result<fontdue::Font> {
     let mut database = fontdb::Database::new();
     database.load_system_fonts();
     let id = database
         .query(&fontdb::Query {
-            families: &[fontdb::Family::Name("Arial"), fontdb::Family::SansSerif],
+            families,
+            style,
             ..Default::default()
         })
         .ok_or("No system sans-serif font available")?;
@@ -109,10 +131,11 @@ pub fn image(character: &Character) -> Result<RgbaImage> {
     Ok(image)
 }
 
-pub fn build_banner() -> Result<RgbaImage> {
+pub fn build_banner(server: &str) -> Result<RgbaImage> {
     let font = font()?;
-    let mut image = RgbaImage::new(width(&font, BUILD_TEXT).ceil() as u32 + 2, 16);
-    text(&mut image, &font, &[(BUILD_TEXT, GUILD_COLOUR)], [0.0, 0.0]);
+    let banner = format!("[{server}] {BUILD_TEXT}");
+    let mut image = RgbaImage::new(width(&font, &banner).ceil() as u32 + 2, 16);
+    text(&mut image, &font, &[(&banner, GUILD_COLOUR)], [0.0, 0.0]);
     Ok(image)
 }
 
