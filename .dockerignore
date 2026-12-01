@@ -49,6 +49,14 @@ Thumbs.db
 desktop.ini
 .DS_Store
 # Keep the verified Ghidra archive available to tools/rea/Dockerfile.
+server/baseline/cq.sql
+server/baseline-*/
+server/baseline/assets/
+server/baseline/Cn_Res.ini
+server/baseline/StrRes.ini
 references/**
 !references/tool-downloads/
 !references/tool-downloads/ghidra_12.2.zip
+!references/tool-downloads/ffdec_26.6.0.zip
+!references/tool-downloads/translate-zh_en-1_9.argosmodel
+!references/tool-downloads/rea-agents-7.0.0.tgz
