@@ -68,7 +68,7 @@ case "$action" in
     *) echo "Unknown action $action" >&2; exit 2;;
 esac
 if [[ "$action" != imports ]]; then args+=(--provider ghidra --snapshot "/evidence/$key.snapshot.json"); fi
-if [[ "$action" = decompile || "$action" = function ]]; then args+=(--detail complete); fi
+if [[ "$action" = decompile || "$action" = function || "$action" = trace ]]; then args+=(--detail complete); fi
 label=""; if [[ -r /sys/fs/selinux/enforce ]] && [[ "$(cat /sys/fs/selinux/enforce)" = 1 ]]; then label=",z"; fi
 ownership=(); if [[ "$ENGINE" = podman ]]; then ownership+=(--userns=keep-id --user "$(id -u):$(id -g)"); else ownership+=(--user "$(id -u):$(id -g)"); fi
 destination="$(mktemp "$output/$key-$action-XXXXXX.json")"

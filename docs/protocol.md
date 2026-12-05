@@ -1,13 +1,16 @@
 # Original 5065 protocol investigation
 
 Stage 3 is in progress. The current approach prioritizes offline REA analysis
-of the supplied client and native game server. The Rust game remains offline;
-these research tools do not implement a playable network session.
+of the supplied client and native game server. The [online client](online-client.md)
+now uses shared Rust transport and defaults to real login. Native admission
+through user-info and initial equipment/map synchronization is observed. The
+native movement probes now verify walk/run/jump position round trips. Ordinary
+static NPCs and local movement are implemented; full gameplay remains pending.
 
 The [native packet field catalog](protocol-packets.md) now records redirect
-handling, both client type-1052 contexts, 60-byte character creation, 12-byte
+handling, both client type-1052 contexts, user information, 60-byte character creation, 12-byte
 walking and 24-byte general actions. `inspect-packet` checks these plaintext
-layouts offline. The game remains offline and full session validation is pending.
+layouts offline. Full session validation remains pending.
 
 ## Authorities and evidence
 
@@ -226,7 +229,87 @@ Hyper-V host capture is Windows-only.
 
 ## Remaining stage-3 gates
 
-The implementation passed 80 workspace tests, formatting, Clippy with warnings
+### Independent post-exchange compatibility vectors (December 2)
+
+`tools/protocol/vectors.json` contains four **public synthetic fixtures**, not
+native captures. The independent generator uses Python integer modular `pow`
+for the DH calculation and system OpenSSL's `BF_set_key`/`BF_cfb64_encrypt` for
+encryption. It loads no original executable or DLL; it only fingerprints the
+client and reads the supplied public `dh.pem`. The generator's exponents, actor
+IDs and tokens are deliberately published test constants, never live secrets.
+The observed oracle was OpenSSL 3.0.20 in the dedicated Rust image.
+
+The cases cover explicit native PEM parameters and the client's embedded
+parameters, each with a 64-byte shared integer and a one-byte integer. The
+native key construction copies the minimal big-endian integer to the **start**
+of a zero-filled 64-byte allocation. The short cases reject ordinary left
+padding. This comparison exercises the 64-byte Blowfish key expansion path,
+which is longer than the usual 56-byte profile.
+
+Rust independently recomputes both public keys and both endpoints' shared
+integer with `num-bigint`, then checks the minimal bytes and native zero-filled
+key allocation against the Python oracle. Modified exponents, public values and
+shared-secret bytes fail. These are deterministic arithmetic comparisons using
+published test exponents, not a runtime key-generation implementation.
+
+`client-tools verify-protocol-vectors` compares these independent ciphertexts
+against Rust using the hash-checked original client's initial Blowfish table.
+It checks both bootstrap envelopes and both distinct gameplay IVs, then replays
+three packets per direction with their encrypted directional footers. All
+**2,126 two-part split positions** and byte-at-a-time input pass, including
+coalesced exchange/gameplay bytes. Packet-boundary cipher resets, skipped footer
+encryption, zero-IV state, conventional left padding, truncated inputs and
+modified ciphertext are rejected. The tested modified-ciphertext fixture is
+rejected before a success report is written. Repeated oracle generation produced
+byte-identical JSON.
+
+The three server packets are user-info (1006), walk (1005) and general action
+(1010); client packets are admission (1052), walk and action. Recovered native
+packet profiles validate their plaintext fields as well as transport framing.
+
+The directional replay is an offline verifier, not the game's networking state
+machine. It does not prove cross-direction send ordering, native key generation,
+native authentication policy, or a live negotiated session. Every report retains
+`syntheticOnly: true`, `dhArithmeticVerifiedByRust: true`,
+`negotiatedLiveStreamVerified: false` and `fullProtocolVerified: false`.
+
+```powershell
+./scripts/windows/protocol-vectors.ps1 -OutputPath private-validation/protocol/vectors-report.json
+./scripts/windows/protocol-vectors.ps1 -Action Generate -OutputPath private-validation/protocol/regenerated-vectors.json
+```
+
+```sh
+bash scripts/linux/protocol-vectors.sh verify private-validation/protocol/vectors-report.json
+bash scripts/linux/protocol-vectors.sh generate private-validation/protocol/regenerated-vectors.json
+```
+
+Use new output paths. Generation runs without networking and requires Python's
+standard library plus system OpenSSL inside the Rust image; it adds no game
+runtime dependency. Rust owns all maintained compatibility parsing, key-byte
+construction and replay verification. The small Python helper deliberately uses
+an independent crypto implementation. Generated reports stay private; only the
+public deterministic fixture and generator are included in source packages.
+
+The December 2 changes passed the workspace tests, formatting, Clippy with
+warnings denied, Windows MSVC checks and the Windows tools build. Windows and
+Linux verifier reports matched byte-for-byte. The updated `user-info` Windows
+wrapper decoded the public packet, and both platform wrappers and the oracle
+passed syntax checks. The four earlier native greetings remain separate
+regression inputs; no VM, live server or player database is changed by this work.
+
+### Native initial world entry (December 2)
+
+The shared runtime now follows user-info with the original action sequence
+74/75/76/77/78/97/130. Both Windows and Linux native-server probes completed it,
+retaining Test[PM]'s Twin City map 1002 and coordinates (444,453). Private reports
+separate admission, initial world synchronization and playability. See the
+[constructor-backed sequence](protocol-packets.md#initial-world-entry-actions)
+and [online boundary](online-client.md). Request 130 is sent after reply 97;
+this does not claim another acknowledgement or a playable online scene.
+
+### Remaining integration work
+
+The earlier protocol implementation passed 80 workspace tests, formatting, Clippy with warnings
 denied, the Windows MSVC type check and the Windows tools build. The separate
 old-Windows hook passed six tests and its native host socket fixture; the shared
 account helper passed its two compatibility tests and x86 build. All platform
@@ -234,17 +317,18 @@ scripts parsed. Four native greetings passed offline verification; empty
 captures, incomplete frames and incorrect directional footers were rejected.
 These checks establish the stated parser/primitive scope, not live world entry.
 
-- Verify negotiated stream continuity, short-secret key material and coalesced
-  exchange/game data against independent post-exchange vectors. Static IV
-  directions, both exchange envelopes, key padding and the client transition
-  have been recovered; they are not a complete integration result.
+- Independent synthetic post-exchange vectors now cover continuity, short-secret
+  key bytes, Rust DH arithmetic and coalesced exchange/game data. An actual
+  negotiated stream remains a separate check. Static IV directions, both exchange
+  envelopes, key padding and the client transition are not a complete session.
 - Extend the constructor-backed field catalog with native admission policy,
-  world information/spawn packets, creation results and map transition/reconnect
-  sequencing. Redirect, creation, walk and action constructors are now cataloged;
+  spawn packets, creation results and map transition/reconnect sequencing.
+  User information, redirect, creation, walk and action constructors are now cataloged;
   their presence is not complete server-response or session validation. Keep
   account IPC distinct from both client-side type-1052 message contexts.
-- Create independent vectors for authentication and post-exchange traffic;
-  distinguish the lab account replacement from original native game behavior.
+- Extend authentication policy/vectors and compare the existing independent
+  post-exchange vectors with a captured native session. Distinguish the lab
+  account replacement from original native game behavior.
 - Verify the complete login/world/movement/portal/reconnect sequence later.
   Offline static findings and a bootstrap greeting do not certify that sequence.
 

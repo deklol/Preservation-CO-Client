@@ -1,4 +1,4 @@
-[CmdletBinding()]param([Parameter(Mandatory=$true)][string]$InputPath,[Parameter(Mandatory=$true)][Alias('OutputDirectory')][string]$OutputPath,[ValidateSet('Greeting','Frames','Packet')][string]$Action='Greeting',[ValidateSet('client','server')][string]$Sender,[ValidateSet('account-ack','admission','creation','walk','action')][string]$Profile)
+[CmdletBinding()]param([Parameter(Mandatory=$true)][string]$InputPath,[Parameter(Mandatory=$true)][Alias('OutputDirectory')][string]$OutputPath,[ValidateSet('Greeting','Frames','Packet')][string]$Action='Greeting',[ValidateSet('client','server')][string]$Sender,[ValidateSet('account-ack','admission','creation','user-info','walk','action')][string]$Profile)
 . (Join-Path $PSScriptRoot 'common.ps1')
 $inputFile=Resolve-ProjectPath $InputPath -MustExist
 $output=Resolve-ProjectPath $OutputPath

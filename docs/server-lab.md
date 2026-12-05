@@ -1,5 +1,75 @@
 # Original-server compatibility lab
 
+## Compatibility server clock
+
+The private port bridge now supplies a native 1033 UTC calendar immediately before
+a successful account redirect, unless the backend already supplied one. The
+legacy MsgServer has not supplied this record in the observed setup; the original
+client's epoch-like date is consistent with an unsynchronized calendar. This is
+an explicit server-side compatibility feature, not a recovered native send path.
+The missing update in this setup does not prove that the original server never
+sends time or that the original client has no other initialization path. That
+path remains to be traced; the epoch-like display alone does not establish it.
+No native executable, SQL or character data is patched for it.
+
+Windows `private-port-bridge.ps1` and Linux `private-port-bridge.sh` enable
+`LAB_SERVER_CLOCK=1` by default. Use `-NoServerClock` / `--no-server-clock` for an
+unchanged account stream in reference experiments. An existing immutable local
+container can explicitly enable it through `/proxy/server-clock.enabled` after
+backing up and updating its bridge binary while idle. Game traffic remains opaque;
+only the account download is decoded and continuously re-encrypted around the
+inserted calendar. Client uploads retain their original cipher counters.
+`client-tools lab-login-probe test1` checks the clock and redirect without game
+admission or character creation. The rewritten client retains this calendar through
+game admission; later game-server calendar records supersede it.
+
+December 5 validation: 249 workspace tests, Clippy, Windows/MSVC/Linux builds and
+six synthetic session cases passed. The updated idle Docker bridge then delivered
+`12/05/2026 Saturday 01:37` UTC with the unchanged native redirect in an account-only
+test1 login. No owner game admission or database edits were performed. Interactive
+banner rendering after this update remains for the owner to verify.
+
+## Interactive Linux startup settings
+
+Interactive Linux account login now uses `lab-account <redirect> <admin-id>
+--database`. Every login queries the running native MySQL account table for the
+account ID and legacy password, then checks the original encrypted password and
+realm. Database failure never falls back to admin credentials. The prepared
+container's bundled MySQL CLI is invoked with a five-second timeout and bounded
+output; names become numeric CHAR byte arguments in the query (avoiding MySQL
+4.0's numeric comparison of unadorned hex literals), and duplicate/invalid rows are rejected.
+No separate account file is used. The old two-argument admin-only fixture remains
+available for historical comparisons and the reference VM.
+Dedicated creation-probe containers retain their explicit single-account fixture
+mapping; database login is the normal interactive server profile.
+
+The owner's test1 through test5 accounts were added to the running Docker CQ
+database after an account-table backup, each password matching its name. No
+characters were created for them. A complete private SQL backup precedes the
+service restart; this is not a baseline promotion. New empty preparations do not
+silently seed those accounts. NpcServer starts after the game listener is ready.
+All five database logins were verified through the existing loopback bridge with
+account IDs 4..8, and each had zero character rows before owner testing. The game
+and creature services were connected at both TCP endpoints; punishment read-back
+was zero. These checks did not create characters for the owner.
+
+Interactive startup now launches MsgServer through `client-tools lab-native-game`
+with the explicit `CONQUER_LAB_NATIVE_SETTINGS=punishment-off` profile. This carries
+the owner's authorized private-lab punishment setting to the Docker experiment.
+It checks the frozen executable hash and prepared /lab marker, spawns its own
+Wine child, waits for the native game listener, validates that child's mappings,
+and reads/writes/read-backs only its known punishment flag. The new private receipt
+must be under /lab/logs. It does not discover or modify arbitrary host processes,
+patch the frozen executable or reset players. Native receipts recorded before=1,
+after=0 and executableUnchanged=true. Noninteractive historical comparisons retain
+the original plain-Wine path.
+
+Xvfb chooses an available display using -displayfd, and startup waits for it.
+Restart reuses an existing /tmp/server runtime instead of nesting another copy
+over it. Existing SQL/player state is retained. Rebuild the server-lab image after
+entrypoint changes. A running process alone is not creature readiness; preserve
+the separate NpcServer/MsgServer connection checks.
+
 The default preparation now uses the [repo SQL baseline](../server/README.md)
 when its manifest/payload are available. That baseline preserves the requested
 English content, reviewed monster names and captured player/inventory state.
@@ -10,7 +80,8 @@ Frozen imported inputs are preserved in both modes.
 
 Stage 2 uses the supplied server as a candidate behavioral reference. It does
 not make it a production server, and a running process does not establish 5065
-wire compatibility. The Rust game remains offline until networking is implemented.
+wire compatibility. Rust compatibility transport now reaches native user-info;
+online world play remains pending. See [online setup](online-client.md).
 
 See [the reference-session purpose and current native-VM workflow](reference-session.md)
 for the owner-requested same-VM experiment and updated admin/admin GM fixture.
@@ -281,3 +352,41 @@ Before calling the environment an original-client comparison session, record:
 
 These original-session and packet checks lead into stage 3; server startup and
 packet compatibility remain separate results.
+
+## Disposable character-creation fixture
+
+Never test creation against the main admin/Test[PM] fixture. Choose a fresh lab
+path, dedicated container names, unused account ID and unused loopback ports:
+
+```powershell
+./scripts/windows/interactive-server.ps1 -Action Start -LabPath private-validation/server-lab/creation-example -ContainerName preservation-co-creation-example -CreationAccountId 65070
+./scripts/windows/private-port-bridge.ps1 -Action Start -LabPath private-validation/server-lab/creation-example -BackendContainerName preservation-co-creation-example -ContainerName preservation-co-creation-bridge-example -LoopbackNetworkName preservation-co-creation-loopback-example -AccountPort 39958 -GamePort 35816 -NoCapture
+./scripts/windows/network.ps1 -Action Creation -AccountEndpoint 127.0.0.1:39958 -GameEndpoint 127.0.0.1:35816 -OutputPath private-validation/protocol/new-creation.json -CharacterName RustNewArcher -Body 2002 -Profession 40
+```
+
+Linux equivalents are `interactive-server.sh --creation-account-id`,
+`private-port-bridge.sh --loopback-network`, and
+`network.sh creation REPORT NAME BODY PROFESSION ACCOUNT_ENDPOINT GAME_ENDPOINT`.
+The fixture changes only the replacement account service's admitted ID, verifies
+that ID has no character, and retains baseline player rows. The probe refuses
+primary ports and an existing character, submits only after NEW_ROLE and checks
+acceptance plus a fresh authenticated world entry. It creates a character in
+that disposable database. Do not retry blindly after timeout: first inspect
+whether creation succeeded. This does not refresh/promote the SQL baseline.
+
+## Disposable social-action check
+
+After explicitly preparing and verifying the separate RustAuditArcher/4983956
+fixture and its loopback-only bridge, run:
+
+```powershell
+./scripts/windows/network.ps1 -Action Items -ItemPhase actions -OutputPath private-validation/protocol/new-actions.json
+```
+
+Linux: `bash scripts/linux/network.sh items private-validation/protocol/new-actions.json actions`.
+The fixed endpoints are 39958/35816; owner Test[PM] is refused. This phase sends
+only the ten action-81 poses, requires matching native server echoes and checks
+unchanged position/map and raw item records. It does not move, grant, consume,
+allocate or promote SQL. Natural stamina regeneration remains possible. Stop
+only the disposable services you started after the check. See
+[actions and shortcuts](actions-hotbar.md) for IDs and the December 4 receipt.

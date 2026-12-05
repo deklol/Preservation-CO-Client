@@ -35,13 +35,21 @@ fn text(bytes: &[u8], offset: usize) -> Result<&[u8]> {
     Ok(&field[..end])
 }
 
-fn decode(profile: &str, bytes: &[u8]) -> Result<Value> {
+pub(crate) fn decode(profile: &str, bytes: &[u8]) -> Result<Value> {
+    if profile == "user-info" {
+        return user_info(bytes);
+    }
     let (kind, length) = match profile {
         "account-ack" | "admission" => (1052, 28),
         "creation" => (1001, 60),
         "walk" => (1005, 12),
         "action" => (1010, 24),
-        _ => return Err("Specify account-ack, admission, creation, walk or action context".into()),
+        _ => {
+            return Err(
+                "Specify account-ack, admission, creation, user-info, walk or action context"
+                    .into(),
+            );
+        }
     };
     if bytes.len() != length || usize::from(word(bytes, 0)?) != length || word(bytes, 2)? != kind {
         return Err("Packet length/type does not match the selected native context; omit the transport footer".into());
@@ -71,9 +79,50 @@ fn decode(profile: &str, bytes: &[u8]) -> Result<Value> {
     })
 }
 
+fn user_info(bytes: &[u8]) -> Result<Value> {
+    // Native server constructor 0x453705, client constructor 0x4e9dbf and
+    // receive handler 0x4e9e9e. Server field offsets start after the wire header.
+    if !(74..=104).contains(&bytes.len())
+        || usize::from(word(bytes, 0)?) != bytes.len()
+        || word(bytes, 2)? != 1006
+        || bytes[71] != 2
+    {
+        return Err("Invalid native user-info header or two-string layout".into());
+    }
+    let mut offset = 72;
+    let mut strings = Vec::new();
+    for _ in 0..2 {
+        let count = usize::from(*bytes.get(offset).ok_or("Missing user-info string length")?);
+        offset += 1;
+        let value = bytes
+            .get(offset..offset + count)
+            .ok_or("Truncated user-info string")?;
+        // Native GetString uses a 16-byte destination and requires length < 16.
+        if count >= 16 || value.contains(&0) {
+            return Err("User-info string exceeds native name bounds".into());
+        }
+        strings.push(hex(value));
+        offset += count;
+    }
+    if offset != bytes.len() {
+        return Err("Trailing data after user-info strings; omit the transport footer".into());
+    }
+    Ok(json!({
+        "identity":dword(bytes,4)?,"lookface":dword(bytes,8)?,"hair":word(bytes,12)?,
+        "money":dword(bytes,14)?,"conquerPoints":dword(bytes,18)?,
+        "experience":u64::from_le_bytes(bytes[22..30].try_into()?),
+        "unassigned30To49Hex":hex(&bytes[30..50]),
+        "strength":word(bytes,50)?,"agility":word(bytes,52)?,"vitality":word(bytes,54)?,"spirit":word(bytes,56)?,
+        "freeAttributes":word(bytes,58)?,"health":word(bytes,60)?,"mana":word(bytes,62)?,
+        "pkPoints":i16::from_le_bytes(bytes[64..66].try_into()?),"level":bytes[66],"profession":bytes[67],
+        "unassignedByte68":bytes[68],"rebirth":bytes[69],"showName":bytes[70],
+        "nameHex":strings[0],"spouseHex":strings[1]
+    }))
+}
+
 pub fn run(args: &[OsString]) -> Result<()> {
     if args.len() != 4 {
-        return Err("inspect-packet <repo> <account-ack|admission|creation|walk|action> <plaintext.bin> <new-private-report.json>".into());
+        return Err("inspect-packet <repo> <account-ack|admission|creation|user-info|walk|action> <plaintext.bin> <new-private-report.json>".into());
     }
     let root = Path::new(&args[0]).canonicalize()?;
     let profile = args[1].to_str().ok_or("Invalid packet context")?;
@@ -119,6 +168,69 @@ mod tests {
         24, 0, 242, 3, 0xef, 0xcd, 0xab, 0x90, 0x78, 0x56, 0x34, 0x12, 0x44, 0x33, 0x22, 0x11,
         0xae, 1, 0x7c, 1, 6, 0, 137, 0,
     ];
+    const USER_INFO: [u8; 82] = [
+        82, 0, 238, 3, 0x78, 0x56, 0x34, 0x12, 0xeb, 3, 0, 0, 0x8e, 3, 0xef, 0xcd, 0xab, 0x89,
+        0x40, 0x4b, 0x4c, 0, 0x88, 0x77, 0x66, 0x55, 0x44, 0x33, 0x22, 0x11, 0xa0, 0xa1, 0xa2,
+        0xa3, 0xa4, 0xa5, 0xa6, 0xa7, 0xa8, 0xa9, 0xaa, 0xab, 0xac, 0xad, 0xae, 0xaf, 0xb0, 0xb1,
+        0xb2, 0xb3, 189, 0, 75, 0, 110, 0, 0, 0, 23, 0, 0x34, 0x12, 0xcd, 0xab, 0x85, 0xff, 130,
+        15, 0x7e, 0, 1, 2, 4, b'H', b'e', b'r', b'o', 4, b'M', b'a', b't', b'e',
+    ];
+
+    #[test]
+    fn user_info_keeps_wide_values_signed_pk_raw_fields_and_names() {
+        let fields = decode("user-info", &USER_INFO).unwrap();
+        assert_eq!(fields["identity"], 0x12345678);
+        assert_eq!(fields["lookface"], 1003);
+        assert_eq!(fields["hair"], 910);
+        assert_eq!(fields["money"], 0x89abcdef_u32);
+        assert_eq!(fields["conquerPoints"], 5_000_000);
+        assert_eq!(fields["experience"], 0x1122334455667788_u64);
+        assert_eq!(fields["strength"], 189);
+        assert_eq!(fields["agility"], 75);
+        assert_eq!(fields["vitality"], 110);
+        assert_eq!(fields["freeAttributes"], 23);
+        assert_eq!(fields["health"], 0x1234);
+        assert_eq!(fields["mana"], 0xabcd);
+        assert_eq!(fields["pkPoints"], -123);
+        assert_eq!(fields["level"], 130);
+        assert_eq!(fields["profession"], 15);
+        assert_eq!(fields["unassignedByte68"], 0x7e);
+        assert_eq!(
+            fields["unassigned30To49Hex"],
+            "a0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3"
+        );
+        assert_eq!(fields["nameHex"], "4865726f");
+        let mut legacy = USER_INFO;
+        legacy[73] = 0xff;
+        assert_eq!(decode("user-info", &legacy).unwrap()["nameHex"], "ff65726f");
+    }
+
+    #[test]
+    fn user_info_rejects_every_prefix_bad_strings_footer_and_extra_bytes() {
+        for end in 0..USER_INFO.len() {
+            assert!(decode("user-info", &USER_INFO[..end]).is_err());
+            if end >= 2 {
+                let mut shortened = USER_INFO[..end].to_vec();
+                shortened[..2].copy_from_slice(&(end as u16).to_le_bytes());
+                assert!(decode("user-info", &shortened).is_err());
+            }
+        }
+        for (offset, value) in [(2, 0), (71, 3), (72, 255), (73, 0), (77, 16)] {
+            let mut invalid = USER_INFO;
+            invalid[offset] = value;
+            assert!(decode("user-info", &invalid).is_err());
+        }
+        let mut footer = USER_INFO.to_vec();
+        footer.extend_from_slice(b"TQServer");
+        assert!(decode("user-info", &footer).is_err());
+        let length = footer.len() as u16;
+        footer[..2].copy_from_slice(&length.to_le_bytes());
+        assert!(decode("user-info", &footer).is_err());
+        let mut empty_names = USER_INFO[..71].to_vec();
+        empty_names.extend_from_slice(&[2, 0, 0]);
+        empty_names[..2].copy_from_slice(&74_u16.to_le_bytes());
+        assert_eq!(decode("user-info", &empty_names).unwrap()["spouseHex"], "");
+    }
 
     #[test]
     fn admission_and_account_ack_require_distinct_contexts() {

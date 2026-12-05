@@ -5,7 +5,7 @@ The maintained static-analysis image is `preservation-co-rea:7.0.0`.
 `rea-agents@7.0.0` package. The Docker build checks both commands' versions.
 Ghidra remains the verified local 12.2 installation; Java 25 and Node 24.22.1
 base images are pinned by digest. This toolchain is separate from game builds.
-For decompilation the maintained wrappers request `--detail complete`, so large results are
+For decompilation, function dossiers and traces the maintained wrappers request `--detail complete`, so large results are
 saved as full canonical evidence rather than REA's default summary projection.
 The Rust evidence validator still rejects errors and unexpected delivery shapes.
 The wrappers also support Function/function (complete dossier with instructions)

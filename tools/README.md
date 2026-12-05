@@ -1,5 +1,15 @@
 # Project utilities
 
+Item/service checks and headless world-UI exports are documented in
+[the tools guide](../docs/tools.md#item-services-and-headless-ui-checks).
+New portable helpers remain Rust; platform scripts only orchestrate them.
+
+`sandbox-net` is the shared Rust runtime transport. `network-smoke` checks
+loopback account/game sockets and cleanup; `lab-session-probe` explicitly tests
+the private admin fixture through host-loopback ports. Platform network and port
+bridge scripts are described in [online client](../docs/online-client.md).
+The game is online by default; `--offline` retains the independent preview.
+
 `client-tools prepare-ui-assets <repo>` extracts bounded original UI bitmaps.
 The platform `ui-assets` scripts add original FFDec button/timeline frames and seal their source
 hashes into a local provenance manifest. See [frontend preview](../docs/frontend-preview.md).
@@ -28,6 +38,10 @@ fresh-install defaults; it never resets a running database.
   `verify-protocol` checks the original bootstrap crypto/envelopes offline;
   `verify-frames` validates complete decrypted game frames. See the
   [protocol evidence and limits](../docs/protocol.md).
+  `verify-protocol-vectors` checks public synthetic OpenSSL ciphertexts against
+  the original-table Rust implementation, including short keys and fragmented
+  exchange/gameplay transitions. `tools/protocol/generate_vectors.py` is the
+  independent test oracle; use the platform protocol-vectors wrappers in Docker.
   `inspect-packet` checks one native plaintext field layout with an explicit
   context; see [the packet catalog](../docs/protocol-packets.md).
 - `Dockerfile.rust`: the Rust build environment, including Windows cross linking.
@@ -58,3 +72,16 @@ Run the platform wrappers described in [the tool guide](../docs/tools.md).
 The copied research materials under `references/` and original game installation
 under `assets/5065/` are local, ignored inputs. They are not packaged source or
 dependencies on another checkout.
+
+`lab-dialog-probe <repo> <account-IP:port> <game-IP:port> <new-private-report.json>
+<npc-id>` opens/cancels one nearby NPC dialog against the explicit loopback admin
+fixture. It never selects travel, spending or reward choices. Do not use it while
+that account is occupied. Platform `network` wrappers expose the Dialog/dialog
+mode; socket fixtures also cover dialog choices/input and portal transitions.
+
+`audit-content` checks all NPC definition links and interface bitmap references;
+`export-interface` exports original art for comparison. Platform wrappers live in
+scripts/windows/content.ps1 and scripts/linux/content.sh. See
+[coverage](../docs/content-coverage.md). `lab-create-probe` verifies registration
+and fresh admission only against an explicit disposable creation fixture; see
+[server lab](../docs/server-lab.md).

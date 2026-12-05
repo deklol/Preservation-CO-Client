@@ -64,7 +64,7 @@ $reaArgs = switch ($Action) {
     'Xrefs' { @('xrefs',$target,$Query) }
 }
 if ($Action -ne 'Imports') { $reaArgs += @('--provider','ghidra','--snapshot',"/evidence/$key.snapshot.json") }
-if ($Action -in @('Decompile','Function')) { $reaArgs += @('--detail','complete') }
+if ($Action -in @('Decompile','Function','Trace')) { $reaArgs += @('--detail','complete') }
 $reaArgs += '--json'
 $arguments = @('run','--rm','--network','none',
     '--mount',"type=bind,source=$($binary.DirectoryName),target=/target,readonly",

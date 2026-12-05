@@ -9,7 +9,7 @@ if [[ "${1:-}" = frames ]]; then
  command=verify-frames;sender=("$2");shift 2
 elif [[ "${1:-}" = packet ]]; then
  [[ $# = 4 ]] || { echo 'Usage: protocol.sh packet PROFILE PLAINTEXT_PACKET NEW_PRIVATE_REPORT.json' >&2; exit 2; }
- case "$2" in account-ack|admission|creation|walk|action) ;; *) exit 2;; esac
+ case "$2" in account-ack|admission|creation|user-info|walk|action) ;; *) exit 2;; esac
  command=inspect-packet;sender=("$2");shift 2
 fi
 [[ $# = 2 ]] || { echo 'Usage: protocol.sh INPUT NEW_PRIVATE_OUTPUT_DIRECTORY' >&2; exit 2; }

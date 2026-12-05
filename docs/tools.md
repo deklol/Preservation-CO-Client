@@ -1,10 +1,100 @@
 # Tools and platform scripts
 
+## Item services and headless UI checks
+
+`run.ps1 -CheckWorldUi <saved-probe.json> -UiOutput <new-directory>` or
+`bash scripts/linux/run.sh --check-world-ui <saved-probe.json> <new-directory>`
+exports HUD, inventory, equipment, Status, battle-power, shortcuts and service
+layouts without sockets/audio/GPU. Synthetic empty storage/drop fixtures are named.
+world-info-synthetic.png reproduces the owner's native information-line example;
+it does not replace live clock/ping data. `network-smoke` additionally checks
+fragmented 1033 clock updates and native ping echo interleaving on synthetic,
+ephemeral loopback sockets, with no live player/database mutation.
+Its success case supplies time only in the account prelude, checking preservation
+through game admission. `lab-login-probe test1` can additionally report the actual
+private bridge UTC calendar without entering a character into the game. Bridge
+clock options are documented in [server lab](server-lab.md#compatibility-server-clock).
+The map-effects-1002/ and map-effects-1036/ exports sample the native Exit portal
+model at six times; map-effects.json records DMap portal coordinates and texture
+paths. Maps with no native portal records export no invented marker. These are
+asset checks, not live portal traversal or complete effect-timing parity.
+The export also includes map-transfer-1024x768.png and map-transfer-1366x768.png
+for the native black transfer message, plus cool-full-set/ for comparison with
+the original firephoenix. These effect fixtures do not grant equipment or claim
+that a native server has granted that variant; the online path requires its echo.
+Equipment exports include six timed native idle/effect frames and
+equipment-preview-sequence.png, plus eight equipment-quality-N.png frames for
+the native animated slot backgrounds. The --check-creation audit samples animated
+portrait geometry for all 16 profession/body combinations without opening a GPU.
+Use private-validation for player-bearing reports and exports.
+When the snapshot includes a usable inventory item, spare weapon and both weapon
+slots, the export also exercises right-click, drag equip/drop, stale-drag
+cancellation and unequip ordering. item-input-checks.json distinguishes these
+socket-free UI checks from live transactions; incomplete fixtures report
+applicable=false. Clearly named synthetic drag/confirmation images are exported.
+The input checks also cover click-to-carry without a transaction, bag-cell swapping and
+successive allocation reservations/partial acknowledgements. The export includes
+item-display-coverage.json (received types, names, icon paths/decode results) and
+pickup-cursor.json plus original decoded cursor frames. These are read-only
+asset/synthetic checks, not evidence of a live pickup transaction.
+interaction-checks.json additionally exercises all 23 synthetic free-point
+clicks without waiting, right-click buy/use/store/withdraw, drag-only sales, cancellation
+of a removed stored item, and the absence of footer-button tooltips. HUD hover
+screenshots cover Status, Items, Friends and the restored chat-emote control.
+Gauge/item tooltip exports remain separate. The warehouse
+row and allocation budget are explicitly synthetic; no service requests are sent.
+It also validates closed-panel gauge invalidation, exports clearly named synthetic
+XP/stamina/EXP/chat fixtures, checks the compiled/native Windows icon resources,
+and writes regional-music.json with region-selection and MP3 decode results.
+Decoding audio here does not open a playback device or establish audible parity.
+The audit-dat tool distinguishes the seeded LevExp reader from classic item DAT.
+
+`client-tools map-cell <repo> <map-id> <x> <y>` checks original map collision.
+`network.ps1 -Action Items -ItemPhase shop|equipment|warehouse|attributes|items|actions
+-OutputPath <new-private-report.json>` (Linux: `network.sh items REPORT PHASE`)
+tests real transactions only on loopback 39958/35816, account 65066, character
+RustAuditArcher/4983956. It refuses the owner fixture; it does mutate that dedicated
+test character and requires a prepared disposable server and SQL backup. Endpoint
+overrides are not accepted for this action. It never promotes a SQL baseline.
+
+The `actions` phase is limited to the ten native social-action requests and their
+matching server echoes; it checks unchanged map/position and raw item records.
+It does not grant, equip, consume, allocate or move. Stamina may regenerate.
+See [actions and shortcuts](actions-hotbar.md) for the native IDs, UI interaction
+checks and original above-chat button findings. Hotbar export checks also verify
+normal cursors over shortcut cells and pointing hands over action-panel buttons.
+
+The Linux-only `lab-native-game` command is an explicit owned-child Wine launcher;
+see [server lab](server-lab.md). It is not a normal client or verification side effect.
+
+The game defaults to [online login](online-client.md); `run.ps1 -Offline` /
+`run.sh --offline` retains the local preview. `network.ps1` / `network.sh` test
+the shared Rust transport with loopback fixtures or an explicit native-server
+probe. Both platforms also have `private-port-bridge` scripts for verified host
+loopback access to an internal Docker backend without giving it a default route.
+`run.ps1 -CheckOnlineWorld <private-probe.json>` and
+`run.sh --check-online-world <private-probe.json>` replay the native character/item
+snapshot through the online asset loader without sockets, audio or a GUI. These
+headless content checks include NPC models/standby animation when their native
+packets are present in the report; they do not certify a live interactive world. See
+[online verification](online-client.md#verification).
+`run.ps1 -CheckOnlineWarmup <new-private-report.json>` /
+`run.sh --check-online-warmup <new-private-report.json>` instead opens a real
+window/GPU against the existing private loopback admin/Test[PM] fixture. It
+checks the completed bar/GPU handoff and records five seconds of idle frame
+timings, then exits. Use only while that account is free; the report must be a
+new file under `private-validation/`. It sends no movement or item grants.
+`network.ps1 -Action Movement -TargetX X -TargetY Y -OutputPath <new-private-report>`
+and `network.sh movement <new-private-report> X Y` wrap the explicit Rust
+`lab-movement-probe`. It checks an adjacent-target walk/run/jump round trip with
+fresh admissions and restores the start tile. Check target collision and ensure
+the fixture account is free first; this test is separate from normal startup.
+
 `ui-assets.ps1` / `ui-assets.sh` prepare static original login/creation artwork
 under assets/ui/5065 using Rust extraction, transparent FFDec button/component and timeline
 exports and an offline FFmpeg decode of the embedded logo video.
 No Flash runtime runs in the rewritten game. See [native frontend preview](frontend-preview.md)
-for setup, local transitions, F2 replay, --scene and interaction PNG output.
+for setup, local transitions, Ctrl+F2 replay, --scene and interaction PNG output.
 
 `market.ps1` / `market.sh` wrap the Rust NPC review, placement patch, map/spawn
 checks and collision-asset bundle. See [Market corrections](market-npcs.md) for
@@ -13,7 +103,11 @@ source priority, unresolved identities and the combined SQL/map migration.
 old verified payload and activate a completed new baseline for fresh setups.
 
 The [protocol investigation](protocol.md) documents offline REA findings and
-Rust verification. `protocol.ps1` / `protocol.sh` validate saved greetings or
+independent OpenSSL compatibility vectors. `protocol-vectors.ps1` and
+`protocol-vectors.sh` verify the public synthetic fixtures or regenerate them
+through system OpenSSL in Docker/Podman; reports and regenerated copies use new
+private-validation paths. This does not start a VM/server or connect the game.
+`protocol.ps1` / `protocol.sh` validate saved greetings or
 decrypted packet envelopes without a running VM. The Windows-only
 `protocol-capture.ps1` is an optional, explicitly selected original-client
 experiment; it is not part of normal rewritten-client launch or validation.
@@ -352,3 +446,39 @@ These checks do not certify graphical execution on all five distributions,
 rootless Podman/SELinux integration on a real Fedora/Bazzite host, or a live
 original-server session. Imported source READMEs/configuration may retain their
 historical paths; our maintained entry points use only the local copies.
+
+NPC interaction checks: `network.ps1 -Action Dialog -NpcId <id> -OutputPath <new-private-report>` /
+`network.sh dialog <new-private-report> <id>` run an explicit native open/cancel
+probe against the free admin fixture, with no gameplay choice selected.
+The same `network-smoke` now also checks encrypted dialog/input/choice/cancel and
+portal/map-transfer lifecycle on synthetic loopback sockets. Use `run.ps1
+-ExportNpcDialog <new.png>` / `run.sh --export-npc-dialog <new.png>` for a headless
+original-art panel preview. See [online client](online-client.md) for boundaries.
+
+Content and interface inventory: `content.ps1 -Action Audit -OutputPath ...` /
+`content.sh audit ...` use Rust `audit-content`; `ExportInterface` /
+`export-interface` export original Control.Ani artwork. See
+[content coverage](content-coverage.md). The direct `export-interface` command
+also accepts explicit bitmap paths. `network` Creation tests require the separate
+fresh fixture described in [server lab](server-lab.md), never the main account.
+
+The world-UI export also writes shop-followup-checks.json and
+shop-native-controls.png for the original shop arrows/footer, four above-chat
+entry icons and a synthetic damaged-item repair dispatch/cancellation check.
+It never sends the repair. cool-effect-N.png, cool-effect-sequence.png and
+cool-effect.json are explicit software-rendered world-pose/Super armor fixtures.
+The creation audit additionally checks all sixteen native armor-only Cool
+profiles, decoded textures, finite geometry and one-cycle expiry.
+The same export decodes the actual Npc.ani and Fix.cur inputs into
+npc-cursor-N.png, npc-cursor.json and repair-cursor.png, without creating OS
+cursors or taking desktop input. Interactive cursor selection is a separate check.
+
+The world-UI export also includes content-sized NPC dialog fixtures (two columns,
+maximum six rows, preserved overflow links, no-options cancellation) and the
+native gold Shopping Mall with decoded CP prices and socket-free buy dispatch.
+See world-ui.md for file names and the live-purchase verification limit.
+
+The shortcut export now includes hotbar-use-0.png through -8.png, native 50ms
+ItemUse timing and registration, corrected GUI130-1021 bounds, held-drag capture
+and synthetic full-HP/full-MP silent-use checks. The Mall export uses full colored
+item tooltips rather than a one-line price label. See actions-hotbar.md.

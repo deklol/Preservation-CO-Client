@@ -10,6 +10,7 @@ pub struct Server {
     pub wire_name: String,
     pub address: String,
     pub port: u16,
+    pub game_endpoint: Option<(String, u16)>,
     pub hint: String,
     pub picture: String,
 }
@@ -114,6 +115,28 @@ impl ServerCatalog {
                     return Err("Invalid server port".into());
                 }
                 let hint = legacy(property(group, &format!("HintWord{s}"))?.unwrap_or(""))?;
+                // Optional repository lab override; original catalogs omit it.
+                let game_endpoint = match (
+                    property(group, &format!("GameIp{s}"))?,
+                    property(group, &format!("GamePort{s}"))?,
+                ) {
+                    (None, None) => None,
+                    (Some(ip), Some(port))
+                        if !ip.is_empty()
+                            && ip.len() <= 253
+                            && ip.is_ascii()
+                            && !ip.chars().any(char::is_whitespace) =>
+                    {
+                        let port = port
+                            .parse::<u16>()
+                            .map_err(|_| "Invalid game override port")?;
+                        if port == 0 {
+                            return Err("Invalid game override port".into());
+                        }
+                        Some((ip.into(), port))
+                    }
+                    _ => return Err("GameIp/GamePort must be a complete valid pair".into()),
+                };
                 let picture = property(group, &format!("Pic{s}"))?
                     .filter(|s| !s.is_empty())
                     .map(asset)
@@ -124,6 +147,7 @@ impl ServerCatalog {
                     wire_name,
                     address,
                     port,
+                    game_endpoint,
                     hint,
                     picture,
                 });
@@ -142,6 +166,23 @@ impl ServerCatalog {
 mod tests {
     use super::*;
     const DATA:&[u8]=b"[Header]\nGroupAmount=2\nGroup1=Second.swf\nGroup2=First.swf\n[Group1]\nServerAmount=1\nServer1=Only\nServerName1=Wire\nIp1=192.0.2.1\nPort1=9958\n[Group2]\nServerAmount=0\n";
+    #[test]
+    fn game_override_is_explicit_and_requires_both_fields() {
+        let text = String::from_utf8(DATA.to_vec()).unwrap();
+        let add = |value: &str| text.replace("Port1=9958", &format!("Port1=9958\n{value}"));
+        assert!(ServerCatalog::parse(add("GameIp1=127.0.0.1").as_bytes()).is_err());
+        assert!(ServerCatalog::parse(add("GameIp1=127.0.0.1\nGamePort1=0").as_bytes()).is_err());
+        let catalog =
+            ServerCatalog::parse(add("GameIp1=127.0.0.1\nGamePort1=5816").as_bytes()).unwrap();
+        assert_eq!(
+            catalog.groups[0].servers[0].game_endpoint,
+            Some(("127.0.0.1".into(), 5816))
+        );
+        assert_eq!(
+            ServerCatalog::parse(DATA).unwrap().groups[0].servers[0].game_endpoint,
+            None
+        );
+    }
     #[test]
     fn catalog_keeps_authored_order_and_empty_groups() {
         let data = ServerCatalog::parse(DATA).unwrap();

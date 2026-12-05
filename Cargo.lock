@@ -272,7 +272,9 @@ dependencies = [
  "encoding_rs",
  "flate2",
  "image",
+ "num-bigint",
  "sandbox-data",
+ "sandbox-net",
  "serde",
  "serde_json",
  "sha2",
@@ -318,6 +320,7 @@ dependencies = [
  "pollster",
  "rodio",
  "sandbox-data",
+ "sandbox-net",
  "serde_json",
  "wgpu",
  "winit",
@@ -1879,6 +1882,16 @@ version = "0.1.0"
 dependencies = [
  "encoding_rs",
  "serde",
+]
+
+[[package]]
+name = "sandbox-net"
+version = "0.1.0"
+dependencies = [
+ "encoding_rs",
+ "num-bigint",
+ "serde_json",
+ "sha2",
 ]
 
 [[package]]

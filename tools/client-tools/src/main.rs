@@ -5,16 +5,19 @@ mod assets;
 mod audit_assets;
 mod audit_dat;
 mod baseline;
+mod content_coverage;
 mod evidence;
 mod guest_client;
 mod lab_account;
 mod lab_relay;
+mod lab_settings;
 mod localization;
 #[path = "../../../crates/sandbox/src/map.rs"]
 #[allow(dead_code)]
 mod map;
 mod market_assets;
 mod monster_review;
+mod network_smoke;
 mod npc_review;
 mod package;
 mod protocol;
@@ -59,6 +62,11 @@ fn run() -> Result<()> {
     match command.to_str().ok_or("Invalid command encoding")? {
         "audit-assets" => audit_assets::run(&args),
         "audit-dat" => audit_dat::run(&args),
+        "audit-content" => content_coverage::run(&args),
+        "export-interface" => content_coverage::export_interface(&args),
+        "lab-item-probe" => network_smoke::item_probe(&args),
+        "lab-native-game" => lab_settings::run(&args),
+        "map-cell" => network_smoke::map_cell(&args),
         "admin-catalog" => admin_catalog::run(&args),
         "review-monsters" => monster_review::review(&args),
         "review-market" => npc_review::review(&args),
@@ -74,6 +82,12 @@ fn run() -> Result<()> {
         "package-source" => package::run(&args),
         "validate-evidence" => evidence::run(&args),
         "verify-protocol" => protocol::run(&args),
+        "verify-protocol-vectors" => protocol::verify_vectors(&args),
+        "network-smoke" => network_smoke::run(&args),
+        "lab-session-probe" => network_smoke::probe(&args),
+        "lab-create-probe" => network_smoke::creation_probe(&args),
+        "lab-movement-probe" => network_smoke::movement_probe(&args),
+        "lab-dialog-probe" => network_smoke::dialog_probe(&args),
         "verify-frames" => protocol::frames(&args),
         "inspect-packet" => protocol_packets::run(&args),
         "prepare-ui-assets" => ui_assets::run(&args),
@@ -103,14 +117,25 @@ fn run() -> Result<()> {
                 "client-tools\n",
                 "  audit-assets <installation> [--map ID]\n",
                 "  audit-dat <installation>\n",
+                "  audit-content <repo> <new-private-report.json>\n",
+                "  export-interface <repo> <new-private-directory> [bitmap-path ...]\n",
                 "  admin-catalog <repo> <export-directory> <new-markdown>\n",
                 "  import-references <repo> <conquer-root> <felixco-root>\n",
                 "  check-references <repo>\n",
                 "  package-source <repo>\n",
                 "  validate-evidence <file.json>\n",
                 "  verify-protocol <repo> <wire.bin-or-capture.zip> <new-private-output>\n",
+                "  verify-protocol-vectors <repo> <public-fixture.json> <new-private-report.json>\n",
+                "  network-smoke <repo> <new-private-report.json>\n",
+                "  map-cell <repo> <map-id> <x> <y>\n",
+                "  lab-item-probe <repo> <new-private-report.json> <shop|equipment|warehouse|attributes|items>\n",
+                "  lab-native-game <new-/lab/logs/report.json> (explicit Linux owned-child lab profile only)\n",
+                "  lab-create-probe <repo> <account-IP:port> <game-IP:port> <new-private-report.json> <name> <body> <profession>\n",
+                "  lab-session-probe <repo> <account-IP:port> <game-IP:port> <new-private-report.json>\n",
+                "  lab-dialog-probe <repo> <account-IP:port> <game-IP:port> <new-private-report.json> <npc-id>\n",
+                "  lab-movement-probe <repo> <account-IP:port> <game-IP:port> <new-private-report.json> <adjacent-x> <adjacent-y>\n",
                 "  verify-frames <repo> <client|server> <decrypted.bin> <new-private-report.json>\n",
-                "  inspect-packet <repo> <account-ack|admission|creation|walk|action> <plaintext.bin> <new-private-report.json>\n",
+                "  inspect-packet <repo> <account-ack|admission|creation|user-info|walk|action> <plaintext.bin> <new-private-report.json>\n",
                 "  prepare-ui-assets <repo>\n",
                 "  reference-snapshot <installation> <manifest.json>\n",
                 "  reference-verify <installation> <manifest.json>\n",

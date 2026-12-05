@@ -4,6 +4,10 @@ use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::{ffi::OsString, fs, io::Read, path::Path};
 
+#[path = "protocol_vectors.rs"]
+mod vectors;
+pub use vectors::run as verify_vectors;
+
 const CLIENT: &str = "97ccc3276d46d46bb91ad62e758d1fb622c036f6224eed5ea7c121a80e550a89";
 const SERVER: &str = "38c676e1db7e9918ca354cd1372d87e77ce0edd28373a2524e04689a709e8351";
 const PRIME: &str = "E7A69EBDF105F2A6BBDEAD7E798F76A209AD73FB466431E2E7352ED262F8C558F10BEFEA977DE9E21DCEE9B04D245F300ECCBBA03E72630556D011023F9E857F";
@@ -20,72 +24,7 @@ fn bounded(path: &Path, limit: u64) -> Result<Vec<u8>> {
     }
     Ok(bytes)
 }
-#[derive(Clone)]
-struct Blowfish {
-    words: [u32; 1042],
-}
-impl Blowfish {
-    fn f(&self, x: u32) -> u32 {
-        let b = x.to_be_bytes();
-        (self.words[18 + b[0] as usize].wrapping_add(self.words[274 + b[1] as usize])
-            ^ self.words[530 + b[2] as usize])
-            .wrapping_add(self.words[786 + b[3] as usize])
-    }
-    fn block(&self, block: [u8; 8]) -> [u8; 8] {
-        let mut left = u32::from_be_bytes(block[..4].try_into().unwrap());
-        let mut right = u32::from_be_bytes(block[4..].try_into().unwrap());
-        for i in 0..16 {
-            left ^= self.words[i];
-            right ^= self.f(left);
-            std::mem::swap(&mut left, &mut right);
-        }
-        std::mem::swap(&mut left, &mut right);
-        right ^= self.words[16];
-        left ^= self.words[17];
-        let mut result = [0; 8];
-        result[..4].copy_from_slice(&left.to_be_bytes());
-        result[4..].copy_from_slice(&right.to_be_bytes());
-        result
-    }
-    fn keyed(mut self, key: &[u8]) -> Result<Self> {
-        // Native BF_set_key caps at 0x48, including the 64-byte DH path.
-        if key.is_empty() || key.len() > 72 {
-            return Err("Invalid Blowfish key length".into());
-        }
-        for i in 0..18 {
-            let mut word = 0;
-            for j in 0..4 {
-                word = (word << 8) | u32::from(key[(i * 4 + j) % key.len()]);
-            }
-            self.words[i] ^= word;
-        }
-        let mut block = [0; 8];
-        for i in (0..1042).step_by(2) {
-            block = self.block(block);
-            self.words[i] = u32::from_be_bytes(block[..4].try_into()?);
-            self.words[i + 1] = u32::from_be_bytes(block[4..].try_into()?);
-        }
-        Ok(self)
-    }
-}
-struct Cfb {
-    cipher: Blowfish,
-    iv: [u8; 8],
-    index: usize,
-}
-#[cfg(test)]
-impl Cfb {
-    fn encrypt(&mut self, bytes: &mut [u8]) {
-        for byte in bytes {
-            if self.index == 0 {
-                self.iv = self.cipher.block(self.iv);
-            }
-            *byte ^= self.iv[self.index];
-            self.iv[self.index] = *byte;
-            self.index = (self.index + 1) & 7;
-        }
-    }
-}
+use sandbox_net::crypto::{Blowfish, Cfb};
 
 // Plaintext shape verified at native receive 0x493bf5. Ciphering precedes this
 // parser, and its eight footer bytes must also advance the direction's cipher.
@@ -114,19 +53,6 @@ fn frame<'a>(bytes: &'a [u8], footer: &[u8; 8]) -> Result<Option<Frame<'a>>> {
         body: &bytes[4..length],
         consumed: length + 8,
     }))
-}
-impl Cfb {
-    fn decrypt(&mut self, bytes: &mut [u8]) {
-        for byte in bytes {
-            if self.index == 0 {
-                self.iv = self.cipher.block(self.iv);
-            }
-            let encrypted = *byte;
-            *byte ^= self.iv[self.index];
-            self.iv[self.index] = encrypted;
-            self.index = (self.index + 1) & 7;
-        }
-    }
 }
 fn seed(root: &Path) -> Result<Blowfish> {
     let bytes = bounded(&root.join("assets/5065/Conquer.exe"), 64 * 1024 * 1024)?;
@@ -170,6 +96,9 @@ fn field<'a>(bytes: &mut &'a [u8], max: usize) -> Result<&'a [u8]> {
     take(bytes, length)
 }
 fn hello(cipher: &Blowfish, wire: &[u8]) -> Result<Value> {
+    hello_with_splits(cipher, wire, true)
+}
+fn hello_with_splits(cipher: &Blowfish, wire: &[u8], check_splits: bool) -> Result<Value> {
     if wire.len() < 15 {
         return Err("Incomplete initial server greeting".into());
     }
@@ -226,7 +155,7 @@ fn hello(cipher: &Blowfish, wire: &[u8]) -> Result<Value> {
         return Err("Native greeting field/marker mismatch".into());
     }
     // Verify feedback continuity at every possible TCP split of this real input.
-    for split in 0..=total {
+    for split in (0..=total).filter(|_| check_splits) {
         let mut fragment = wire[..total].to_vec();
         let mut c = Cfb {
             cipher: cipher.clone().keyed(b"DR654dt34trg4UI6")?,
@@ -240,7 +169,7 @@ fn hello(cipher: &Blowfish, wire: &[u8]) -> Result<Value> {
         }
     }
     Ok(
-        json!({"verified":true,"bytes":total,"declaredLength":declared,"junkBytes":junk.len(),"explicitDhParameters":explicit_parameters,"ivFieldsInWireOrder":[hex(first_iv),hex(second_iv)],"prime":String::from_utf8_lossy(p),"generator":String::from_utf8_lossy(g),"publicKey":String::from_utf8_lossy(public),"ciphertextSha256":sha(&wire[..total]),"plaintextSha256":sha(&plain),"allTcpSplitsVerified":true,"ivDirection":"first=server-to-client, second=client-to-server; paired native static wrappers","postExchangeVerified":false}),
+        json!({"verified":true,"bytes":total,"declaredLength":declared,"junkBytes":junk.len(),"explicitDhParameters":explicit_parameters,"ivFieldsInWireOrder":[hex(first_iv),hex(second_iv)],"prime":String::from_utf8_lossy(p),"generator":String::from_utf8_lossy(g),"publicKey":String::from_utf8_lossy(public),"ciphertextSha256":sha(&wire[..total]),"plaintextSha256":sha(&plain),"allTcpSplitsVerified":check_splits,"ivDirection":"first=server-to-client, second=client-to-server; paired native static wrappers","postExchangeVerified":false}),
     )
 }
 fn client_reply(cipher: &Blowfish, wire: &[u8]) -> Result<Value> {

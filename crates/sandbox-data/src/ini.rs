@@ -67,8 +67,15 @@ impl SectionCatalog {
                 continue;
             }
 
-            if line.starts_with('[') && line.ends_with(']') {
-                let name = line[1..line.len() - 1].trim();
+            let section_end = line.starts_with('[').then(|| line.find(']')).flatten();
+            if let Some(end) = section_end.filter(|end| {
+                let tail = line[end + 1..].trim();
+                tail.is_empty()
+                    || tail.starts_with("//")
+                    || tail.starts_with(';')
+                    || tail.starts_with('#')
+            }) {
+                let name = line[1..end].trim();
                 if name.is_empty() {
                     catalog.diagnostics.push(CatalogDiagnostic {
                         line: line_number,
@@ -237,6 +244,19 @@ impl IdPathCatalog {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn gui_section_comments_keep_controls_separate_and_values_literal() {
+        let catalog = SectionCatalog::parse(b"[130-1503] // native status button\nx=502\ny=94\n[132-1130] ; name\nx=51\nvalue=data/a#b.dds\n[other] # comment\nx=7\n[invalid] garbage\n");
+        assert_eq!(catalog.len(), 3);
+        assert_eq!(catalog.section("130-1503").unwrap().first("x"), Some("502"));
+        assert_eq!(catalog.section("132-1130").unwrap().first("x"), Some("51"));
+        assert_eq!(
+            catalog.section("132-1130").unwrap().first("value"),
+            Some("data/a#b.dds")
+        );
+        assert_eq!(catalog.diagnostics().len(), 1);
+    }
 
     #[test]
     fn parser_indexes_every_valid_entry_without_hiding_bad_lines() {

@@ -30,6 +30,12 @@ pub fn run(args: &[std::ffi::OsString]) -> Result<(), Box<dyn Error>> {
             original.len()
         );
     }
+    let experience = std::fs::read(root.join("ini/LevExp.dat"))?;
+    let experience = sandbox_data::experience::Table::parse(&experience)?;
+    println!(
+        "ini/LevExp.dat: seeded native codec, {} sequential levels with terminal cap",
+        experience.level_count()
+    );
     let servers = std::fs::read(root.join("Server.dat"))?;
     if !servers.starts_with(b"[Header]") {
         return Err("Server.dat does not match the supplied plaintext 5065 profile".into());

@@ -23,9 +23,19 @@ cleanup() {
 trap cleanup EXIT
 # The legacy map loader makes many tiny reads. Keep execution on the container
 # filesystem, with only immutable prepared inputs and evidence on the host mount.
-cp -R /lab/server /tmp/server
-Xvfb :99 -screen 0 1024x768x24 -nolisten tcp >"$logdir/xvfb.log" 2>&1 &
-export DISPLAY=:99
+if [[ ! -d /tmp/server ]]; then cp -R /lab/server /tmp/server; fi
+# Container restarts retain /tmp, including old X lock files. Let Xvfb choose a
+# free display instead of treating a stale :99 lock as a ready display server.
+Xvfb -displayfd 3 -screen 0 1024x768x24 -nolisten tcp 3>"$logdir/display-number" >"$logdir/xvfb.log" 2>&1 &
+xvfb_pid=$!
+for ((attempt=0; attempt<50; attempt++)); do
+    [[ -s "$logdir/display-number" ]] && break
+    kill -0 "$xvfb_pid" 2>/dev/null || { echo 'Xvfb failed; inspect xvfb.log.' >&2; exit 1; }
+    sleep 0.1
+done
+display_number="$(cat "$logdir/display-number")"
+[[ "$display_number" =~ ^[0-9]+$ ]] || { echo 'Xvfb did not select a display.' >&2; exit 1; }
+export DISPLAY=":$display_number"
 wineboot -u >"$logdir/wineboot.log" 2>&1
 wineserver -w
 echo 'Starting bundled MySQL in recovery mode on container loopback only.'
@@ -72,7 +82,25 @@ if [[ "${1:-observe}" = interactive ]]; then
     [[ "$account_id" =~ ^[0-9]{1,10}$ ]] || { echo 'Requested account could not be verified.' >&2; exit 2; }
     account_id="$((10#$account_id))"
     [[ "$account_id" -gt 0 ]] || { echo 'Invalid account ID.' >&2; exit 2; }
-    /lab/bin/client-tools lab-account "$LAB_REDIRECT_IP" "$account_id" > "$logdir/account.log" 2>&1 &
+    if [[ "${LAB_CREATION_ACCOUNT_ID:-0}" != 0 ]]; then
+        fixture_id="$LAB_CREATION_ACCOUNT_ID"
+        [[ "$fixture_id" =~ ^[0-9]{1,10}$ ]] || exit 2
+        fixture_id="$((10#$fixture_id))"
+        [[ "$fixture_id" -gt 0 && "$fixture_id" -lt 2147483648 && "$fixture_id" != "$account_id" ]] || { echo 'Invalid separate creation fixture ID.' >&2;exit 2; }
+        count="$("${mysql[@]}" --execute="SELECT COUNT(*) FROM cq.cq_user WHERE account_id=$fixture_id" | tr -d '\r\n')"
+        if [[ -f /lab/creation-account-id.txt ]]; then
+            [[ "$(cat /lab/creation-account-id.txt)" = "$fixture_id" ]] || exit 2
+        else
+            [[ "$count" = 0 ]] || { echo 'Creation fixture already belongs to a player; preserved.' >&2;exit 2; }
+            printf '%s\n' "$fixture_id" > /lab/creation-account-id.txt
+        fi
+        account_id="$fixture_id"
+        echo "Explicit disposable new-character fixture: account $account_id; baseline player rows retained."
+    fi
+    account_args=("$LAB_REDIRECT_IP" "$account_id")
+    # Dedicated creation probes deliberately map admin to their isolated fixture.
+    if [[ "${LAB_CREATION_ACCOUNT_ID:-0}" = 0 ]]; then account_args+=(--database); fi
+    /lab/bin/client-tools lab-account "${account_args[@]}" > "$logdir/account.log" 2>&1 &
 else
 # The supplied managed replacement constructs a Windows-style configuration path.
 # Preserve the assembly and provide an alias on Linux rather than patching its code.
@@ -88,13 +116,12 @@ fi
 sleep 2
 (
     cd /tmp/server/GameServer
-    wine MsgServer.exe
+    if [[ "${1:-observe}" = interactive ]]; then
+        CONQUER_LAB_NATIVE_SETTINGS=punishment-off /lab/bin/client-tools lab-native-game "$logdir/native-settings.json"
+    else
+        wine MsgServer.exe
+    fi
 ) > "$logdir/msg.log" 2>&1 &
-sleep 5
-(
-    cd /tmp/server/GameServer
-    wine NpcServer.exe
-) > "$logdir/npc.log" 2>&1 &
 game_ready=false
 for ((attempt=0; attempt<36; attempt++)); do
     if ss -ltn | grep -qE '127\.0\.0\.1:5816|0\.0\.0\.0:5816'; then game_ready=true; break; fi
@@ -105,11 +132,16 @@ ps -eo pid,comm > "$logdir/processes.txt"
 import -window root "$logdir/desktop.png" || true
 printf '{"database_ready":true,"game_port_ready":%s,"live_session_verified":false}\n' "$game_ready" > "$logdir/status.json"
 if [[ "${1:-observe}" = interactive ]]; then
-    echo 'Interactive backend ready; wrapper publishes only host-loopback TCP 9958/5816. Client login verification pending.'
+    echo 'Internal backend ready; use the fixed-destination bridge for host-loopback access. Client login verification pending.'
 else
     echo 'Startup observation saved. No host ports are published and no client session was attempted.'
 fi
 if ! "$game_ready"; then echo 'Game port 5816 is not ready; inspect the saved desktop/logs.'; exit 1; fi
+if [[ "${1:-observe}" = interactive && ! -s "$logdir/native-settings.json" ]]; then echo 'Native punishment-off verification is missing; inspect msg.log.' >&2;exit 1;fi
+(
+    cd /tmp/server/GameServer
+    wine NpcServer.exe
+) > "$logdir/npc.log" 2>&1 &
 if [[ "${1:-observe}" = client ]]; then
     # This is already the explicitly prepared disposable client, never frozen assets.
     # Startup diagnostics do not need another full 1.3 GB copy across a Windows mount.

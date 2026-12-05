@@ -149,20 +149,129 @@ fn admin_password() -> [u8; 16] {
     rc5_encrypt(PASSWORD_KEY, plain)
 }
 type Game = Arc<Mutex<Option<(TcpStream, Cipher)>>>;
-pub fn probe(args: &[OsString]) -> Result<()> {
-    if args.len() > 1 || args.first().is_some_and(|a| a != "reject-password") {
-        return Err("usage: client-tools lab-login-probe [reject-password]".into());
+struct Account {
+    id: u32,
+    name: String,
+    password: [u8; 16],
+}
+#[cfg(any(target_os = "linux", test))]
+fn database_row(name: &str, text: &str) -> io::Result<Option<Account>> {
+    let rows: Vec<_> = text.lines().filter(|l| !l.trim().is_empty()).collect();
+    if rows.is_empty() {
+        return Ok(None);
     }
-    let reject = !args.is_empty();
+    if rows.len() != 1 {
+        return Err(invalid("Duplicate account rows"));
+    }
+    let fields: Vec<_> = rows[0].trim_end_matches('\r').split('\t').collect();
+    if fields.len() != 2 {
+        return Err(invalid("Invalid account database reply"));
+    }
+    let id = fields[0]
+        .parse::<u32>()
+        .map_err(|_| invalid("Invalid account identity"))?;
+    let hex = fields[1];
+    if id == 0
+        || hex.is_empty()
+        || hex.len() > 32
+        || !hex.as_bytes().chunks_exact(2).remainder().is_empty()
+        || !hex.bytes().all(|b| b.is_ascii_hexdigit())
+    {
+        return Err(invalid("Unsupported account password representation"));
+    }
+    let mut plain = [0; 16];
+    for (i, pair) in hex.as_bytes().chunks_exact(2).enumerate() {
+        let pair = std::str::from_utf8(pair).map_err(|_| invalid("Invalid password bytes"))?;
+        plain[i] =
+            u8::from_str_radix(pair, 16).map_err(|_| invalid("Invalid password encoding"))?;
+    }
+    Ok(Some(Account {
+        id,
+        name: name.into(),
+        password: rc5_encrypt(PASSWORD_KEY, plain),
+    }))
+}
+#[cfg(target_os = "linux")]
+fn database_account(name: &str) -> io::Result<Option<Account>> {
+    use std::process::{Command, Stdio};
+    if name.is_empty() || name.len() > 16 || !name.bytes().all(|b| b.is_ascii_graphic()) {
+        return Ok(None);
+    }
+    // MySQL 4.0 compares an unadorned hex literal numerically here.
+    let encoded = name
+        .bytes()
+        .map(|b| b.to_string())
+        .collect::<Vec<_>>()
+        .join(",");
+    let query = format!(
+        "SELECT id,HEX(LEFT(password,17)) FROM cq.account WHERE name=CHAR({encoded}) LIMIT 2"
+    );
+    let output = Command::new("timeout")
+        .args([
+            "5s",
+            "wine",
+            "/tmp/server/MYSQL/bin/mysql.exe",
+            "--no-defaults",
+            "--host=127.0.0.1",
+            "--user=root",
+            "--batch",
+            "--skip-column-names",
+            "--execute",
+            &query,
+        ])
+        .stderr(Stdio::null())
+        .output()?;
+    if !output.status.success() || output.stdout.len() > 512 {
+        return Err(invalid("Account database lookup failed"));
+    }
+    database_row(
+        name,
+        std::str::from_utf8(&output.stdout).map_err(|_| invalid("Invalid database encoding"))?,
+    )
+}
+#[cfg(not(target_os = "linux"))]
+fn database_account(_name: &str) -> io::Result<Option<Account>> {
+    Err(invalid(
+        "Database mode requires the prepared Linux compatibility container",
+    ))
+}
+fn authenticate<'a>(p: &[u8], accounts: &'a [Account]) -> Option<&'a Account> {
+    if p.len() != 52 || field(&p[36..52]) != "Lab5065" {
+        return None;
+    }
+    accounts
+        .iter()
+        .find(|a| a.name == field(&p[4..20]) && p[20..36] == a.password)
+}
+pub fn probe(args: &[OsString]) -> Result<()> {
+    let test = args
+        .first()
+        .and_then(|s| s.to_str())
+        .filter(|s| matches!(*s, "test1" | "test2" | "test3" | "test4" | "test5"));
+    if args.len() > 1
+        || args
+            .first()
+            .is_some_and(|a| a != "reject-password" && test.is_none())
+    {
+        return Err(
+            "usage: client-tools lab-login-probe [reject-password|test1|test2|test3|test4|test5]"
+                .into(),
+        );
+    }
+    let reject = args.first().is_some_and(|a| a == "reject-password");
+    let name = test.unwrap_or("admin");
+    let port = if test.is_some() { 9958 } else { 19958 };
     let mut stream =
-        TcpStream::connect_timeout(&(Ipv4Addr::LOCALHOST, 19958).into(), Duration::from_secs(5))?;
+        TcpStream::connect_timeout(&(Ipv4Addr::LOCALHOST, port).into(), Duration::from_secs(5))?;
     stream.set_read_timeout(Some(Duration::from_secs(5)))?;
     stream.set_write_timeout(Some(Duration::from_secs(5)))?;
     let mut bytes = vec![0; 52];
     bytes[..2].copy_from_slice(&52u16.to_le_bytes());
     bytes[2..4].copy_from_slice(&1051u16.to_le_bytes());
-    bytes[4..9].copy_from_slice(b"admin");
-    bytes[20..36].copy_from_slice(&admin_password());
+    bytes[4..4 + name.len()].copy_from_slice(name.as_bytes());
+    let mut password = [0; 16];
+    password[..name.len()].copy_from_slice(name.as_bytes());
+    bytes[20..36].copy_from_slice(&rc5_encrypt(PASSWORD_KEY, password));
     bytes[36..43].copy_from_slice(b"Lab5065");
     if reject {
         bytes[20] ^= 1;
@@ -177,13 +286,29 @@ pub fn probe(args: &[OsString]) -> Result<()> {
         println!("Loopback bridge/account probe: invalid password rejected");
         return Ok(());
     }
-    stream.read_exact(&mut header)?;
     let mut cipher = Cipher::new(false);
-    cipher.inverse(&mut header);
-    if u16::from_le_bytes([header[0], header[1]]) != 32
-        || u16::from_le_bytes([header[2], header[3]]) != 1055
-    {
-        return Err("Unexpected lab redirect header".into());
+    let mut calendar = None;
+    for _ in 0..4 {
+        stream.read_exact(&mut header)?;
+        cipher.inverse(&mut header);
+        let size = u16::from_le_bytes([header[0], header[1]]);
+        let kind = u16::from_le_bytes([header[2], header[3]]);
+        if size == 36 && kind == 1033 {
+            let mut frame = [0; 36];
+            frame[..4].copy_from_slice(&header);
+            stream.read_exact(&mut frame[4..])?;
+            cipher.inverse(&mut frame[4..]);
+            let mut telemetry = sandbox_net::telemetry::Telemetry::default();
+            telemetry.time(&frame, std::time::Instant::now())?;
+            calendar = telemetry.snapshot().calendar(std::time::Instant::now());
+        } else if size == 32 && kind == 1055 {
+            break;
+        } else {
+            return Err("Unexpected lab redirect header".into());
+        }
+    }
+    if u16::from_le_bytes([header[2], header[3]]) != 1055 {
+        return Err("Excessive account calendar prelude".into());
     }
     let mut body = [0; 28];
     stream.read_exact(&mut body)?;
@@ -194,8 +319,15 @@ pub fn probe(args: &[OsString]) -> Result<()> {
         return Err("Unexpected redirect endpoint".into());
     }
     println!(
-        "Loopback bridge/account probe passed: admin accepted, redirect 10.50.65.1:5816. Original-client world login still requires validation."
+        "Loopback account probe passed: {name} accepted, account_id={}, redirect 10.50.65.1:5816. This does not create a character.",
+        u32::from_le_bytes(body[..4].try_into().unwrap())
     );
+    if let Some(calendar) = calendar {
+        println!(
+            "Compatibility server UTC calendar received: {}",
+            calendar.label()
+        );
+    }
     Ok(())
 }
 fn ipc(mut stream: TcpStream, game: Game) -> io::Result<()> {
@@ -238,7 +370,13 @@ fn ipc(mut stream: TcpStream, game: Game) -> io::Result<()> {
     *game.lock().unwrap() = None;
     Ok(())
 }
-fn login(mut stream: TcpStream, game: Game, address: Ipv4Addr, id: u32) -> io::Result<()> {
+fn login(
+    mut stream: TcpStream,
+    game: Game,
+    address: Ipv4Addr,
+    accounts: &[Account],
+    database: bool,
+) -> io::Result<()> {
     stream.set_read_timeout(Some(Duration::from_secs(30)))?;
     stream.set_write_timeout(Some(Duration::from_secs(5)))?;
     let mut rx = Cipher::new(false);
@@ -248,13 +386,18 @@ fn login(mut stream: TcpStream, game: Game, address: Ipv4Addr, id: u32) -> io::R
     if kind != 1051 || p.len() < 52 {
         return Err(invalid("Unsupported original login packet"));
     }
-    if field(&p[4..20]) != "admin"
-        || p[20..36] != admin_password()
-        || field(&p[36..52]) != "Lab5065"
-    {
+    let rows = if database {
+        database_account(field(&p[4..20]))?
+            .into_iter()
+            .collect::<Vec<_>>()
+    } else {
+        Vec::new()
+    };
+    let Some(account) = authenticate(&p, if database { &rows } else { accounts }) else {
         println!("Lab login rejected: credentials or realm mismatch");
         return Err(invalid("Invalid lab credentials"));
-    }
+    };
+    let id = account.id;
     let token = crate::account_nonce()?;
     let mut shared = game.lock().unwrap();
     let writer = shared.as_mut().ok_or_else(|| invalid("Game offline"))?;
@@ -266,13 +409,13 @@ fn login(mut stream: TcpStream, game: Game, address: Ipv4Addr, id: u32) -> io::R
         &mut (stream, Cipher::new(false)),
         message(1055, id, token, &address.to_string(), Some(5816)),
     )?;
-    println!("Lab admin credentials accepted; account_id={id}; redirect={address}:5816");
+    println!("Lab credentials accepted; account_id={id}; redirect={address}:5816");
     Ok(())
 }
 pub fn run(args: &[OsString]) -> Result<()> {
-    if args.len() != 2 {
+    if !(2..=3).contains(&args.len()) {
         return Err(
-            "usage: client-tools lab-account <private-redirect-ipv4> <admin-account-id>".into(),
+            "usage: client-tools lab-account <private-redirect-ipv4> <admin-account-id> [--database]".into(),
         );
     }
     let address: Ipv4Addr = args[0].to_str().ok_or("Invalid address")?.parse()?;
@@ -283,6 +426,15 @@ pub fn run(args: &[OsString]) -> Result<()> {
     if id == 0 {
         return Err("Invalid account id".into());
     }
+    let database = args.get(2).is_some_and(|s| s == "--database");
+    if args.len() == 3 && !database {
+        return Err("Only --database is supported".into());
+    }
+    let accounts = Arc::new(vec![Account {
+        id,
+        name: "admin".into(),
+        password: admin_password(),
+    }]);
     let auth = TcpListener::bind((Ipv4Addr::UNSPECIFIED, 9958))?;
     let ipc_listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 9865))?;
     let game: Game = Arc::new(Mutex::new(None));
@@ -295,7 +447,10 @@ pub fn run(args: &[OsString]) -> Result<()> {
         }
     });
     let active = Arc::new(AtomicUsize::new(0));
-    println!("Rust compatibility account fixture ready: admin only, realm Lab5065");
+    println!(
+        "Rust compatibility account fixture ready: {} accounts, realm Lab5065",
+        accounts.len()
+    );
     for stream in auth.incoming().flatten() {
         if active.fetch_add(1, Ordering::SeqCst) >= 16 {
             active.fetch_sub(1, Ordering::SeqCst);
@@ -303,8 +458,9 @@ pub fn run(args: &[OsString]) -> Result<()> {
         }
         let game = Arc::clone(&game);
         let active = Arc::clone(&active);
+        let accounts = Arc::clone(&accounts);
         thread::spawn(move || {
-            if let Err(e) = login(stream, game, address, id) {
+            if let Err(e) = login(stream, game, address, &accounts, database) {
                 eprintln!("Login: {e}");
             }
             active.fetch_sub(1, Ordering::SeqCst);
@@ -316,6 +472,21 @@ pub fn run(args: &[OsString]) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn database_credentials_require_one_valid_row_and_matching_packet() {
+        let a = database_row("test1", "4\t7465737431\r\n").unwrap().unwrap();
+        let mut p = vec![0; 52];
+        p[4..9].copy_from_slice(b"test1");
+        p[20..36].copy_from_slice(&a.password);
+        p[36..43].copy_from_slice(b"Lab5065");
+        assert_eq!(authenticate(&p, std::slice::from_ref(&a)).unwrap().id, 4);
+        p[20] ^= 1;
+        assert!(authenticate(&p, std::slice::from_ref(&a)).is_none());
+        assert!(database_row("test1", "").unwrap().is_none());
+        for row in ["0\t00", "4\txyz", "4\t00\n5\t00", "4", "4\t001", "4\t"] {
+            assert!(database_row("test1", row).is_err());
+        }
+    }
     #[test]
     fn transport_known_prefix_and_fragmentation() {
         let mut all = vec![0; 70000];

@@ -1,7 +1,7 @@
 # Source: @digitalm1nd on x.com / _dek on Discord — Preservation Conquer project — https://discord.gg/CvKPXEHYRY
 [workspace]
 resolver = "3"
-members = ["crates/sandbox-data", "crates/sandbox", "tools/client-tools"]
+members = ["crates/sandbox-data", "crates/sandbox-net", "crates/sandbox", "tools/client-tools"]
 default-members = ["crates/sandbox"]
 
 [workspace.package]
@@ -12,6 +12,7 @@ license = "Apache-2.0"
 
 [workspace.dependencies]
 sandbox-data = { path = "crates/sandbox-data" }
+sandbox-net = { path = "crates/sandbox-net" }
 serde = { version = "1.0", features = ["derive"] }
 wgpu = { version = "30.0.0", default-features = false, features = ["std", "dx12", "vulkan", "metal", "wgsl"] }
 winit = { version = "0.30.12", default-features = false, features = ["rwh_06", "x11", "wayland"] }
