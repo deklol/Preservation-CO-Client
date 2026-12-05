@@ -26,5 +26,10 @@ Invoke-Container @('run','--rm','--network','none','--memory','2g','--cpus','2',
 Invoke-Container @('run','--rm','--network','none','--memory','2g','--cpus','2','--cap-drop','ALL','--security-opt','no-new-privileges','--mount',"type=bind,source=$mainSource,target=/input,readonly",'--mount',"type=bind,source=$output,target=/evidence",'preservation-co-flash:26.6.0','-ignorebackground','-onerror','abort','-selectid','21','-select','21:1-18','-export','sprite','/evidence/login-birds','/input/start.dat') *>> $log
 & $tool prepare-ui-assets $script:Repository --finish-effects
 if ($LASTEXITCODE -ne 0) {throw 'Loading animation preparation failed.'}
+Invoke-Container @('run','--rm','--network','none','--cap-drop','ALL','--security-opt','no-new-privileges','--mount',"type=bind,source=$source,target=/input,readonly",'--mount',"type=bind,source=$output,target=/evidence",'preservation-co-flash:26.6.0','-onerror','abort','-export','movie','/evidence/intro-video','/input/loginFlash.swf') *>> $log
+New-Item -ItemType Directory -Force -Path (Join-Path $output 'intro-movie') | Out-Null
+Invoke-Container @('run','--rm','--network','none','--cap-drop','ALL','--security-opt','no-new-privileges','--mount',"type=bind,source=$output,target=/evidence",'preservation-co-video:bookworm','ffmpeg','-hide_banner','-loglevel','error','-nostdin','-y','-i','/evidence/intro-video/1.flv','-frames:v','25','/evidence/intro-movie/%d.png') *>> $log
+& $tool prepare-ui-assets $script:Repository --finish-intro
+if ($LASTEXITCODE -ne 0) {throw 'Original login intro preparation failed.'}
 & $tool prepare-ui-assets $script:Repository --seal-frames
 if ($LASTEXITCODE -ne 0) {throw 'UI frame provenance verification failed.'}

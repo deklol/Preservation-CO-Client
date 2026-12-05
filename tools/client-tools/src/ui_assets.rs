@@ -356,13 +356,16 @@ fn extract(bytes: &[u8], wanted: Option<u16>) -> Result<(Option<RgbaImage>, Opti
 pub fn run(args: &[OsString]) -> Result<()> {
     if !(1..=2).contains(&args.len()) {
         return Err(
-            "prepare-ui-assets <repo> [--frame-folders|--finish-effects|--seal-frames]".into(),
+            "prepare-ui-assets <repo> [--frame-folders|--finish-effects|--finish-intro|--seal-frames]".into(),
         );
     }
     let root = Path::new(&args[0]).canonicalize()?;
     let installation = root.join("assets/5065");
     let output = root.join("assets/ui/5065");
     if let Some(flag) = args.get(1) {
+        if flag == "--finish-intro" {
+            return finish_intro(&output, &installation);
+        }
         if flag == "--finish-effects" {
             return finish_effects(&output, &installation);
         }
@@ -495,7 +498,11 @@ pub fn run(args: &[OsString]) -> Result<()> {
                     Sha256::digest(fs::read(output.join(&name))?)
                 ));
             }
-            for (folder, count) in [("portrait-border", 13), ("login-birds/DefineSprite_21", 18)] {
+            for (folder, count) in [
+                ("portrait-border", 13),
+                ("login-birds/DefineSprite_21", 18),
+                ("login-intro", 27),
+            ] {
                 for frame in 1..=count {
                     let name = format!("{folder}/{frame}.png");
                     manifest["files"][&name] = json!(format!(
@@ -638,6 +645,75 @@ pub fn run(args: &[OsString]) -> Result<()> {
         files.len(),
         output.display()
     );
+    Ok(())
+}
+
+fn finish_intro(output: &Path, installation: &Path) -> Result<()> {
+    let mut input = crate::assets::Assets::open(installation)?;
+    let source = input.read("data/main/flash/loginFlash.swf")?;
+    let bitmap = |id| -> Result<RgbaImage> {
+        extract(&source, Some(id))?
+            .0
+            .ok_or("Missing original intro bitmap".into())
+    };
+    let bottom = bitmap(5)?;
+    let account = bitmap(4)?;
+    let top = bitmap(9)?;
+    let dragon = bitmap(8)?;
+    fs::create_dir_all(output.join("login-intro"))?;
+    for frame in 1..=27 {
+        let mut image = RgbaImage::from_pixel(1024, 768, Rgba([0, 0, 0, 255]));
+        if frame <= 24 {
+            let path = output.join(format!("intro-movie/{frame}.png"));
+            if fs::metadata(&path)?.len() > 16 * 1024 * 1024 {
+                return Err("Intro movie image exceeds limit".into());
+            }
+            let movie = encoded_image(&fs::read(path)?)?;
+            if movie.dimensions() != (1024, 768) {
+                return Err("Unexpected original intro video size".into());
+            }
+            // Original sprite 11 depth 1 matrix: twips (9,-691).
+            image::imageops::overlay(&mut image, &movie, 0, -35);
+        } else {
+            // Native shape 6/10 matrices at frames 25,26,27, in pixels.
+            let (bottom_y, top_y) = match frame {
+                25 => (504.45_f32, 282.4_f32),
+                26 => (611.75, 161.9),
+                _ => (690., 84.),
+            };
+            image::imageops::overlay(&mut image, &bottom, 0, (bottom_y - 62.).round() as i64);
+            image::imageops::overlay(&mut image, &account, 251, (bottom_y - 84.).round() as i64);
+            let black_mask = |image: &mut RgbaImage, center: f32, scale: f32| {
+                for y in 0..image.height() {
+                    if (y as f32) >= center - 155. * scale && (y as f32) < center + 155. * scale {
+                        for x in 0..image.width() {
+                            image.put_pixel(x, y, Rgba([0, 0, 0, 255]));
+                        }
+                    }
+                }
+            };
+            if frame == 25 {
+                black_mask(&mut image, 717.55, 1.1882935);
+            } else if frame == 26 {
+                black_mask(&mut image, 784.1, 0.7100525);
+            }
+            image::imageops::overlay(&mut image, &top, 0, (top_y - 84.).round() as i64);
+            image::imageops::overlay(&mut image, &dragon, 258, (top_y - 56.).round() as i64);
+            if frame == 25 {
+                black_mask(&mut image, 23., 1.2930908);
+            } else if frame == 26 {
+                black_mask(&mut image, -123., 1.3798981);
+            }
+        }
+        image.save(output.join(format!("login-intro/{frame}.png")))?;
+    }
+    fs::write(
+        output.join("login-intro/provenance.json"),
+        serde_json::to_vec_pretty(
+            &json!({"source":"data/main/flash/loginFlash.swf","sha256":format!("{:x}",Sha256::digest(&source)),"sprite":11,"fps":30,"frames":27,"videoFrames":24,"actionScriptExecuted":false,"handoffMatrices":"native frames 25-27; opaque masks at depths 3/6"}),
+        )?,
+    )?;
+    println!("Prepared 27 original login intro frames at 30 Hz");
     Ok(())
 }
 

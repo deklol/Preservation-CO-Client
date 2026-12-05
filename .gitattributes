@@ -1,3 +1,4 @@
 # Preserve executable shell syntax when the source is checked out on Windows.
 *.sh text eol=lf
 Dockerfile* text eol=lf
+tools/fonts/manifest.tsv text eol=lf
