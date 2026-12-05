@@ -53,6 +53,17 @@ pub struct C3Mesh {
 }
 
 impl C3Mesh {
+    /// Stock mesh UVs already cover one atlas cell; texture keys are one-based.
+    /// Translate the authored coordinates, preserving their scale and padding.
+    pub fn texture_offset_at(&self, frame: f32) -> Vector2 {
+        let texture = self
+            .texture_keys
+            .iter()
+            .filter(|k| k.frame as f32 <= frame)
+            .max_by_key(|k| k.frame)
+            .map_or(1, |k| k.texture);
+        atlas_offset(self.texture_rows, texture)
+    }
     pub(super) fn parse(tag: [u8; 4], bytes: &[u8]) -> Result<Self, ContentError> {
         let mut reader = SliceReader::new("C3 mesh", bytes);
         let name = read_sized_string(&mut reader)?;
@@ -206,6 +217,15 @@ impl C3Mesh {
     }
 }
 
+fn atlas_offset(rows: u32, texture: i32) -> Vector2 {
+    let rows = rows.clamp(1, 256);
+    let tile = texture.saturating_sub(1).max(0) as u32 % (rows * rows);
+    Vector2 {
+        x: (tile % rows) as f32 / rows as f32,
+        y: (tile / rows) as f32 / rows as f32,
+    }
+}
+
 fn read_indices(
     reader: &mut SliceReader<'_>,
     triangle_count: u32,
@@ -260,6 +280,15 @@ fn read_texture_keys(reader: &mut SliceReader<'_>) -> Result<Vec<TextureKey>, Co
 mod tests {
     use super::*;
     use crate::c3::{C3Motion, MotionKey};
+    #[test]
+    fn authored_firephoenix_uv_cell_is_translated_without_being_shrunk_again() {
+        assert_eq!(atlas_offset(4, 1), Vector2 { x: 0., y: 0. });
+        assert_eq!(atlas_offset(4, 5), Vector2 { x: 0., y: 0.25 });
+        let offset = atlas_offset(4, 16);
+        assert_eq!([offset.x, offset.y], [0.75, 0.75]);
+        assert_eq!([0.25 + offset.x, 0.25 + offset.y], [1., 1.]);
+        assert_eq!(atlas_offset(1, 16), Vector2::default());
+    }
 
     #[test]
     fn transformed_vertex_keeps_the_stock_first_positive_influence_rule() {

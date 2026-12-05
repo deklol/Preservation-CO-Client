@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
+  <assemblyIdentity type="win32" name="Preservation.OriginalClient.Reference" version="1.0.0.0" processorArchitecture="x86"/>
+  <file name="Flash.ocx">
+    <comClass clsid="{D27CDB6E-AE6D-11CF-96B8-444553540000}"
+              threadingModel="Apartment" tlbid="{D27CDB6B-AE6D-11CF-96B8-444553540000}"
+              progid="ShockwaveFlash.ShockwaveFlash.7"
+              miscStatusContent="recomposeonresize,cantlinkinside,insideout,activatewhenvisible,setclientsitefirst">
+      <progid>ShockwaveFlash.ShockwaveFlash</progid>
+      <progid>ShockwaveFlash.ShockwaveFlash.1</progid>
+      <progid>ShockwaveFlash.ShockwaveFlash.3</progid>
+      <progid>ShockwaveFlash.ShockwaveFlash.4</progid>
+      <progid>ShockwaveFlash.ShockwaveFlash.5</progid>
+      <progid>ShockwaveFlash.ShockwaveFlash.6</progid>
+    </comClass>
+    <comClass clsid="{D27CDB70-AE6D-11CF-96B8-444553540000}"
+              threadingModel="Apartment" progid="FlashFactory.FlashFactory.1">
+      <progid>FlashFactory.FlashFactory</progid>
+    </comClass>
+    <typelib tlbid="{D27CDB6B-AE6D-11CF-96B8-444553540000}" version="1.0" helpdir="" flags="CONTROL"/>
+  </file>
+  <comInterfaceExternalProxyStub iid="{D27CDB6C-AE6D-11CF-96B8-444553540000}"
+                                 name="IShockwaveFlash" tlbid="{D27CDB6B-AE6D-11CF-96B8-444553540000}"
+                                 proxyStubClsid32="{00020424-0000-0000-C000-000000000046}"
+                                 baseInterface="{00020400-0000-0000-C000-000000000046}"/>
+</assembly>

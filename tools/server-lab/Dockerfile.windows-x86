@@ -1,0 +1,7 @@
+# Only the reference VM's account helper/hook need this pre-Windows-10 baseline.
+FROM rust:1.77.2-bookworm@sha256:83101f6985c93e1e6501b3375de188ee3d2cbb89968bcc91611591f9f447bd42
+RUN apt-get update && apt-get install -y --no-install-recommends gcc-mingw-w64-i686-posix \
+    && rm -rf /var/lib/apt/lists/* \
+    && rustup target add i686-pc-windows-gnu
+ENV CARGO_TARGET_I686_PC_WINDOWS_GNU_LINKER=i686-w64-mingw32-gcc-posix
+WORKDIR /workspace

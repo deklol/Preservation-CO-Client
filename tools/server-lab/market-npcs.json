@@ -1,0 +1,2817 @@
+{
+  "schema": 1,
+  "sources": {
+    "later5721": "24ad11f70c7e35b230088aa29a68d26b8fa3f3da1c01b9ac720d5fb04e08ccdf",
+    "older": "3913099e22dd779d7e4d4fa8240e6e9bef6f7ee2325f061974c7afb1bf6b4912",
+    "redux": "3e08110320e1509af2b4173dddc17dce719a7f363c419e215f4121ffe23d7402",
+    "snapshot": "fbff9d43b84a6ebb445bcaf5bc202b4deaa534574accfa7a8ac9794b197508c2"
+  },
+  "entries": [
+    {
+      "before": {
+        "id": 35,
+        "name": "TwtsArOnClds",
+        "look": 350,
+        "map": 1036,
+        "x": 261,
+        "y": 220,
+        "kind": 7
+      },
+      "after": {
+        "id": 35,
+        "name": "TwtsArOnClds",
+        "look": 350,
+        "map": 1011,
+        "x": 242,
+        "y": 237,
+        "kind": 7
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 41,
+        "name": "ChrgrphrOMllrgc",
+        "look": 370,
+        "map": 1036,
+        "x": 270,
+        "y": 240,
+        "kind": 2
+      },
+      "after": {
+        "id": 41,
+        "name": "ChrgrphrOMllrgc",
+        "look": 370,
+        "map": 1015,
+        "x": 756,
+        "y": 545,
+        "kind": 2
+      },
+      "evidence": "5017 and 5721 agree on ID, model and location; no matching Redux identity; inferred stable 5065 placement"
+    },
+    {
+      "before": {
+        "id": 44,
+        "name": "Warehouseman",
+        "look": 87,
+        "map": 1036,
+        "x": 263,
+        "y": 241,
+        "kind": 3
+      },
+      "after": {
+        "id": 44,
+        "name": "Warehouseman",
+        "look": 87,
+        "map": 1036,
+        "x": 182,
+        "y": 180,
+        "kind": 3
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 45,
+        "name": "MrktExprtMngr",
+        "look": 417,
+        "map": 1036,
+        "x": 300,
+        "y": 236,
+        "kind": 29
+      },
+      "after": {
+        "id": 45,
+        "name": "MrktExprtMngr",
+        "look": 417,
+        "map": 1036,
+        "x": 215,
+        "y": 220,
+        "kind": 29
+      },
+      "evidence": "5017 and 5721 agree on ID, model and location; no matching Redux identity; inferred stable 5065 placement"
+    },
+    {
+      "before": {
+        "id": 47,
+        "name": "AwardedNPC",
+        "look": 1067,
+        "map": 1036,
+        "x": 265,
+        "y": 230,
+        "kind": 2
+      },
+      "after": {
+        "id": 47,
+        "name": "AwardedNPC",
+        "look": 1067,
+        "map": 1036,
+        "x": 185,
+        "y": 170,
+        "kind": 2
+      },
+      "evidence": "5017 and 5721 agree on ID, model and location; no matching Redux identity; inferred stable 5065 placement"
+    },
+    {
+      "before": {
+        "id": 50,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 237,
+        "y": 273,
+        "kind": 16
+      },
+      "after": {
+        "id": 50,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 118,
+        "y": 217,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 51,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 237,
+        "y": 269,
+        "kind": 16
+      },
+      "after": {
+        "id": 51,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 118,
+        "y": 213,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 52,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 237,
+        "y": 265,
+        "kind": 16
+      },
+      "after": {
+        "id": 52,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 118,
+        "y": 209,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 53,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 237,
+        "y": 261,
+        "kind": 16
+      },
+      "after": {
+        "id": 53,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 118,
+        "y": 205,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 54,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 237,
+        "y": 257,
+        "kind": 16
+      },
+      "after": {
+        "id": 54,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 118,
+        "y": 201,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 55,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 237,
+        "y": 253,
+        "kind": 16
+      },
+      "after": {
+        "id": 55,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 118,
+        "y": 197,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 56,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 237,
+        "y": 249,
+        "kind": 16
+      },
+      "after": {
+        "id": 56,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 118,
+        "y": 193,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 57,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 237,
+        "y": 245,
+        "kind": 16
+      },
+      "after": {
+        "id": 57,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 118,
+        "y": 189,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 58,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 237,
+        "y": 225,
+        "kind": 16
+      },
+      "after": {
+        "id": 58,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 118,
+        "y": 185,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 59,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 237,
+        "y": 221,
+        "kind": 16
+      },
+      "after": {
+        "id": 59,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 118,
+        "y": 181,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 60,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 237,
+        "y": 217,
+        "kind": 16
+      },
+      "after": {
+        "id": 60,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 118,
+        "y": 177,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 61,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 237,
+        "y": 213,
+        "kind": 16
+      },
+      "after": {
+        "id": 61,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 118,
+        "y": 173,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 62,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 237,
+        "y": 209,
+        "kind": 16
+      },
+      "after": {
+        "id": 62,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 125,
+        "y": 217,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 63,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 237,
+        "y": 205,
+        "kind": 16
+      },
+      "after": {
+        "id": 63,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 125,
+        "y": 213,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 64,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 237,
+        "y": 201,
+        "kind": 16
+      },
+      "after": {
+        "id": 64,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 125,
+        "y": 209,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 65,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 237,
+        "y": 197,
+        "kind": 16
+      },
+      "after": {
+        "id": 65,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 125,
+        "y": 205,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 66,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 230,
+        "y": 273,
+        "kind": 16
+      },
+      "after": {
+        "id": 66,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 125,
+        "y": 201,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 67,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 230,
+        "y": 269,
+        "kind": 16
+      },
+      "after": {
+        "id": 67,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 125,
+        "y": 197,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 68,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 230,
+        "y": 265,
+        "kind": 16
+      },
+      "after": {
+        "id": 68,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 125,
+        "y": 193,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 69,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 230,
+        "y": 261,
+        "kind": 16
+      },
+      "after": {
+        "id": 69,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 125,
+        "y": 189,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 70,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 230,
+        "y": 257,
+        "kind": 16
+      },
+      "after": {
+        "id": 70,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 125,
+        "y": 185,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 71,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 230,
+        "y": 253,
+        "kind": 16
+      },
+      "after": {
+        "id": 71,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 125,
+        "y": 181,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 72,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 230,
+        "y": 249,
+        "kind": 16
+      },
+      "after": {
+        "id": 72,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 125,
+        "y": 177,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 73,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 230,
+        "y": 245,
+        "kind": 16
+      },
+      "after": {
+        "id": 73,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 125,
+        "y": 173,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 74,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 230,
+        "y": 225,
+        "kind": 16
+      },
+      "after": {
+        "id": 74,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 150,
+        "y": 217,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 75,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 230,
+        "y": 221,
+        "kind": 16
+      },
+      "after": {
+        "id": 75,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 150,
+        "y": 213,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 76,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 230,
+        "y": 217,
+        "kind": 16
+      },
+      "after": {
+        "id": 76,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 150,
+        "y": 209,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 77,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 230,
+        "y": 213,
+        "kind": 16
+      },
+      "after": {
+        "id": 77,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 150,
+        "y": 205,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 78,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 230,
+        "y": 209,
+        "kind": 16
+      },
+      "after": {
+        "id": 78,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 150,
+        "y": 201,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 79,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 230,
+        "y": 205,
+        "kind": 16
+      },
+      "after": {
+        "id": 79,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 150,
+        "y": 197,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 80,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 230,
+        "y": 201,
+        "kind": 16
+      },
+      "after": {
+        "id": 80,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 150,
+        "y": 193,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 81,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 230,
+        "y": 197,
+        "kind": 16
+      },
+      "after": {
+        "id": 81,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 150,
+        "y": 189,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 82,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 205,
+        "y": 273,
+        "kind": 16
+      },
+      "after": {
+        "id": 82,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 150,
+        "y": 185,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 83,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 205,
+        "y": 269,
+        "kind": 16
+      },
+      "after": {
+        "id": 83,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 150,
+        "y": 181,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 84,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 205,
+        "y": 265,
+        "kind": 16
+      },
+      "after": {
+        "id": 84,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 150,
+        "y": 177,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 85,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 205,
+        "y": 261,
+        "kind": 16
+      },
+      "after": {
+        "id": 85,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 150,
+        "y": 173,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 86,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 205,
+        "y": 257,
+        "kind": 16
+      },
+      "after": {
+        "id": 86,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 157,
+        "y": 217,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 87,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 205,
+        "y": 253,
+        "kind": 16
+      },
+      "after": {
+        "id": 87,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 157,
+        "y": 213,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 88,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 205,
+        "y": 249,
+        "kind": 16
+      },
+      "after": {
+        "id": 88,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 157,
+        "y": 209,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 89,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 205,
+        "y": 245,
+        "kind": 16
+      },
+      "after": {
+        "id": 89,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 157,
+        "y": 205,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 90,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 205,
+        "y": 225,
+        "kind": 16
+      },
+      "after": {
+        "id": 90,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 157,
+        "y": 201,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 91,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 205,
+        "y": 221,
+        "kind": 16
+      },
+      "after": {
+        "id": 91,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 157,
+        "y": 197,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 92,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 205,
+        "y": 217,
+        "kind": 16
+      },
+      "after": {
+        "id": 92,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 157,
+        "y": 193,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 93,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 205,
+        "y": 213,
+        "kind": 16
+      },
+      "after": {
+        "id": 93,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 157,
+        "y": 189,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 94,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 205,
+        "y": 209,
+        "kind": 16
+      },
+      "after": {
+        "id": 94,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 157,
+        "y": 185,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 95,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 205,
+        "y": 205,
+        "kind": 16
+      },
+      "after": {
+        "id": 95,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 157,
+        "y": 181,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 96,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 205,
+        "y": 201,
+        "kind": 16
+      },
+      "after": {
+        "id": 96,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 157,
+        "y": 177,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 97,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 205,
+        "y": 197,
+        "kind": 16
+      },
+      "after": {
+        "id": 97,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 157,
+        "y": 173,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 98,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 198,
+        "y": 273,
+        "kind": 16
+      },
+      "after": {
+        "id": 98,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 178,
+        "y": 268,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 99,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 198,
+        "y": 269,
+        "kind": 16
+      },
+      "after": {
+        "id": 99,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 178,
+        "y": 263,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 100,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 198,
+        "y": 265,
+        "kind": 16
+      },
+      "after": {
+        "id": 100,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 178,
+        "y": 258,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 101,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 198,
+        "y": 261,
+        "kind": 16
+      },
+      "after": {
+        "id": 101,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 178,
+        "y": 253,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 102,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 198,
+        "y": 257,
+        "kind": 16
+      },
+      "after": {
+        "id": 102,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 178,
+        "y": 248,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 103,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 198,
+        "y": 253,
+        "kind": 16
+      },
+      "after": {
+        "id": 103,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 178,
+        "y": 243,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 104,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 198,
+        "y": 249,
+        "kind": 16
+      },
+      "after": {
+        "id": 104,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 185,
+        "y": 268,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 105,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 198,
+        "y": 245,
+        "kind": 16
+      },
+      "after": {
+        "id": 105,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 185,
+        "y": 263,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 106,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 198,
+        "y": 225,
+        "kind": 16
+      },
+      "after": {
+        "id": 106,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 185,
+        "y": 258,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 107,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 198,
+        "y": 221,
+        "kind": 16
+      },
+      "after": {
+        "id": 107,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 185,
+        "y": 253,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 108,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 198,
+        "y": 217,
+        "kind": 16
+      },
+      "after": {
+        "id": 108,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 185,
+        "y": 248,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 109,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 198,
+        "y": 213,
+        "kind": 16
+      },
+      "after": {
+        "id": 109,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 185,
+        "y": 243,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 110,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 198,
+        "y": 209,
+        "kind": 16
+      },
+      "after": {
+        "id": 110,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 210,
+        "y": 268,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 111,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 198,
+        "y": 205,
+        "kind": 16
+      },
+      "after": {
+        "id": 111,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 210,
+        "y": 263,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 112,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 198,
+        "y": 201,
+        "kind": 16
+      },
+      "after": {
+        "id": 112,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 210,
+        "y": 258,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 113,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 198,
+        "y": 197,
+        "kind": 16
+      },
+      "after": {
+        "id": 113,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 210,
+        "y": 253,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 114,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 172,
+        "y": 273,
+        "kind": 16
+      },
+      "after": {
+        "id": 114,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 210,
+        "y": 248,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 115,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 172,
+        "y": 269,
+        "kind": 16
+      },
+      "after": {
+        "id": 115,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 210,
+        "y": 243,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 116,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 172,
+        "y": 265,
+        "kind": 16
+      },
+      "after": {
+        "id": 116,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 217,
+        "y": 268,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 117,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 172,
+        "y": 261,
+        "kind": 16
+      },
+      "after": {
+        "id": 117,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 217,
+        "y": 263,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 118,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 172,
+        "y": 257,
+        "kind": 16
+      },
+      "after": {
+        "id": 118,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 217,
+        "y": 258,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 119,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 172,
+        "y": 253,
+        "kind": 16
+      },
+      "after": {
+        "id": 119,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 217,
+        "y": 253,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 120,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 172,
+        "y": 249,
+        "kind": 16
+      },
+      "after": {
+        "id": 120,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 217,
+        "y": 248,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 121,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 172,
+        "y": 245,
+        "kind": 16
+      },
+      "after": {
+        "id": 121,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 217,
+        "y": 243,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 122,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 172,
+        "y": 241,
+        "kind": 16
+      },
+      "after": {
+        "id": 122,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 269,
+        "y": 174,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 141,
+        "name": "Pharmacist",
+        "look": 37,
+        "map": 1036,
+        "x": 267,
+        "y": 230,
+        "kind": 1
+      },
+      "after": {
+        "id": 141,
+        "name": "Pharmacist",
+        "look": 37,
+        "map": 1036,
+        "x": 198,
+        "y": 181,
+        "kind": 1
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 150,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 172,
+        "y": 237,
+        "kind": 16
+      },
+      "after": {
+        "id": 150,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 166,
+        "y": 152,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 151,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 172,
+        "y": 233,
+        "kind": 16
+      },
+      "after": {
+        "id": 151,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 166,
+        "y": 147,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 152,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 172,
+        "y": 229,
+        "kind": 16
+      },
+      "after": {
+        "id": 152,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 166,
+        "y": 142,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 153,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 172,
+        "y": 225,
+        "kind": 16
+      },
+      "after": {
+        "id": 153,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 166,
+        "y": 137,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 154,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 172,
+        "y": 221,
+        "kind": 16
+      },
+      "after": {
+        "id": 154,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 166,
+        "y": 132,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 155,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 172,
+        "y": 217,
+        "kind": 16
+      },
+      "after": {
+        "id": 155,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 166,
+        "y": 127,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 156,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 172,
+        "y": 213,
+        "kind": 16
+      },
+      "after": {
+        "id": 156,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 173,
+        "y": 152,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 157,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 172,
+        "y": 209,
+        "kind": 16
+      },
+      "after": {
+        "id": 157,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 173,
+        "y": 147,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 158,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 172,
+        "y": 205,
+        "kind": 16
+      },
+      "after": {
+        "id": 158,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 173,
+        "y": 142,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 159,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 172,
+        "y": 201,
+        "kind": 16
+      },
+      "after": {
+        "id": 159,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 173,
+        "y": 137,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 160,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 172,
+        "y": 197,
+        "kind": 16
+      },
+      "after": {
+        "id": 160,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 173,
+        "y": 132,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 161,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 166,
+        "y": 273,
+        "kind": 16
+      },
+      "after": {
+        "id": 161,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 173,
+        "y": 127,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 162,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 166,
+        "y": 269,
+        "kind": 16
+      },
+      "after": {
+        "id": 162,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 198,
+        "y": 152,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 163,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 166,
+        "y": 265,
+        "kind": 16
+      },
+      "after": {
+        "id": 163,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 198,
+        "y": 147,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 164,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 166,
+        "y": 261,
+        "kind": 16
+      },
+      "after": {
+        "id": 164,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 198,
+        "y": 142,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 165,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 166,
+        "y": 257,
+        "kind": 16
+      },
+      "after": {
+        "id": 165,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 198,
+        "y": 137,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 166,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 166,
+        "y": 253,
+        "kind": 16
+      },
+      "after": {
+        "id": 166,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 198,
+        "y": 132,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 167,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 166,
+        "y": 249,
+        "kind": 16
+      },
+      "after": {
+        "id": 167,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 198,
+        "y": 127,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 168,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 166,
+        "y": 245,
+        "kind": 16
+      },
+      "after": {
+        "id": 168,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 205,
+        "y": 152,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 169,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 166,
+        "y": 241,
+        "kind": 16
+      },
+      "after": {
+        "id": 169,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 205,
+        "y": 147,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 170,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 166,
+        "y": 237,
+        "kind": 16
+      },
+      "after": {
+        "id": 170,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 205,
+        "y": 142,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 171,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 166,
+        "y": 233,
+        "kind": 16
+      },
+      "after": {
+        "id": 171,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 205,
+        "y": 137,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 172,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 166,
+        "y": 229,
+        "kind": 16
+      },
+      "after": {
+        "id": 172,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 205,
+        "y": 132,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 173,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 166,
+        "y": 225,
+        "kind": 16
+      },
+      "after": {
+        "id": 173,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 205,
+        "y": 127,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 174,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 166,
+        "y": 221,
+        "kind": 16
+      },
+      "after": {
+        "id": 174,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 230,
+        "y": 217,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 175,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 166,
+        "y": 217,
+        "kind": 16
+      },
+      "after": {
+        "id": 175,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 230,
+        "y": 213,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 176,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 166,
+        "y": 213,
+        "kind": 16
+      },
+      "after": {
+        "id": 176,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 230,
+        "y": 209,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 177,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 166,
+        "y": 209,
+        "kind": 16
+      },
+      "after": {
+        "id": 177,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 230,
+        "y": 205,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 178,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 166,
+        "y": 205,
+        "kind": 16
+      },
+      "after": {
+        "id": 178,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 230,
+        "y": 201,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 179,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 166,
+        "y": 201,
+        "kind": 16
+      },
+      "after": {
+        "id": 179,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 230,
+        "y": 197,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 180,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 166,
+        "y": 197,
+        "kind": 16
+      },
+      "after": {
+        "id": 180,
+        "name": "SeatFlag",
+        "look": 1086,
+        "map": 1036,
+        "x": 230,
+        "y": 193,
+        "kind": 16
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 390,
+        "name": "AMarriageStone",
+        "look": 1600,
+        "map": 1036,
+        "x": 272,
+        "y": 233,
+        "kind": 2
+      },
+      "after": {
+        "id": 390,
+        "name": "AMarriageStone",
+        "look": 1600,
+        "map": 1036,
+        "x": 192,
+        "y": 193,
+        "kind": 2
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 432,
+        "name": "PrcsBsnssmn",
+        "look": 1390,
+        "map": 1036,
+        "x": 285,
+        "y": 228,
+        "kind": 1
+      },
+      "after": {
+        "id": 432,
+        "name": "PrcsBsnssmn",
+        "look": 1390,
+        "map": 1036,
+        "x": 212,
+        "y": 179,
+        "kind": 1
+      },
+      "evidence": "5017 and 5721 agree on ID, model and location; no matching Redux identity; inferred stable 5065 placement"
+    },
+    {
+      "before": {
+        "id": 433,
+        "name": "AJacketDealer",
+        "look": 330,
+        "map": 1036,
+        "x": 282,
+        "y": 220,
+        "kind": 1
+      },
+      "after": {
+        "id": 433,
+        "name": "AJacketDealer",
+        "look": 330,
+        "map": 1036,
+        "x": 204,
+        "y": 179,
+        "kind": 1
+      },
+      "evidence": "5017 and 5721 agree on ID, model and location; no matching Redux identity; inferred stable 5065 placement"
+    },
+    {
+      "before": {
+        "id": 923,
+        "name": "HungSComing",
+        "look": 9230,
+        "map": 1036,
+        "x": 292,
+        "y": 229,
+        "kind": 2
+      },
+      "after": {
+        "id": 923,
+        "name": "HungSComing",
+        "look": 9230,
+        "map": 1036,
+        "x": 212,
+        "y": 188,
+        "kind": 2
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 941,
+        "name": "WeaponsMaster",
+        "look": 9410,
+        "map": 1036,
+        "x": 291,
+        "y": 244,
+        "kind": 2
+      },
+      "after": {
+        "id": 941,
+        "name": "WeaponsMaster",
+        "look": 9410,
+        "map": 1036,
+        "x": 189,
+        "y": 212,
+        "kind": 2
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 2000,
+        "name": "MooWonMan",
+        "look": 1640,
+        "map": 1036,
+        "x": 291,
+        "y": 224,
+        "kind": 2
+      },
+      "after": {
+        "id": 2000,
+        "name": "MooWonMan",
+        "look": 1640,
+        "map": 1036,
+        "x": 206,
+        "y": 213,
+        "kind": 2
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 2065,
+        "name": "JwllryPrcssr",
+        "look": 1430,
+        "map": 1036,
+        "x": 269,
+        "y": 220,
+        "kind": 2
+      },
+      "after": {
+        "id": 2065,
+        "name": "JwllryPrcssr",
+        "look": 1430,
+        "map": 1036,
+        "x": 240,
+        "y": 256,
+        "kind": 2
+      },
+      "evidence": "5017 and 5721 agree on ID, model and location; no matching Redux identity; inferred stable 5065 placement"
+    },
+    {
+      "before": {
+        "id": 2070,
+        "name": "Collector",
+        "look": 3226,
+        "map": 1036,
+        "x": 288,
+        "y": 241,
+        "kind": 2
+      },
+      "after": {
+        "id": 2070,
+        "name": "Collector",
+        "look": 3226,
+        "map": 1036,
+        "x": 212,
+        "y": 184,
+        "kind": 2
+      },
+      "evidence": "5017 and 5721 agree on ID, model and location; no matching Redux identity; inferred stable 5065 placement"
+    },
+    {
+      "before": {
+        "id": 3825,
+        "name": "MasterBook",
+        "look": 3196,
+        "map": 1036,
+        "x": 291,
+        "y": 241,
+        "kind": 2
+      },
+      "after": {
+        "id": 3825,
+        "name": "MasterBook",
+        "look": 3196,
+        "map": 1036,
+        "x": 212,
+        "y": 204,
+        "kind": 2
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 7050,
+        "name": "GdsmthIsAgnstHv",
+        "look": 9500,
+        "map": 1036,
+        "x": 265,
+        "y": 220,
+        "kind": 2
+      },
+      "after": {
+        "id": 7050,
+        "name": "GdsmthIsAgnstHv",
+        "look": 9500,
+        "map": 1036,
+        "x": 178,
+        "y": 192,
+        "kind": 2
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 9999,
+        "name": "DiceKing",
+        "look": 1696,
+        "map": 1036,
+        "x": 235,
+        "y": 235,
+        "kind": 19
+      },
+      "after": {
+        "id": 9999,
+        "name": "DiceKing",
+        "look": 1696,
+        "map": 1036,
+        "x": 139,
+        "y": 139,
+        "kind": 19
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 10019,
+        "name": "ATactmaker",
+        "look": 240,
+        "map": 1036,
+        "x": 259,
+        "y": 227,
+        "kind": 6
+      },
+      "after": {
+        "id": 10019,
+        "name": "ATactmaker",
+        "look": 240,
+        "map": 1002,
+        "x": 421,
+        "y": 352,
+        "kind": 6
+      },
+      "evidence": "5017 and 5721 agree on ID, model and location; no matching Redux identity; inferred stable 5065 placement"
+    },
+    {
+      "before": {
+        "id": 10062,
+        "name": "GdsmthsMkUpSky",
+        "look": 5010,
+        "map": 1036,
+        "x": 259,
+        "y": 248,
+        "kind": 2
+      },
+      "after": {
+        "id": 10062,
+        "name": "GdsmthsMkUpSky",
+        "look": 5010,
+        "map": 1036,
+        "x": 179,
+        "y": 208,
+        "kind": 2
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 10065,
+        "name": "GodsmanReturns",
+        "look": 5040,
+        "map": 1036,
+        "x": 270,
+        "y": 249,
+        "kind": 2
+      },
+      "after": {
+        "id": 10065,
+        "name": "GodsmanReturns",
+        "look": 5040,
+        "map": 1036,
+        "x": 193,
+        "y": 212,
+        "kind": 2
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 30156,
+        "name": "Housekeeper",
+        "look": 8060,
+        "map": 1036,
+        "x": 237,
+        "y": 180,
+        "kind": 2
+      },
+      "after": {
+        "id": 30156,
+        "name": "Housekeeper",
+        "look": 8060,
+        "map": 1036,
+        "x": 199,
+        "y": 87,
+        "kind": 2
+      },
+      "evidence": "5017 and 5721 agree on ID, model and location; no matching Redux identity; inferred stable 5065 placement"
+    },
+    {
+      "before": {
+        "id": 30158,
+        "name": "MarketCraftsmen",
+        "look": 8086,
+        "map": 1036,
+        "x": 218,
+        "y": 294,
+        "kind": 2
+      },
+      "after": {
+        "id": 30158,
+        "name": "MarketCraftsmen",
+        "look": 8086,
+        "map": 1036,
+        "x": 141,
+        "y": 107,
+        "kind": 2
+      },
+      "evidence": "5017 and 5721 agree on ID, model and location; no matching Redux identity; inferred stable 5065 placement"
+    },
+    {
+      "before": {
+        "id": 30159,
+        "name": "Carpenter",
+        "look": 8090,
+        "map": 1036,
+        "x": 158,
+        "y": 174,
+        "kind": 2
+      },
+      "after": {
+        "id": 30159,
+        "name": "Carpenter",
+        "look": 8090,
+        "map": 1036,
+        "x": 168,
+        "y": 99,
+        "kind": 2
+      },
+      "evidence": "5017 and 5721 agree on ID, model and location; no matching Redux identity; inferred stable 5065 placement"
+    },
+    {
+      "before": {
+        "id": 30160,
+        "name": "Stonesmith",
+        "look": 8119,
+        "map": 1036,
+        "x": 237,
+        "y": 350,
+        "kind": 2
+      },
+      "after": {
+        "id": 30160,
+        "name": "Stonesmith",
+        "look": 8119,
+        "map": 1036,
+        "x": 184,
+        "y": 103,
+        "kind": 2
+      },
+      "evidence": "5017 and 5721 agree on ID, model and location; no matching Redux identity; inferred stable 5065 placement"
+    },
+    {
+      "before": {
+        "id": 35016,
+        "name": "GonGonHun",
+        "look": 6680,
+        "map": 1036,
+        "x": 290,
+        "y": 251,
+        "kind": 2
+      },
+      "after": {
+        "id": 35016,
+        "name": "GonGonHun",
+        "look": 6680,
+        "map": 1036,
+        "x": 320,
+        "y": 224,
+        "kind": 2
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 300000,
+        "name": "LuSun",
+        "look": 7624,
+        "map": 1036,
+        "x": 306,
+        "y": 246,
+        "kind": 2
+      },
+      "after": {
+        "id": 300000,
+        "name": "LuSun",
+        "look": 7624,
+        "map": 1036,
+        "x": 240,
+        "y": 249,
+        "kind": 2
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 300500,
+        "name": "CaptainSky",
+        "look": 8364,
+        "map": 1036,
+        "x": 311,
+        "y": 246,
+        "kind": 2
+      },
+      "after": {
+        "id": 300500,
+        "name": "CaptainSky",
+        "look": 8364,
+        "map": 1036,
+        "x": 298,
+        "y": 217,
+        "kind": 2
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 350050,
+        "name": "AManOfGod",
+        "look": 8460,
+        "map": 1036,
+        "x": 291,
+        "y": 200,
+        "kind": 2
+      },
+      "after": {
+        "id": 350050,
+        "name": "AManOfGod",
+        "look": 8460,
+        "map": 1036,
+        "x": 291,
+        "y": 200,
+        "kind": 2
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    },
+    {
+      "before": {
+        "id": 600055,
+        "name": "Stars",
+        "look": 6217,
+        "map": 1036,
+        "x": 116,
+        "y": 196,
+        "kind": 2
+      },
+      "after": {
+        "id": 600055,
+        "name": "Stars",
+        "look": 6217,
+        "map": 1036,
+        "x": 73,
+        "y": 173,
+        "kind": 2
+      },
+      "evidence": "Redux ID and model; takes precedence over later relocations and 5017 differences"
+    }
+  ],
+  "unresolved": [
+    410,
+    430,
+    431,
+    1502,
+    1503,
+    1509,
+    1550,
+    2320,
+    3085,
+    35015,
+    200000
+  ]
+}

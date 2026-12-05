@@ -2,8 +2,6 @@
 use std::f32::consts::{FRAC_PI_4, PI};
 use std::time::Duration;
 
-pub const WALK_CELLS_PER_SECOND: f32 = 3.0;
-pub const RUN_CELLS_PER_SECOND: f32 = 6.0;
 pub const MAX_JUMP_DISTANCE: f32 = 16.0;
 pub const MAX_JUMP_CLIMB: i32 = 120;
 pub const MAX_JUMP_RISE: i32 = 210;
@@ -15,16 +13,6 @@ const JUMP_ARC_SCALE: f32 = 0.6;
 pub struct JumpMotion {
     pub duration: Duration,
     pub peak_screen_pixels: f32,
-}
-
-#[must_use]
-pub fn step_duration(running: bool) -> Duration {
-    let cells_per_second = if running {
-        RUN_CELLS_PER_SECOND
-    } else {
-        WALK_CELLS_PER_SECOND
-    };
-    Duration::from_secs_f32(1.0 / cells_per_second)
 }
 
 #[must_use]
@@ -150,12 +138,6 @@ fn cell_to_world(cell: [f32; 2]) -> [f32; 2] {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn movement_rates_match_the_documented_timing() {
-        assert_eq!(step_duration(false), Duration::from_secs_f32(1.0 / 3.0));
-        assert_eq!(step_duration(true), Duration::from_secs_f32(1.0 / 6.0));
-    }
 
     #[test]
     fn direction_math_matches_the_eight_way_wire_order() {

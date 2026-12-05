@@ -1,0 +1,24 @@
+# Dedicated Linux verification environment for the 5065 Rust rewrite.
+# Game files are supplied separately through a read-only bind mount.
+FROM rust:1.95.0-bookworm
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        pkg-config libasound2-dev libudev-dev libwayland-dev libxkbcommon-dev \
+    && rm -rf /var/lib/apt/lists/* \
+    && rustup component add rustfmt clippy
+
+# Enables Windows Rust type checking; linking a Windows executable is a separate step.
+RUN rustup target add x86_64-pc-windows-msvc
+
+# GNU cross linking produces a Windows executable without a host Rust toolchain.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends gcc-mingw-w64-x86-64-posix \
+    && rm -rf /var/lib/apt/lists/* \
+    && rustup target add x86_64-pc-windows-gnu
+
+ENV CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER=x86_64-w64-mingw32-gcc-posix
+
+ENV CARGO_TARGET_DIR=/build/target
+WORKDIR /workspace
+CMD ["cargo", "test", "--workspace", "--locked"]

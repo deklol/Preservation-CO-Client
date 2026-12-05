@@ -1,0 +1,8 @@
+# Development-only Windows 7/8.1 x86 reference-VM build; the game stays on Rust 1.95.
+[workspace]
+[package]
+name = "legacy-account"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.77"
+license = "Apache-2.0"

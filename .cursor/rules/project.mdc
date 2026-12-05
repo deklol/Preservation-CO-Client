@@ -1,0 +1,9 @@
+---
+description: Shared instructions for the Conquer Online 5065 Rust rewrite
+alwaysApply: true
+---
+
+Read the repository-root `AGENTS.md` before working. It is the shared source for
+project scope, Docker commands, reference boundaries, verification and completion.
+Read `docs/agent-workflow.md` and the relevant sections of `docs/tools.md` for the
+task. Keep project rules in `AGENTS.md` instead of duplicating them here.

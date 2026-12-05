@@ -89,6 +89,17 @@ impl Minimap {
         }))
     }
 
+    pub fn contains(&self, position: [f32; 2], viewport: [f32; 2]) -> bool {
+        let size = if self.expanded || self.single {
+            self.size
+        } else {
+            [170.0, 128.0]
+        };
+        position[0] >= viewport[0] - size[0]
+            && position[0] < viewport[0]
+            && position[1] >= 0.0
+            && position[1] < size[1]
+    }
     pub fn pointer(&mut self, position: [f32; 2], down: bool, viewport: [f32; 2]) -> bool {
         let hit = [viewport[0] - 40.0, viewport[0] - 20.0]
             .into_iter()

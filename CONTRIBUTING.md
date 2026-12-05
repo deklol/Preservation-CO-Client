@@ -2,6 +2,19 @@
 
 Forks, pull requests, bug reports and documentation fixes are welcome. This project is for the Conquer community to learn from and build on.
 
+For work in this rewrite workspace, start with [AGENTS.md](AGENTS.md), the
+[agent workflow](docs/agent-workflow.md), [tool guide](docs/tools.md) and
+[5065 roadmap](docs/5065-audit.md). Use Docker for Rust tooling:
+
+```powershell
+./scripts/windows/verify.ps1 -BuildImage -Action Tests
+./scripts/windows/verify.ps1 -Action WindowsCheck
+```
+
+The skeleton scope below describes contributions to the original upstream
+project. The owner's rewrite scope in this workspace also includes the full
+client roadmap; keep upstream submissions focused on the features accepted there.
+
 ## Send a change
 
 1. Fork the repository and create a branch for your change.
