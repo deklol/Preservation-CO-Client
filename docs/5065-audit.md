@@ -15,15 +15,15 @@ gameplay compatibility. There is no defensible completion percentage yet.
 
 | Area | What exists | Work required for the original experience |
 | --- | --- | --- |
-| Transport and login | No socket transport or protocol module | Authentication, transfer to the game server, key exchange, stream ciphers, packet framing, login errors, character selection/creation, disconnect and reconnect |
-| World state | One local `Player` and one `Character` | Entity IDs, remote players, monsters, NPCs, drops, spawn/despawn, visibility, server movement and attribute updates |
-| Movement | Local A* routing, walk/run, jump, collision, scene collision overlays | Network movement and reconciliation, portals/map transfers, server movement constraints, recorded comparisons at timing and collision boundaries |
-| Character appearance | Compile-time `character.ini`, body variants, body/hair/weapons, six movement actions | Runtime equipment and identity updates, broader appearance catalogs, NPC/monster rendering, attack/cast/hurt/death/emote actions |
-| Map loading | DMap, flat puzzles, terrain sprites and fixed scenes | Layered PUX rendering, extra puzzle layers, portals, map effects and region behavior |
+| Transport and login | Shared Rust sockets, native DH/CFB, bounded admission/world entry and online character creation; online default | Complete gameplay synchronization, richer server errors, reconnect and production transport |
+| World state | Online local player/movement/corrections, bounded NPC/dialog/transfer and floor-item lifecycle | Remote players, monsters, other moving entities, full visibility/map lifecycle and status effects |
+| Movement | Local A* collision plus network-worker walk/run/jump scheduling, authored durations, correction epochs and native acknowledgements | Native portal traversal verification, dynamic constraints, native speed calibration and recorded timing/collision comparisons |
+| Character appearance | Offline `character.ini` plus initial online identity/equipment snapshot, body/hair/weapons, six movement actions | Complete item-action updates, headgear/face parity, broader appearance catalogs, NPC/monster rendering, attack/cast/hurt/death/emote actions |
+| Map loading | DMap, flat puzzles, terrain sprites and fixed scenes | Layered PUX rendering, extra puzzle layers, native portal traversal verification, map effects and region behavior |
 | Rendering | Textured sprites, CPU character transforms, depth ordering, reusable GPU vertex buffer | Original material behavior, animated transparency/visibility/texture keys, effect rendering, representative Windows screenshot comparisons |
-| Audio | Cached local movement sounds | Ambient map sounds, region music, combat/effect sounds, remote sources, settings and volume controls |
-| Interface | Native offline login/creation/loading preview with dynamic Server.dat catalog; minimap, name/guild/health labels, basic controls | Server-integrated login/creation, original animation/audio parity, chat/input/IME, HUD, inventory/equipment, skills, NPC dialogs, shops, warehouse, trade, team, guild, friends, settings |
-| Items and progression | Visual equipment from the local profile | Item instances, attributes, currencies, inventory transactions, stats, XP, proficiency, skills and status effects |
+| Audio | Cached movement/frontend sounds, volume settings and original region-music playlists decoded on a worker | Ambient map sounds, combat/effect sounds, remote sources and broader audible timing comparisons |
+| Interface | Native login/creation/loading, dynamic catalog, HUD/Status/settings, inventory/equipment, silver shops, warehouse/savings and shortcut editor | Original animation/audio parity, outgoing chat/input/IME, skills, native dialog comparison, CP shops/repair, trade, team, full guild and friends |
+| Items and progression | Server item/attribute updates, equip/unequip/removal/durability, use/drop/pickup, storage, point allocation and display refresh | Drag/drop and hotbar, full modifiers/expiry, progression commands, proficiency, skills and status effects |
 | Combat and magic | Absent | Targeting, input commands, server result application, projectiles, attack/cast timing, damage presentation, death/revive |
 | Persistence and launch | Command-line asset path and compiled profile | Runtime preferences, account/server selection, packaging and Windows launch behavior |
 | Verification | Unit tests and a selected-map asset smoke check | Full catalog inventories, stream/cipher vectors, server replays, original/rewrite comparison cases, native Windows rendering and audio checks |
@@ -336,12 +336,37 @@ replace the Rust client's intentionally tested first-positive-influence rule.
    post-exchange session validation remains pending; the current work prioritizes
    offline REA rather than further automated original-client runs.
    The [native packet catalog](protocol-packets.md) adds explicit account/game
-   type-1052 contexts and constructor-checked creation, walk and action layouts.
+   type-1052 contexts and constructor-checked user-info, creation, walk and action layouts.
+   Independent OpenSSL synthetic vectors now verify full/short DH key bytes,
+   both direction states, encrypted footers and 2,126 exchange/game split points.
+   Rust also independently recomputes the DH public keys and shared integers;
+   Native encrypted admission/user-info is now observed with the shared runtime;
+   the complete world session remains pending.
 4. **Build the Rust networking foundation.** Implement the legacy session state
    machine, partial reads/writes, bounded buffers, validation, timeouts, recording
    and replay. Keep transport replaceable for the later modern endpoint.
+   The shared sandbox-net worker now handles real account/game sockets, classic
+   login, exchange/admission, user-info and cancellation. Windows/Linux probes reached
+   the native Docker server's Test[PM] character. Online is default; --offline
+   preserves the preview. World synchronization remains item 5. See
+   [online setup and current limits](online-client.md).
 5. **Reach server-backed Twin City.** Login, select/create a character, show a
    second actor/NPC, walk/jump, accept a correction, cross a portal and reconnect.
+   In progress: the shared transport completes the native ordered world-entry
+   handshake and receives Test[PM]'s actual Twin City map/position and 36 item
+   records. The scene uses that equipment and a background map
+   loader. Nearby static NPCs now have native spawn/update/despawn handling and
+   catalog models; three native NPCs pass headless asset/animation checks.
+   Windows/Linux native walk/run/jump round trips pass through fresh admissions;
+   correction 108/ack 138 and stale-plan cancellation pass encrypted socket tests.
+   Online creation now passes a disposable native-server test. Local attributes and
+   item additions/updates feed status and background appearance preparation.
+   Interactive comparisons, other moving entities, complete item actions and
+   automatic reconnect remain pending. Native NPC
+   dialogs and portal transfer loading are implemented; dialog open/cancel passes a
+   native probe, while portal lifecycle passes synthetic encrypted socket checks.
+   Real portal traversal and interactive dialog comparison still need verification.
+   See [the tested boundary](online-client.md).
 6. **Build the world and entity model.** Handle IDs, spawn/despawn, visibility,
    attributes, remote movement, corrections and map lifecycle.
 7. **Complete content readers and tools.** Cover gameplay and UI catalogs, resolve
@@ -448,3 +473,18 @@ The WindowsCheck helper also passed `cargo check --workspace --all-targets
 --locked --target x86_64-pc-windows-msvc` in the dedicated Docker image. The
 complete 153-ID map inventory and all four body checks finished successfully;
 the map inventory reported the nine unresolved asset references listed above.
+
+## December 4 action and effect follow-up
+
+The native Action panel and draggable action/usable-item F1–F10 shortcuts are now
+implemented, including keyboard/right-click activation and local cache profiles.
+Cool and Lie use finite playback; Super armor Cool loads its original one-cycle
+C3 profile. Shop paging/footer/repair controls and above-chat entry artwork use
+native assets. See actions-hotbar.md, world-ui.md and weapon-effects.md for checks
+and remaining interactive/service limits. These supersede the older table's
+pending drag/drop/hotbar statement for the implemented item/action subset.
+
+Combat and magic remain pending. The native Super gem effects audit in
+[gem-effects.md](gem-effects.md) records the original server's offensive/defensive
+selection, names, chance gates and blessed-gear override. Implement them from
+server events alongside combat/actor presentation, without local fake procs.

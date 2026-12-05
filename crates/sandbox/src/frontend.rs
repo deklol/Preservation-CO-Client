@@ -1,4 +1,4 @@
-//! Local preview state machine. No authentication, sockets or database writes.
+//! Shared native frontend; online transitions emit requests and await server data.
 use sandbox_data::servers::ServerCatalog;
 use std::borrow::Cow;
 use std::time::Duration;
@@ -73,7 +73,10 @@ pub enum Event {
     None,
     Exit,
     Prepare(Created),
+    CreateOnline(Created),
     SaveHistory,
+    Connect(sandbox_net::session::Login),
+    Disconnect,
 }
 
 #[derive(Default)]
@@ -142,6 +145,9 @@ impl Input {
 }
 
 pub struct Frontend {
+    pub online: bool,
+    pub online_progress: Option<(f32, String)>,
+    pub online_phase: Option<sandbox_net::session::Phase>,
     pub page: Page,
     pub catalog: ServerCatalog,
     pub group: usize,
@@ -169,6 +175,9 @@ pub struct Frontend {
 impl Frontend {
     pub fn new(catalog: ServerCatalog, scene: bool) -> Self {
         Self {
+            online: false,
+            online_progress: None,
+            online_phase: None,
             page: if scene { Page::World } else { Page::Login },
             catalog,
             group: 0,
@@ -275,6 +284,8 @@ impl Frontend {
         }
     }
     pub fn return_login(&mut self) {
+        self.online_progress = None;
+        self.online_phase = None;
         self.page = Page::Login;
         self.password = Input::default();
         self.focus = Field::Account;
@@ -284,7 +295,44 @@ impl Frontend {
         self.confirmation = None;
         self.edited();
     }
+    fn connect(&mut self, now: Duration) -> Event {
+        let request = (|| -> sandbox_net::Result<_> {
+            let selected = self.selected_server().ok_or("Select an available server")?;
+            let target = std::net::SocketAddr::new(selected.address.parse()?, selected.port);
+            let game = selected
+                .game_endpoint
+                .as_ref()
+                .map(|(ip, port)| ip.parse().map(|ip| std::net::SocketAddr::new(ip, *port)))
+                .transpose()?;
+            sandbox_net::session::Login::new(
+                target,
+                game,
+                &selected.wire_name,
+                self.account.value.trim(),
+                &self.password.value,
+            )
+        })();
+        self.password = Input::default();
+        match request {
+            Ok(request) => {
+                self.online_progress = None;
+                self.online_phase = Some(sandbox_net::session::Phase::ConnectingAccount);
+                self.page = Page::Loading(Destination::World, now);
+                Event::Connect(request)
+            }
+            Err(error) => {
+                self.error = Some(error.to_string());
+                Event::None
+            }
+        }
+    }
     pub fn progress(&self, now: Duration) -> f32 {
+        if self.online {
+            return self.online_progress.as_ref().map_or_else(
+                || self.online_phase.map_or(0.0, |p| p.progress() * 0.45),
+                |p| p.0.clamp(0.0, 1.0),
+            );
+        }
         if let Page::Loading(_, start) = self.page {
             (now.saturating_sub(start).as_secs_f32() / LOADING_TIME.as_secs_f32()).clamp(0.0, 1.0)
         } else {
@@ -292,6 +340,9 @@ impl Frontend {
         }
     }
     pub fn update(&mut self, now: Duration, world_ready: bool) {
+        if self.online {
+            return;
+        }
         if self.has_modal() {
             return;
         }
@@ -334,6 +385,10 @@ impl Frontend {
         match self.page {
             Page::Login | Page::World => self.apply(Action::Exit, now),
             Page::Class | Page::Details | Page::Confirm => self.apply(Action::Back, now),
+            Page::Loading(..) if self.online => {
+                self.return_login();
+                Event::Disconnect
+            }
             Page::Loading(..) => Event::None,
         }
     }
@@ -416,7 +471,7 @@ impl Frontend {
             }
             (Page::Login, Action::Link(link)) => {
                 self.history_open = false;
-                self.notice=Some(match link{Link::SignUp=>"Account registration is unavailable in this local preview.",Link::Purchase=>"DragonBall purchases are unavailable in this local preview.",Link::Help=>"Select a server, enter preview credentials and press Enter. Choose a character, body size and name. Press F2 in the world to return to login."}.into());
+                self.notice=Some(if self.online {match link{Link::SignUp=>"Account registration is not available here.",Link::Purchase=>"DragonBall purchases are not available here.",Link::Help=>"Select your server and enter its account credentials. Press Escape while connecting to cancel. Start with --offline to use the separate local preview."}} else {match link{Link::SignUp=>"Account registration is unavailable in this local preview.",Link::Purchase=>"DragonBall purchases are unavailable in this local preview.",Link::Help=>"Select a server, enter preview credentials and press Enter. Choose a character, body size and name. Press F2 in the world to return to login."}}.into());
             }
             (_, Action::Exit) => {
                 self.history_open = false;
@@ -462,6 +517,8 @@ impl Frontend {
                     self.error = Some("Enter an account and password.".into());
                 } else if self.selected_server().is_none() {
                     self.error = Some("Select an available server.".into());
+                } else if self.online {
+                    return self.connect(now);
                 } else {
                     self.password = Input::default();
                     self.page = Page::Loading(Destination::Creation, now);
@@ -476,7 +533,12 @@ impl Frontend {
                 self.page = Page::Details;
                 self.focus = Field::Name;
             }
-            (Page::Class, Action::Back) => self.return_login(),
+            (Page::Class, Action::Back) => {
+                self.return_login();
+                if self.online {
+                    return Event::Disconnect;
+                }
+            }
             (Page::Details, Action::Back) => self.page = Page::Class,
             (Page::Details, Action::Create) => {
                 if self.name.value.trim().is_empty() {
@@ -487,6 +549,10 @@ impl Frontend {
             }
             (Page::Confirm, Action::Cancel | Action::Back) => self.page = Page::Details,
             (Page::Confirm, Action::Accept) => {
+                if self.online {
+                    self.page = Page::Loading(Destination::World, now);
+                    return Event::CreateOnline(self.created());
+                }
                 self.page = Page::Loading(Destination::World, now);
                 return Event::Prepare(self.created());
             }
@@ -510,6 +576,7 @@ mod tests {
                         wire_name: "One".into(),
                         address: "192.0.2.1".into(),
                         port: 9958,
+                        game_endpoint: None,
                         hint: String::new(),
                         picture: String::new(),
                     }],
@@ -517,6 +584,43 @@ mod tests {
             },
             false,
         )
+    }
+    #[test]
+    fn online_login_never_uses_preview_timers_and_can_be_cancelled() {
+        let mut f = front();
+        f.online = true;
+        f.account.insert("admin");
+        f.password.insert("admin");
+        assert!(matches!(
+            f.apply(Action::GroupPage(false), Duration::ZERO),
+            Event::None
+        ));
+        assert_eq!(f.password.value, "admin");
+        assert!(matches!(f.enter(Duration::ZERO), Event::Connect(_)));
+        assert!(f.password.value.is_empty());
+        f.update(Duration::from_secs(600), true);
+        assert!(matches!(f.page, Page::Loading(..)));
+        assert!(matches!(
+            f.escape(Duration::from_secs(600)),
+            Event::Disconnect
+        ));
+        assert_eq!(f.page, Page::Login);
+        f.page = Page::Confirm;
+        assert!(matches!(f.enter(Duration::ZERO), Event::CreateOnline(_)));
+        assert!(f.error.is_none());
+        assert!(matches!(f.page, Page::Loading(..)));
+    }
+    #[test]
+    fn online_credentials_use_original_byte_bounds_and_errors_stay_online() {
+        let mut f = front();
+        f.online = true;
+        f.account.insert("admin");
+        f.password.insert("中文中文中文中文");
+        assert!(matches!(f.enter(Duration::ZERO), Event::None));
+        assert!(f.password.value.is_empty());
+        assert!(f.error.is_some());
+        assert_eq!(f.page, Page::Login);
+        assert!(f.online);
     }
     #[test]
     fn preview_flow_waits_for_both_deadlines_and_asset_readiness() {
@@ -595,6 +699,24 @@ mod tests {
         assert_eq!(f.history, vec!["Another"]);
         assert!(f.account.value.is_empty());
         assert!(f.password.value.is_empty());
+    }
+    #[test]
+    fn online_bar_reserves_asset_work_and_cannot_complete_on_a_preview_timer() {
+        let mut f = front();
+        f.online = true;
+        f.online_phase = Some(sandbox_net::session::Phase::WorldReceived);
+        assert!(f.progress(Duration::from_secs(20)) < 0.5);
+        f.online_progress = Some((0.85, "Preparing world".into()));
+        assert_eq!(f.progress(Duration::from_secs(60)), 0.85);
+        f.page = Page::Loading(Destination::World, Duration::ZERO);
+        f.update(Duration::from_secs(60), false);
+        assert!(matches!(f.page, Page::Loading(..)));
+        f.online_progress = Some((1.0, String::new()));
+        assert_eq!(f.progress(Duration::from_secs(60)), 1.0);
+        f.update(Duration::from_secs(61), true);
+        assert!(matches!(f.page, Page::Loading(..)));
+        f.return_login();
+        assert!(f.online_progress.is_none());
     }
     #[test]
     fn notice_blocks_underlying_login_and_enter_dismisses_it() {

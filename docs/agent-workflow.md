@@ -2,9 +2,22 @@
 
 Start with [AGENTS.md](../AGENTS.md), [the tool guide](tools.md) and
 [the audit and roadmap](5065-audit.md). The project is a Rust rewrite in progress;
-its current executable is an offline login/creation preview followed by a scene.
+its executable now defaults to online login, with real compatibility transport
+through native user-info reception and the ordered world-entry handshake.
+The scene uses server map/coordinates and initial equipment.
+Nearby ordinary static NPCs have native lifecycle decoding and catalog rendering;
+walking/running/jumping now use the native transport with server corrections.
+Native NPC dialog pages/replies and direct portal map transfers are implemented; native
+portal traversal and interactive comparisons still need verification. Silver shops,
+warehouse storage/banking and inventory/equipment now use native transactions.
+Other moving actors, combat and full gameplay remain pending.
+Native character registration, continuing local attributes/item updates and the
+bottom HUD/status/settings are now implemented. See [world UI](world-ui.md) for
+supported controls and [content coverage](content-coverage.md) for measured gaps.
+Use `--offline` for the separate login/creation preview followed by a local scene.
 See [frontend preview](frontend-preview.md) for artwork preparation, transitions
-and direct scene startup. It does not yet connect to a server.
+and direct scene startup. See [online client](online-client.md) for the private
+Docker server, explicit mode flags and tested connection boundary.
 
 ## ChatGPT Claude Gemini and Cursor
 

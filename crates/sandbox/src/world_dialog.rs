@@ -47,7 +47,7 @@ pub fn hit(f: &Frontend, cursor: [f32; 2], viewport: [f32; 2]) -> Option<Action>
 pub struct View {
     background: RgbaImage,
     buttons: Vec<Vec<RgbaImage>>,
-    font: fontdue::Font,
+    font: std::sync::Arc<fontdue::Font>,
     cache: Option<(u64, RgbaImage)>,
 }
 impl View {

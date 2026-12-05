@@ -1,0 +1,16 @@
+; Local compatibility server catalog. Original assets/5065/Server.dat stays frozen.
+[Header]
+GroupAmount=1
+Group1=Group11.swf
+GroupName1=Private Lab
+
+[Group1]
+ServerAmount=1
+Server1=Lab5065
+ServerName1=Lab5065
+Ip1=127.0.0.1
+Port1=9958
+GameIp1=127.0.0.1
+GamePort1=5816
+HintWord1=Local compatibility server
+Pic1=Group3/server2.swf

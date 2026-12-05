@@ -10,11 +10,16 @@ use sandbox_data::audio::{ActionSoundCatalog, ActionSoundKey};
 use std::{collections::HashMap, io::Cursor};
 
 pub struct MovementAudio {
+    volume: f32,
     device: Option<MixerDeviceSink>,
-    paths: [Option<String>; 6],
+    paths: [Option<String>; Action::ALL.len()],
     clips: HashMap<String, SamplesBuffer>,
     voices: HashMap<String, rodio::Player>,
     last_action: Option<(Action, u64)>,
+}
+pub struct Prepared {
+    paths: [Option<String>; Action::ALL.len()],
+    clips: HashMap<String, SamplesBuffer>,
 }
 
 impl MovementAudio {
@@ -22,11 +27,28 @@ impl MovementAudio {
         self.device.as_ref().map(|device| device.mixer())
     }
     pub fn reconfigure(&mut self, assets: &mut Assets, character: &Character) -> Result<()> {
-        let mut next = Self::load(assets, character)?;
-        next.device = self.device.take();
-        *self = next;
+        self.apply(Prepared::load(assets, character)?);
         Ok(())
     }
+    pub fn apply(&mut self, prepared: Prepared) {
+        self.voices.clear();
+        self.paths = prepared.paths;
+        self.clips = prepared.clips;
+        self.last_action = None;
+    }
+    pub fn load(assets: &mut Assets, character: &Character) -> Result<Self> {
+        let prepared = Prepared::load(assets, character)?;
+        Ok(Self {
+            volume: 1.0,
+            device: None,
+            paths: prepared.paths,
+            clips: prepared.clips,
+            voices: HashMap::new(),
+            last_action: None,
+        })
+    }
+}
+impl Prepared {
     pub fn load(assets: &mut Assets, character: &Character) -> Result<Self> {
         let catalog = ActionSoundCatalog::parse(
             &assets.read("ini/sound.ini").unwrap_or_default(),
@@ -49,15 +71,10 @@ impl MovementAudio {
                 Err(error) => eprintln!("Audio: {path}: {error}"),
             }
         }
-        Ok(Self {
-            device: None,
-            paths,
-            clips,
-            voices: HashMap::new(),
-            last_action: None,
-        })
+        Ok(Self { paths, clips })
     }
-
+}
+impl MovementAudio {
     pub fn open_device(&mut self) {
         match DeviceSinkBuilder::from_default_device()
             .and_then(|builder| builder.open_sink_or_fallback())
@@ -87,7 +104,7 @@ impl MovementAudio {
             previous.stop();
         }
         let voice = rodio::Player::connect_new(device.mixer());
-        voice.set_volume(0.8);
+        voice.set_volume(0.8 * self.volume);
         voice.append(clip.clone());
         self.voices.insert(path.clone(), voice);
     }
@@ -100,6 +117,12 @@ impl MovementAudio {
         }
         println!("Audio OK: {} decoded movement sounds", self.clips.len());
         Ok(())
+    }
+    pub fn set_volume(&mut self, volume: f32) {
+        self.volume = volume.clamp(0.0, 1.0);
+        for voice in self.voices.values() {
+            voice.set_volume(0.8 * self.volume);
+        }
     }
 }
 

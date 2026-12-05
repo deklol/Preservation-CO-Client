@@ -8,11 +8,205 @@ files import or point here; maintain shared instructions in this file.
 - Build a Rust rewrite matching the supplied Conquer Online 5065 behavior and
   appearance. Windows 11 x64 is primary; Linux targets are Debian, Ubuntu,
   Fedora, Arch and Bazzite. Keep wgpu/winit and prefer Rust for new logic/tools.
-- The current client is an offline sandbox. Do not describe planned networking,
-  gameplay, security or complete visual parity as implemented.
-- Default startup is the native offline login/creation preview described in
-  docs/frontend-preview.md. Keep its 3.5-second loading stages and asset-readiness
-  gate separate from future server responses. F2 repeats it; --scene bypasses it.
+- Online is the default. `--offline` explicitly selects the separate local
+  login/creation/world preview; never silently fall back after a connection error.
+  The shared sandbox-net crate implements real account/game sockets, RC5 account
+  login, native DH/CFB exchange, admission, user-info and the ordered world-entry
+  handshake (74/75/76/77/78/97/130). The December 2 Docker probe reached Test[PM]
+  level 130 and received Twin City map 1002 at (444,453). The initial
+  online scene loads its server equipment/map in a background job; cancellation
+  discards its pending result without applying stale assets to a later session;
+  recorded native snapshot assets pass, while interactive visual checks remain
+  pending. Nearby ordinary static NPCs now have a bounded/coalesced 512-ID store,
+  native 2030 spawn/update and 1010/132 despawn. Their model worker caches up to
+  256 appearances per session and ignores stale results after disconnect.
+  npc.ini / 3DSimpleObj.ini and C3/Action.dat supply standby visuals; special
+  FixDir/blend/effect profiles remain unsupported and must not use fake models.
+  NPC name/visibility and rendering performance still need visual verification.
+  Online walking/running/jumping now use a monotonic worker scheduler and native
+  12-byte walks / 24-byte jumps. The UI submits one coalesced intent; never put
+  socket writes or movement pacing on redraws. Use authored foot durations,
+  bounded 256-cell plans and the existing jump landing checks. Corrections 108
+  cancel queued plans, invalidate their epoch, snap position and send packed
+  acknowledgement 138. Own jump echoes confirm rather than replay motion.
+  Map relocation reloads server-owned destination assets, clears old NPC/dialog/plans, and increments the movement epoch.
+  Space/focus loss/modals stop future steps while the last sent step finishes.
+  Native Windows/Linux round trips verified walk/run/jumps and restored (444,453),
+  preserving item identities/types/slots/dyes. See docs/online-client.md for the
+  explicit loopback fixture probe; never run it during ordinary startup or against
+  an occupied account. Speed parity, interactive input/visual checks, long-session
+  heartbeat behavior, complete progression/item synchronization, combat,
+  monsters and remote players remain pending; do not claim complete online gameplay.
+  Initial inventory uses the native 44-byte type-1008 profile, not Redux's 52
+  bytes. Keep mode-4 other-player equipment out of the local snapshot, bound
+  distinct items to 512, and retain raw unknown fields. Online appearance never
+  inherits local weapons, dye, guild/rank or HP. Prefer explicit server maxima;
+  the vitals catalog supplies classic display capacities from received stats and
+  original item tables for recognized profiles. Unknown capacities stay unknown.
+  The native catalog has no 117/118
+  headgear family; retaining the server hair for coronets/earrings is provisional,
+  not verified native visibility parity. See docs/online-client.md and use the
+  explicit headless --check-online-world <private-probe.json> for asset replay.
+  Native NPC packed-string count is at wire offset 19 (empty packet 20 bytes),
+  not Redux's 18. Preserve unknown fields, ID-based lifecycle, elapsed clip timing,
+  and actor-local depth-buffer resets within map painter order. Protocol/asset
+  checks and a compiled renderer do not prove interactive visual parity.
+- NPC dialogs use native 2031 contact and 2032 pages/replies: count at wire 12,
+  strings at 13, three trailing bytes, action 100 finish / 101 reply. Bound pages,
+  validate offered links/revisions and GBK input (127 bytes max). Preserve server
+  authority. The DialogTask/NpcFace panel is nonmodal and horizontally centered at the top of the viewport;
+  size it to content with two choice columns and at most six rows. Preserve excess
+  choices using local pages, without a scroll/footer hint. If no choices arrive,
+  add See you later as cancel only. World clicks, minimap and wheel zoom work
+  outside it. Only focused NPC text input captures typing; Escape closes the panel
+  first. Choices go below both description and portrait. Render 14px text at 2x
+  resolution with word wrapping. The Windows game uses the GUI subsystem (tools remain console applications). The Conductress native
+  open/cancel probe passed without selecting any gameplay choice or changing position.
+  Portal action 85 sends packed entrance coordinates, never map ID or portal index.
+  Check current plus eight neighboring DMap cells in the network worker between
+  completed steps; redraw-based detection can skip a gate during held movement.
+  Suppress arrival bounce, rearm after same-map corrections, and pause
+  input during destination loading. Do not invent action 114/146 map-ready packets;
+  native 114 clears interaction state. Synthetic transfer checks are not native
+  portal traversal or interactive parity. Silver/CP shops and warehouse storage/banking now use native transactions; live CP purchase verification remains pending. Silver-shop repair requests are implemented; native repair round-trip verification remains pending.
+  See docs/online-client.md; the explicit dialog probe must not run on an occupied account.
+- Native registration now handles NEW_ROLE on channel 2101 and registration
+  replies on 2100, then performs a fresh authenticated admission. Keep credentials
+  transient, preserve rejection/retry, and never submit creation for an existing
+  character. Native disposable fixture creation passed for body 2002/profession 40.
+  Use only a fresh dedicated creation lab for lab-create-probe; never the main
+  fixture or its SQL baseline. See docs/online-client.md and docs/server-lab.md.
+- Live local 1017 attributes and 1008 item additions/updates are coalesced in
+  sandbox-net; appearance changes prepare on a worker. Preserve native allocation
+  tails (Talk: 3 bytes; attributes: 12 bytes), bounds and unknown values. Item-action
+  removal and equipment acknowledgements are implemented; status icons and complete progression remain pending.
+- World HUD/status/settings use Control.Ani and GUI.ini. Keep the 1024-pixel
+  reference column bottom centered, scaling down only when needed; Status stays
+  against the viewport's left edge. Share drawing
+  and picking transforms and keep scene zoom separate. Do not guess max HP/MP,
+  unsupported combat modifiers or allocation layouts. Native 1024 allocation and 1009/1102/1101 item/storage/floor layouts are documented in docs/protocol-packets.md. The owner requested immediate native allocation display and uninterrupted point clicks; project queued deltas separately from confirmed network state. A disposable native server required a fresh admission to observe persisted values. See docs/world-ui.md.
+- XP Progress42 is drawn after the HUD frame; do not merge it with HP/MP.
+  Its native size is 92x92 at 0,677. Stamina uses Progress46 (8x70 at 42,685)
+  and bonus Progress47 (8x35 at 42,679). Attributes 28/9/5 and level changes must
+  invalidate the closed-panel HUD cache. LevExp.dat uses seed 1234, a generated
+  128-byte key and indexed rotation; use sandbox-data's reader, never item DAT
+  decryption or the separate LevelExp.dat. See docs/world-ui.md.
+- Keep bag presentation cells separate from the ID-sorted ownership map. Added
+  items fill holes. The owner subsequently clarified that removing/equipping an
+  item shifts later cells forward by one while preserving their order. Never
+  sort/group by type/identity. A drag between bag cells moves or swaps them.
+  Ordinary inventory left clicks do not select; service selections
+  remain separate. Pickup intents send once after arrival and cancel on stale
+  item/map/epoch, new movement, focus loss or modals. Use original pickup.ani.
+  Owner-requested drops choose a free tile within the surrounding 3x3 cells,
+  including the player's own tile, independently of the cursor. Native 0x4b0c40
+  confirms the neighborhood but has a directional preference; do not call the
+  requested random policy exact native placement parity. Attribute submissions
+  project native immediate Status feedback from a bounded unspent budget;
+  received server stats remain separate and reconcile predictions. Do not show
+  a wait/relogin notice or block further point clicks. Attribute requests use
+  the bounded queue without the item throttle; never retry automatically.
+  Floor art uses native 0x493a94's centering on both axes. Pickup must wait for
+  displayed arrival as well as worker arrival. Shift-click uses worker action79.
+  Shop/warehouse transfers use right-click and cross-panel drag, not invented
+  item-action buttons. Use exact promotion names from ProfessionalName.ini in
+  requirements. See docs/world-ui.md.
+- Footer buttons such as Status, Items, Friends and Guild intentionally have no
+  tooltips, per the owner's clarification. Keep gauge/counter and item tooltips.
+- Inventory anchors right, Status/equipment left, and independent Dialog60 battle
+  power next to Status. Share placement with picking; compose tooltips last and
+  full-viewport modals above every panel. Keep equipment's native frame controls
+  and animated C3 idle portrait. Render the portrait on the GPU using its own
+  actor depth and scissor, with native attached mesh/PTCL effects and elapsed
+  simulation time. Cache the fit across frames and reset it on appearance changes;
+  never rasterize/recompose the full HUD each animation frame. Portraits draw above
+  slot frames/icons; tooltips and modals stay above the portrait. Software portrait rendering is
+  limited to explicit headless exports. Original preview motion parity remains
+  a separate visual comparison.
+  Equipment portraits use the frontal camera, not world facing/pitch. Native
+  quality-slot effects are separate: effect.ani FireLight/RedLight/BlueLight/
+  RoyalBlueLight map to Super/Elite/Unique/Refined and animate behind icons at
+  100ms per frame. Preserve native family filters and slot-7/9 exceptions; cache
+  slot patches and advance them on the GPU without full-HUD redraws/uploads.
+  Respect registered dyed armor/headgear icon keys, including 1008 color at wire
+  40 and warehouse row color byte 23. Do not show default flowers for known gear.
+- Focus loss cancels pointer/drag and movement intent, but does not suspend
+  redraws or animation time. Inventory retains original Help/Close/currency art;
+  no invented Use/Drop/Off-hand buttons. Native right-click uses action 4 and the
+  normal slot (consumables parameter 0); dragging chooses an explicit slot.
+  Off-hand eligibility follows native professions 11..15, 21..25 and 40..45.
+  Native action 6 requires inventory space and off-hand removal before the main
+  weapon. Preserve stale-gesture checks and server-owned item state. The 132839
+  recording and static evidence are documented in docs/world-ui.md.
+- World music uses repository-local MusicRegion.ini and a bounded decode worker,
+  sharing the existing output mixer and Music setting. Headless decode checks
+  never open audio devices. Icon extraction is build-time; normal client startup
+  must not depend on Conquer.exe. Preserve original 16/32 variants and the Windows
+  EXE resource. Generated art stays private. See docs/world-ui.md.
+- Original HUD 0x436338 draws Progress45, colored gauges, then four Dialog4
+  rectangles; that order preserves the authored glass sheen. Use native 74-row
+  gauges (36/86 HP widths, 34 MP), and Frame2 whole-health mode when maximum mana
+  is zero. Include all nine equipment slots, including the gourd, in vitals;
+  battle power deliberately excludes the gourd. Keep current/max hover labels.
+  The full-width footer uses straight square outer edges; do not clip or round
+  its corners. This supersedes the earlier centered-panel corner treatment.
+  Battle power follows 0x4aac39 with bounded native 2064 nobility updates, not
+  a constant from a screenshot. See docs/world-ui.md for decoded components and
+  incomplete shared-bonus/expiry behavior. Synthetic visual fixtures never
+  mutate the live state or send packets.
+- Keep HUD controls in their centered reference column, with the right-hand
+  native pattern continued across both footer gutters, preserving each row and
+  the gold trim. Do not paste the owner's example image or introduce rectangular
+  texture-patch seams. Complete the exposed left
+  gauge rim with native gold-rim pixels only; do not reflect icons/glass/fills.
+  Footer fill and input use the same bottom-band bounds; do not stretch controls
+  or allow world movement/wheel picking through the extended opaque footer.
+- In-world server map transfers show the owner's December 5 native black screen,
+  with centered white italic "Connecting to the server... Please wait..." until
+  destination assets/GPU work are ready. Present at least one actual transfer frame;
+  do not add a minimum-duration timer or the login loading bar. Initial admission still
+  requires its full-bar presentation. Pause movement/input during transfer.
+  A movement snapshot can precede its queued World event: never validate its
+  destination coordinates against the old map. Same-map bounds checks remain strict.
+  Reuse character/audio only when the applied server appearance revision is unchanged;
+  reuse only actual resident GPU texture paths. A retained character needs one destination
+  render/fence, while a new character still warms every action. Parse shared ANI/scene
+  catalogs once per map preparation, with bounded local caches. Native 0x48cc76 creates
+  the Exit C3 effect for DMap portal records; wave/flying are decorative effects and
+  must not be substituted for portals. See docs/online-client.md for evidence and limits.
+- Live loading reserves progress for CPU assets and incremental GPU uploads;
+  use the bounded four-image preparation channel, drain it before world entry,
+  and close it on cancellation/new sessions. Do not put bulk DDS decoding/upload
+  back into the first world draw or use the offline timer as server completion.
+  Headless online snapshot checks exercise this same preparation stream.
+  Live entry also waits for NPC readiness, offscreen world/action rendering and
+  a completed GPU fence, then an actually presented 100% loading-bar frame.
+  Prepare movement audio and minimaps on the asset worker; share cached fonts
+  across frontend/world/NPC labels instead of rescanning system fonts per name.
+  `--check-online-warmup` is an explicit private loopback admin/Test[PM] GUI check;
+  it records readiness and five seconds of idle frames without movement/grants.
+  It must not run on an occupied account or be described as movement verification.
+  NPC descriptions are yellow, choices white, hovered choices red (owner 205800
+  recording). Recompute hover after page/scroll changes. Between network steps,
+  hold the final finite pose until the worker advances/clears the step; clamp
+  motion/attachment frames to the final authored frame, avoiding epsilon wrap.
+- The loading screen shows only its original artwork and Loading lettering;
+  never add asset names, preparation phases/counts or diagnostic text to it.
+  Animate the original lower-center lettering crop independently of progress:
+  its four dot states loop over 40 authored frames at 30 Hz, including during
+  stalled network/asset progress. Progress/readiness still gates world entry.
+- Smooth the visible loading bar toward actual progress (80ms response), never
+  beyond readiness; preserve the separate native dot clock and keep details hidden.
+  Prefetch loading PNGs outside rendering. Online scene texture misses use the
+  prepared asset reader on a bounded worker (64 requests / 4 results), with small
+  GPU upload batches and nearby prefetch; do not restore synchronous scene image
+  decoding to the online draw loop. Retain one previous committed movement step
+  and the 20ms presentation buffer. Carry small polling lateness within 50ms or
+  half a clip, reset after larger stalls, and never burst packets to catch up.
+  Corrections/transfers clear interpolation history and remain authoritative.
+- Keep the offline preview's 3.5-second loading stages and asset-readiness gate
+  separate from server responses. Ctrl+F2 repeats it; --offline --scene bypasses it.
+  See docs/online-client.md and docs/frontend-preview.md.
   Prepare static artwork with the platform ui-assets script; never run Flash in
   the rewritten client. Catalog contents come from Server.dat, not fixed arrays.
 - Match frontend layout to the original movie display lists and cropped owner
@@ -41,7 +235,7 @@ files import or point here; maintain shared instructions in this file.
   its 158x58 canvas includes transparent bottom space. Do not use independent
   y-offset guesses or center effects on the full hit rectangle.
   Created local previews retain the selected profession and class-specific
-  display equipment/poses/audio; --scene retains character.ini. These are local
+  display equipment/poses/audio; --offline --scene retains character.ini. These are local
   display sets, not server characters or inventory grants. --check-creation
   verifies all four professions across all four body variants without GUI.
 - Fit the complete cropped portrait-border loop above the class name; clipping
@@ -64,7 +258,19 @@ files import or point here; maintain shared instructions in this file.
   preserving the authored texture family and mesh, not a whole-character tint.
   The world banner's bracketed name and window title use the selected Server.dat
   display name, not a fixed Preservation label or the character name. Cache the
-  banner by server selection; this remains a local preview, not a live connection.
+  banner by its formatted content. It shows the native English status fields:
+  selected server, worker-owned tile coordinates, matched 1009/27 RTT, measured
+  presented FPS and the 1033 server calendar with weekday/time. Use yellow italic
+  12px text. Missing ping/clock stays unknown; never substitute the host date.
+  The configured private Rust port bridge supplies missing time from its server
+  UTC clock as a bounded 1033 account prelude; preserve its receive cipher and
+  calendar across game admission. This adapter is not a native MsgServer send
+  claim. Reference runs can opt out with NoServerClock / --no-server-clock.
+  Native time fields are tm_year (+1900), zero-based month, ignored year-day,
+  day/hour/minute/second. Advance from receipt using a monotonic clock, retaining raw
+  bytes and server calendar semantics across maps. The session worker alone paces
+  bounded ping requests; rendering never writes sockets. See docs/world-ui.md.
+  Offline world rendering remains a local preview.
 - Frontend errors/notices and Remember/Clear/Exit confirmations are modal panels
   rendered inside the game viewport, never OS message boxes. Match start.dat's
   panel/button art and red Courier text. Gate input/hit testing as well as drawing;
@@ -102,6 +308,11 @@ files import or point here; maintain shared instructions in this file.
   Hyper-V helpers target only the named, checkpointed, disconnected test guest.
   Legacy ActiveX dependency registration is a guest-only experiment, never a
   host setup requirement or part of the rewritten client's runtime.
+- Normal Docker interactive login now reads the live CQ account table using the
+  explicit --database profile; do not add a separate account file or hardcoded
+  test-account map. test1..test5 were created in the existing online runtime with
+  matching passwords and no characters. Preserve them on restart. Creation-probe
+  containers retain their separately guarded fixture mapping. See docs/server-lab.md.
 - For the interactive server test, provision the owner's updated player account
   admin / admin with character Test[PM] and verify PM access in the disposable lab. This supersedes the
   earlier test / test request. Existing server IPC credentials are separate.
@@ -109,7 +320,8 @@ files import or point here; maintain shared instructions in this file.
   The current requested experiment puts server and client in Win8.1Pro32bit.
   Its explicit host-only profile supersedes the disconnected startup profile;
   native world entry/TwinCity are now shown in the owner's recordings; PM access
-  still requires a permission check. Rust networking remains unimplemented.
+  still requires a permission check. Those recordings predate the Rust transport;
+  its currently verified connection boundary is documented above.
 - The owner has tested the English dialogs and reports that they mostly work.
   Do not run further English-dialog UI tests. Current follow-up is native
   GM/PM command recovery. The owner has now authorized moving Test[PM] to Twin
@@ -257,10 +469,23 @@ bash scripts/linux/verify.sh check-references
   Native field layouts and explicit message contexts are in docs/protocol-packets.md.
   The client sends version 123 in its 28-byte game admission, separately from
   the 28-byte account acknowledgement and account IPC traffic sharing type 1052.
+  Type-1006 user-info has a 71-byte fixed wire
+  prefix and two packed names; server constructor offsets exclude the four-byte
+  wire header. Preserve unknown fields and native byte-string bounds.
   Walk direction is modulo 8; action data can hold packed coordinates. Synthetic
   decoder tests do not establish negotiated stream or live world-entry parity.
+  The public tools/protocol/vectors.json fixtures are synthetic OpenSSL comparisons,
+  including 64-byte and short-secret key paths and coalesced exchange/game data.
+  The Rust verifier independently recomputes DH public/shared values with
+  num-bigint and checks them against Python's integer oracle. These public test
+  calculations do not establish native session provenance or runtime key policy.
+  Use the platform protocol-vectors scripts; never label their published test
+  exponents as captured secrets or their replay as a live session. Python is used
+  only for the independent OpenSSL oracle, not the client/runtime protocol.
 
 - crates/sandbox-data owns bounded content readers; crates/sandbox owns the client.
+  crates/sandbox-net owns the shared legacy crypto, wire fields and cancellable
+  account/game transport. Keep it separate from rendering and the offline preview.
   Follow docs/movement-timing.md for fixed-step simulation, rendering interpolation,
   suspension and FPS-cap comparison. Walk/run steps use each authored foot clip's
   duration; do not restore the old 3/6-cell-per-second constants. Keep native
@@ -300,3 +525,69 @@ bash scripts/linux/verify.sh check-references
 - Update agent adapters only to point at shared instructions. Report actual checks,
   results and remaining limits. Finish authorized work without extra approval
   gates for ordinary reversible edits.
+
+- Native Action/GUI140 and F1–F10 action/usable-item shortcuts are implemented;
+  see docs/actions-hotbar.md. Keep the normal cursor over shortcut cells, with
+  the pointing hand over action-panel buttons. Binding sends no gameplay packet.
+  Resolve item types to currently owned inventory identities at activation; never
+  retain stale identities or turn hotkey use into shop/storage transactions.
+  Ctrl+F2 resets to login and Ctrl+F6 changes FPS caps; plain F2/F6 are shortcuts.
+  Social actions use worker-owned native 1010/81; the ten original IDs were echoed
+  only in the dedicated RustAuditArcher fixture. Above-chat help/mall/mentor/lock
+  service eligibility remains separate from entry visibility; no invented VIP,
+  reward or locking behavior. Stop mouse-driven GUI checks if the owner is using
+  the pointer; use headless exports until the desktop is free.
+- Cool, Lie and Sit play once and retain their final pose. Original Super
+  armor burst layers use root attachment, a delayed one-cycle clock, authored
+  blend/alpha/texture keys. Unused zero vertex-color fields are not alpha. Keep them separate from weapon loops
+  and include their textures in background online preparation. The native effect
+  names are counterintuitive: Trojan warrior-s, Warrior fighter-s; see
+  docs/weapon-effects.md. Online subtype-81 action data packs motion in low 16 bits,
+  profession in byte 2 and full-set variant in byte 3. Preserve raw echoes; packed
+  acknowledgements must not restart the pose. Only native effect grants trigger
+  online Cool bursts; absent grants (including the server's 3s cooldown) stay silent.
+  Preload both variants, including Trojan warrior/firephoenix and warrior-s.
+  Never require bottle/garment to predict a server full-set grant.
+- GUI152 shops use native Button203/204 arrows and Repair/Help/footer Close art.
+  Only silver shops expose repair mode. Right-click cancels repair without an item
+  transaction; server ownership, proximity, cost and durability remain authoritative.
+  Four native above-chat entry icons are visible per owner request; this does not
+  establish native notification conditions. Mall now opens global CP catalog 2888
+  with Dialog58 and native buy requests; only that ID bypasses NPC proximity.
+  Prices use ItemType field 36, balances/prices share comma grouping. Mentor Reward
+  and Item Lock services remain unavailable. Do not claim a live Mall purchase
+  from a headless dispatch check. Equipment portraits draw above slot/quality art;
+  tooltips and modals remain above them.
+- Super gem attack/defense visuals are researched in docs/gem-effects.md. Native
+  Fury is fastflash, not Redux's lounder1. Native selection uses occupied sockets
+  and caller-specific chance gates; Tortoise recovery is defensive, with a
+  separate blessed-gear Aegis override. Server sends 1015/10 role effects. Combat
+  and their bounded receiver/presentation remain pending; never fake proc timing
+  locally or copy emulator probabilities. Keep the verified native rules separate
+  from the existing Cool burst and continuous weapon effects.
+- Inventory/shop/storage item hover keeps the normal cursor. Left-click lifts an
+  item; the next left-click drops it, with held dragging also supported. Right-click
+  or Escape cancels a carried item. Validate identity/raw data before dropping.
+  Shop inventory right-click uses/equips; selling requires dropping into a silver
+  shop. Warehouse right-click still stores/withdraws. Silver-shop bag tooltips add
+  yellow Sell at with comma grouping, using native durability-adjusted price /3.
+- Shortcut geometry comes from GUI130-1021: native reference origin (90,725),
+  41-pixel column spacing. Share bounds with held/click dragging, and retain mouse
+  capture for the entire drag. Action icons keep native +3/+5 offsets; item counts
+  use 12px text at top left with a black shadow. Full known HP/MP targets silently
+  suppress recovery use, including inventory, keyboard and right-click shortcuts;
+  do not show a notice or start a new effect. Unknown capacities stay unknown.
+  Valid consumable shortcut attempts use ItemUse's nine 50ms frames, once, using
+  native 0x437c46 registration (column+1)*41-101 and HUD top+30. Keep padded frames;
+  do not center the padded DDS canvas. Upload once and animate separately on GPU,
+  without recomposing/uploading the HUD every animation frame. No local HP gains
+  or consumption prediction. See docs/actions-hotbar.md.
+- Mall/shop offer tooltips share the colored item detail layout and icon, with
+  original ItemType amount/sockets/plus metadata and a yellow currency price.
+  Offer display records must never enter inventory or network state.
+- CP offers open native GUI290 quantity and cost-confirmation stages, using
+  VipInfoBG/VipInfo1/VipInfo2, VipNO02/05/10/Max and ExeConfirm/Cancel.
+  Quantity is limited by current CPs and 40-slot bag capacity, rechecked on confirm.
+  Native 1009 buy count is u32 at wire20 (0x4bbf7d); send one bounded request,
+  never a burst of purchases. Item transactions use the bounded command queue;
+  do not restore the arbitrary shared 500ms item-request rejection timer.

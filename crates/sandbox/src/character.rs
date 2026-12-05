@@ -6,6 +6,7 @@ use sandbox_data::{
     ini::{IdPathCatalog, SectionCatalog},
 };
 
+#[derive(Clone)]
 pub struct Part {
     pub mesh: C3Mesh,
     pub texture: String,
@@ -13,12 +14,16 @@ pub struct Part {
     pub(crate) track: usize,
     pub(crate) effect: Option<crate::weapon_effects::Timing>,
 }
+#[derive(Clone)]
 pub struct Character {
+    pub cool: Option<CoolEffect>,
+    pub cool_full: Option<CoolEffect>,
+    server_owned: bool,
     pub parts: Vec<Part>,
     pub particles: Vec<crate::weapon_effects::ParticleEffect>,
     pub weapons: Vec<WeaponBinding>,
     actions: Vec<C3Document>,
-    intervals: [f32; 6],
+    intervals: [f32; Action::ALL.len()],
     pub body_id: u32,
     pub weapon_action: u32,
     pub profession: Option<u16>,
@@ -28,6 +33,49 @@ pub struct Character {
     pub health: u32,
     pub maximum_health: u32,
 }
+#[derive(Clone)]
+pub struct CoolEffect {
+    pub name: String,
+    pub parts: Vec<Part>,
+    pub particles: Vec<crate::weapon_effects::ParticleEffect>,
+    pub delay: f32,
+    pub duration: f32,
+}
+impl CoolEffect {
+    fn load(
+        assets: &mut Assets,
+        effects: &crate::weapon_effects::Catalog,
+        textures: &IdPathCatalog,
+        name: String,
+    ) -> Result<Self> {
+        let (parts, particles) = effects.named(assets, &name, usize::MAX, textures)?;
+        let duration = parts
+            .iter()
+            .map(Part::effect_duration)
+            .chain(
+                particles
+                    .iter()
+                    .map(|p| p.system.frames.len() as f32 * p.timing.interval_ms / 1000.),
+            )
+            .fold(0., f32::max);
+        Ok(Self {
+            delay: effects.delay(&name)?,
+            name,
+            parts,
+            particles,
+            duration,
+        })
+    }
+    pub fn sample(&self, action: Action, elapsed: Option<f32>) -> Option<f32> {
+        if action != Action::Social(sandbox_net::social::Social::Cool) {
+            return None;
+        }
+        elapsed
+            .map(|t| t - self.delay)
+            .filter(|t| *t >= 0. && *t < self.duration)
+    }
+}
+#[derive(Clone)]
 pub struct WeaponBinding {
     pub item: u32,
     pub slot: sandbox_data::weapon_action::WeaponSlot,
@@ -36,12 +84,24 @@ pub struct WeaponBinding {
 }
 pub type ParticleVertex = ([f32; 3], [f32; 2], f32);
 impl Part {
+    pub fn effect_duration(&self) -> f32 {
+        self.effect.as_ref().map_or(0., |e| {
+            self.local.as_ref().map_or(1, |m| m.frame_count.max(1)) as f32 * e.interval_ms / 1000.
+        })
+    }
     pub fn opacity(&self, seconds: f32) -> f32 {
         let Some(effect) = &self.effect else {
             return 1.0;
         };
-        let frame = (seconds * 1000.0 / effect.interval_ms)
-            .rem_euclid(self.local.as_ref().map_or(1, |m| m.frame_count.max(1)) as f32);
+        if self.track == usize::MAX && seconds >= self.effect_duration() {
+            return 0.;
+        }
+        let count = self.local.as_ref().map_or(1, |m| m.frame_count.max(1)) as f32;
+        let frame = if self.track == usize::MAX {
+            (seconds * 1000.0 / effect.interval_ms).min(count - 1.)
+        } else {
+            (seconds * 1000.0 / effect.interval_ms).rem_euclid(count)
+        };
         if self
             .mesh
             .draw_keys
@@ -81,15 +141,39 @@ impl Part {
 }
 impl Character {
     pub fn load(assets: &mut Assets, body: u32) -> Result<Self> {
-        Self::load_with_profession(assets, body, None)
+        Self::load_with_profession(assets, body, None, None)
     }
     pub fn load_preview(assets: &mut Assets, body: u32, profession: u16) -> Result<Self> {
-        Self::load_with_profession(assets, body, Some(profession))
+        Self::load_with_profession(assets, body, Some(profession), None)
+    }
+    pub fn load_online(assets: &mut Assets, world: &sandbox_net::packet::World) -> Result<Self> {
+        let body = match world.character.lookface % 10000 {
+            1003 => 3,
+            1004 => 4,
+            2001 => 1,
+            2002 => 2,
+            _ => return Err("Unsupported server character body".into()),
+        };
+        let profession = match world.character.profession {
+            10..=15 => 10,
+            20..=25 => 20,
+            40..=45 => 40,
+            100..=145 => 100,
+            _ => return Err("Unsupported server character profession".into()),
+        };
+        // Reject ambiguous equipment instead of selecting arbitrary item order.
+        for slot in [1, 3, 4, 5, 9] {
+            if world.items.iter().filter(|i| i.slot == slot).count() > 1 {
+                return Err(format!("Duplicate server equipment slot {slot}").into());
+            }
+        }
+        Self::load_with_profession(assets, body, Some(profession), Some(world))
     }
     fn load_with_profession(
         assets: &mut Assets,
         body: u32,
         profession: Option<u16>,
+        online: Option<&sandbox_net::packet::World>,
     ) -> Result<Self> {
         // Local display equipment, using the same level range as character.ini.
         // These are preview appearances, not server inventory grants.
@@ -109,6 +193,20 @@ impl Character {
             .section("Character")
             .ok_or("Character profile missing")?;
         let number = |key: &str| -> Result<u32> {
+            if let Some(world) = online {
+                let item = |slot| world.items.iter().find(|i| i.slot == slot);
+                let armor = item(9).or_else(|| item(3));
+                return Ok(match key {
+                    "Armor" => armor.map_or(0, |i| i.kind),
+                    "ArmorColor" => armor.map_or(0, |i| u32::from(i.color)),
+                    "RightWeapon" => item(4).map_or(0, |i| i.kind),
+                    "LeftWeapon" => item(5).map_or(0, |i| i.kind),
+                    "Hair" => u32::from(world.character.hair),
+                    "Health" => u32::from(world.character.health),
+                    "MaximumHealth" => 0, // Not present in user-info; do not invent it.
+                    _ => return Err(format!("Unknown online appearance field {key}").into()),
+                });
+            }
             if let Some((armor, right, left)) = equipment {
                 match key {
                     "Armor" => return Ok(armor),
@@ -134,10 +232,14 @@ impl Character {
         // Native armor dye selects the texture's hundreds digit; 2 is Black Tulip.
         // Keep the authored mesh and texture family for each class/body.
         let armor_color = number("ArmorColor")?;
-        if !(2..=9).contains(&armor_color) {
+        if !((2..=9).contains(&armor_color) || online.is_some() && armor_color == 0) {
             return Err("ArmorColor must be a native dye index from 2 to 9".into());
         }
-        let texture_id = texture_id / 1000 * 1000 + armor_color * 100 + texture_id % 100;
+        let texture_id = if armor_color == 0 {
+            texture_id
+        } else {
+            texture_id / 1000 * 1000 + armor_color * 100 + texture_id % 100
+        };
         let doc = C3Document::parse(
             &assets.read(models.get(model_id).ok_or("Body model missing")?.as_str())?,
         )?;
@@ -185,13 +287,20 @@ impl Character {
         let effects = crate::weapon_effects::Catalog::load(assets)?;
         let mut particles = Vec::new();
         let mut weapons = Vec::new();
+        let head = online.and_then(|w| w.items.iter().find(|i| i.slot == 1));
+        // Earrings/coronets have no 117/118 mesh family in the supplied
+        // armet catalog. Retain the server hairstyle for this initial view.
+        // Their native display rule remains a separate parity check.
+        let head = head.filter(|h| ![117, 118].contains(&(h.kind / 1000)));
+        let head_key = if let Some(head) = head {
+            body * 1_000_000 + head.kind / 10 * 10
+        } else if number("Hair")? != 0 {
+            body * 1_000_000 + 119_000 + number("Hair")?
+        } else {
+            0
+        };
         for (catalog, key, attachment, slot) in [
-            (
-                "ini/armet.ini",
-                body * 1_000_000 + 119_000 + number("Hair")?,
-                "v_armet",
-                None,
-            ),
+            ("ini/armet.ini", head_key, "v_armet", None),
             (
                 "ini/weapon.ini",
                 right,
@@ -219,10 +328,19 @@ impl Character {
                 .section(&key.to_string())
                 .ok_or_else(|| format!("Missing part {key} in {catalog}"))?;
             let model = entry.first("Mesh0").ok_or("Part Mesh0 missing")?.parse()?;
-            let texture = entry
+            let mut texture: u32 = entry
                 .first("Texture0")
                 .ok_or("Part Texture0 missing")?
                 .parse()?;
+            if catalog == "ini/armet.ini"
+                && let Some(head) = head
+                && head.color != 0
+            {
+                if !(2..=9).contains(&head.color) {
+                    return Err("Invalid server headgear dye".into());
+                }
+                texture = texture / 1000 * 1000 + u32::from(head.color) * 100 + texture % 100;
+            }
             let part = C3Document::parse(
                 &assets.read(models.get(model).ok_or("Part model missing")?.as_str())?,
             )?;
@@ -291,7 +409,52 @@ impl Character {
                 }
             }
         }
+        let armor_kind = number("Armor")?;
+        let cool = if online.is_some() || armor_kind % 10 == 9 {
+            let class = profession
+                .map(u32::from)
+                .unwrap_or(match armor_kind / 1000 {
+                    130 => 10,
+                    131 => 20,
+                    133 => 40,
+                    134 => 100,
+                    _ => 0,
+                });
+            let name = match class {
+                10..=15 => Some("warrior"),
+                20..=25 => Some("fighter"),
+                40..=45 => Some("archer"),
+                100..=145 => Some("taoist"),
+                _ => None,
+            };
+            if let Some(name) = name {
+                Some(CoolEffect::load(
+                    assets,
+                    &effects,
+                    &textures,
+                    format!("{name}-s"),
+                )?)
+            } else {
+                None
+            }
+        } else {
+            None
+        };
+        let cool_full = cool
+            .as_ref()
+            .map(|c| {
+                CoolEffect::load(
+                    assets,
+                    &effects,
+                    &textures,
+                    c.name.trim_end_matches("-s").to_owned(),
+                )
+            })
+            .transpose()?;
         Ok(Self {
+            cool,
+            cool_full,
+            server_owned: online.is_some(),
             parts,
             particles,
             weapons,
@@ -300,12 +463,68 @@ impl Character {
             body_id: body,
             weapon_action,
             profession,
-            name: profile.first("Name").unwrap_or("dek").to_owned(),
-            guild: profile.first("Guild").unwrap_or("").to_owned(),
-            guild_rank: profile.first("GuildRank").unwrap_or("").to_owned(),
+            name: online.map_or_else(
+                || profile.first("Name").unwrap_or("dek").to_owned(),
+                |w| w.character.name.clone(),
+            ),
+            guild: if online.is_some() {
+                String::new()
+            } else {
+                profile.first("Guild").unwrap_or("").to_owned()
+            },
+            guild_rank: if online.is_some() {
+                String::new()
+            } else {
+                profile.first("GuildRank").unwrap_or("").to_owned()
+            },
             health: number("Health")?,
             maximum_health: number("MaximumHealth")?,
         })
+    }
+    pub fn textures(&self) -> impl Iterator<Item = &str> {
+        self.parts
+            .iter()
+            .map(|p| p.texture.as_str())
+            .chain(self.particles.iter().map(|p| p.texture.as_str()))
+            .chain(self.cool.iter().chain(self.cool_full.iter()).flat_map(|c| {
+                c.parts
+                    .iter()
+                    .map(|p| p.texture.as_str())
+                    .chain(c.particles.iter().map(|p| p.texture.as_str()))
+            }))
+    }
+    pub fn cool_sample(
+        &self,
+        action: Action,
+        elapsed: Option<f32>,
+        echo: Option<sandbox_net::movement::CoolEcho>,
+    ) -> Option<(&CoolEffect, f32)> {
+        let (effect, elapsed) = if self.server_owned {
+            let echo = echo?;
+            let family = |p: u16| match p / 10 {
+                1 => Some(1),
+                2 => Some(2),
+                4 => Some(4),
+                10..=15 => Some(10),
+                _ => None,
+            };
+            if family(u16::from(echo.profession)).is_none()
+                || family(u16::from(echo.profession)) != family(self.profession?)
+            {
+                return None;
+            }
+            (
+                if echo.full_set {
+                    self.cool_full.as_ref()?
+                } else {
+                    self.cool.as_ref()?
+                },
+                Some(echo.started.elapsed().as_secs_f32()),
+            )
+        } else {
+            (self.cool.as_ref()?, elapsed)
+        };
+        effect.sample(action, elapsed).map(|t| (effect, t))
     }
     pub fn profession_name(&self) -> &'static str {
         match self.profession {
@@ -343,24 +562,56 @@ impl Character {
         facing: f32,
         progress: Option<f32>,
     ) -> Vec<ParticleVertex> {
+        self.particles_in_view(
+            effect,
+            seconds,
+            action,
+            (facing, progress, -std::f32::consts::FRAC_PI_4),
+        )
+    }
+    pub fn portrait_particles(
+        &self,
+        effect: &crate::weapon_effects::ParticleEffect,
+        seconds: f32,
+    ) -> Vec<ParticleVertex> {
+        self.particles_in_view(effect, seconds, Action::Idle, (0.0, None, 0.0))
+    }
+    fn particles_in_view(
+        &self,
+        effect: &crate::weapon_effects::ParticleEffect,
+        seconds: f32,
+        action: Action,
+        view: (f32, Option<f32>, f32),
+    ) -> Vec<ParticleVertex> {
+        let (facing, progress, tilt) = view;
         let action = action.index();
-        let track = &self.actions[action].motions[effect.track];
+        let track = &self.actions[action].motions[if effect.track == usize::MAX {
+            0
+        } else {
+            effect.track
+        }];
         let frame = progress.map_or_else(
             || {
                 (seconds * 1000.0 / self.intervals[action])
                     .rem_euclid(track.frame_count.max(1) as f32)
             },
-            |p| {
-                (p.clamp(0.0, 1.0) * track.frame_count.max(1) as f32)
-                    .min(track.frame_count.max(1) as f32 - f32::EPSILON)
-            },
+            |p| step_frame(p, track.frame_count),
         );
         let index =
             (seconds * 1000.0 / effect.timing.interval_ms) as usize % effect.system.frames.len();
         let sample = &effect.system.frames[index];
-        let matrix = sample.matrix.multiply(track.matrix_at(0, frame));
+        if effect.track == usize::MAX
+            && seconds * 1000. / effect.timing.interval_ms >= effect.system.frames.len() as f32
+        {
+            return Vec::new();
+        }
+        let matrix = if effect.track == usize::MAX {
+            sample.matrix
+        } else {
+            sample.matrix.multiply(track.matrix_at(0, frame))
+        };
         let (s, c) = facing.sin_cos();
-        let (ts, tc) = (-std::f32::consts::FRAC_PI_4).sin_cos();
+        let (ts, tc) = tilt.sin_cos();
         let rows = effect.system.rows;
         let cell = 1.0 / rows as f32;
         let mut result = Vec::with_capacity(sample.particles.len() * 6);
@@ -402,23 +653,47 @@ impl Character {
         facing: f32,
         progress: Option<f32>,
     ) -> Vec<([f32; 3], [f32; 2])> {
+        self.vertices_in_view(
+            part,
+            seconds,
+            action,
+            (facing, progress, -std::f32::consts::FRAC_PI_4),
+        )
+    }
+    pub fn portrait_vertices(&self, part: &Part, seconds: f32) -> Vec<([f32; 3], [f32; 2])> {
+        self.vertices_in_view(part, seconds, Action::Idle, (0.0, None, 0.0))
+    }
+    fn vertices_in_view(
+        &self,
+        part: &Part,
+        seconds: f32,
+        action: Action,
+        view: (f32, Option<f32>, f32),
+    ) -> Vec<([f32; 3], [f32; 2])> {
+        let (facing, progress, tilt) = view;
         let action = action.index();
-        let track = &self.actions[action].motions[part.track];
+        let track = &self.actions[action].motions[if part.track == usize::MAX {
+            0
+        } else {
+            part.track
+        }];
         let frame = progress.map_or_else(
             || (seconds * 1000.0 / self.intervals[action]) % track.frame_count.max(1) as f32,
-            |p| {
-                (p.clamp(0.0, 1.0) * track.frame_count.max(1) as f32)
-                    .min(track.frame_count.max(1) as f32 - f32::EPSILON)
-            },
+            |p| step_frame(p, track.frame_count),
         );
         let motion = part.local.as_ref().unwrap_or(track);
-        let attachment = if part.local.is_some() {
+        let attachment = if part.local.is_some() && part.track != usize::MAX {
             track.matrix_at(0, frame)
         } else {
             Matrix4::IDENTITY
         };
         let local_frame = part.effect.as_ref().map_or(frame, |effect| {
-            (seconds * 1000.0 / effect.interval_ms).rem_euclid(motion.frame_count.max(1) as f32)
+            if part.track == usize::MAX {
+                (seconds * 1000.0 / effect.interval_ms)
+                    .min(motion.frame_count.saturating_sub(1) as f32)
+            } else {
+                (seconds * 1000.0 / effect.interval_ms).rem_euclid(motion.frame_count.max(1) as f32)
+            }
         });
         let palette: Vec<Matrix4> = (0..motion.bone_count)
             .map(|b| {
@@ -429,8 +704,13 @@ impl Character {
             })
             .collect();
         let (s, c) = facing.sin_cos();
-        let (ts, tc) = (-std::f32::consts::FRAC_PI_4).sin_cos();
+        let (ts, tc) = tilt.sin_cos();
         let fallback = part.mesh.initial_matrix.multiply(attachment);
+        let texture_offset = if part.effect.is_some() {
+            part.mesh.texture_offset_at(local_frame)
+        } else {
+            Default::default()
+        };
         part.mesh
             .vertices
             .iter()
@@ -451,25 +731,31 @@ impl Character {
                         (rotated.y * ts + rotated.z * tc) * 0.75,
                         (rotated.y * tc - rotated.z * ts) * 0.75,
                     ],
-                    if part.effect.is_some() && part.mesh.texture_rows > 1 {
-                        let rows = part.mesh.texture_rows.min(256);
-                        let tile = part
-                            .mesh
-                            .texture_keys
-                            .iter()
-                            .filter(|key| key.frame as f32 <= local_frame)
-                            .max_by_key(|key| key.frame)
-                            .map_or(0, |key| key.texture.max(0) as u32)
-                            % (rows * rows);
-                        [
-                            (v.texture_coordinate.x + (tile % rows) as f32) / rows as f32,
-                            (v.texture_coordinate.y + (tile / rows) as f32) / rows as f32,
-                        ]
-                    } else {
-                        [v.texture_coordinate.x, v.texture_coordinate.y]
-                    },
+                    [
+                        v.texture_coordinate.x + texture_offset.x,
+                        v.texture_coordinate.y + texture_offset.y,
+                    ],
                 )
             })
             .collect()
+    }
+}
+
+// Foot clips are finite segments. At 100%, hold the last authored frame;
+// subtracting f32::EPSILON from a larger frame count can round back to that
+// count, which the C3 reader wraps to zero.
+fn step_frame(progress: f32, count: u32) -> f32 {
+    (progress.clamp(0.0, 1.0) * count.max(1) as f32).min(count.saturating_sub(1) as f32)
+}
+#[cfg(test)]
+mod step_frame_tests {
+    use super::*;
+    #[test]
+    fn completed_foot_and_attachment_tracks_never_wrap_to_the_first_frame() {
+        for count in [0, 1, 2, 8, 16, 32, 120, 1024] {
+            assert_eq!(step_frame(0.0, count), 0.0);
+            assert_eq!(step_frame(1.0, count), count.saturating_sub(1) as f32);
+            assert!(step_frame(0.99999, count) < count.max(1) as f32);
+        }
     }
 }

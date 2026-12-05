@@ -414,7 +414,7 @@ fn frame(image: &mut RgbaImage, r: Rect, c: [u8; 4]) {
 }
 type GlyphCache = std::cell::RefCell<HashMap<(char, u32), (fontdue::Metrics, Vec<u8>)>>;
 struct Font {
-    font: fontdue::Font,
+    font: std::sync::Arc<fontdue::Font>,
     glyphs: GlyphCache,
 }
 impl Font {
@@ -479,7 +479,35 @@ impl Font {
     }
 }
 type ScaledKey = (String, u32, u32);
+type LoadingImages = Vec<(String, Option<RgbaImage>)>;
+#[derive(Default)]
+struct LoadingMotion {
+    value: f32,
+    last: Option<Duration>,
+}
+impl LoadingMotion {
+    fn sample(&mut self, target: f32, now: Duration) -> f32 {
+        let target = target.clamp(0.0, 1.0);
+        if let Some(last) = self.last.filter(|last| now >= *last) {
+            if target < self.value {
+                self.value = target;
+            } else {
+                let dt = now.saturating_sub(last).as_secs_f32();
+                self.value += (target - self.value) * (1.0 - (-dt / 0.08).exp());
+                if target - self.value < 0.0001 {
+                    self.value = target;
+                }
+            }
+        } else {
+            self.value = target;
+        }
+        self.last = Some(now);
+        self.value
+    }
+}
 pub struct View {
+    loading_motion: LoadingMotion,
+    loading_art: Option<std::thread::JoinHandle<LoadingImages>>,
     font: Font,
     mono: Font,
     root: PathBuf,
@@ -511,6 +539,9 @@ pub struct View {
     pub resizes: u64,
 }
 impl View {
+    pub fn loading_complete(&self) -> bool {
+        self.loading_motion.last.is_some() && self.loading_motion.value == 1.0
+    }
     pub fn new(root: &Path, assets: &mut Assets) -> Result<Self> {
         let bytes = assets.read("ini/selectCharacter.ini")?;
         let ini = sandbox_data::ini::SectionCatalog::parse(&bytes);
@@ -540,7 +571,34 @@ impl View {
                 tips.insert(key.to_owned(), value.to_owned());
             }
         }
+        let loading_root = root.to_owned();
+        let loading_art = std::thread::Builder::new()
+            .name("loading-art".into())
+            .spawn(move || {
+                (0..98)
+                    .map(|index| {
+                        let key = format!("loading/{index}.png");
+                        let path = loading_root.join(&key);
+                        let image = (|| {
+                            if fs::metadata(&path).ok()?.len() > 8 * 1024 * 1024 {
+                                return None;
+                            }
+                            let mut reader = image::ImageReader::open(path).ok()?;
+                            let mut limits = image::Limits::default();
+                            limits.max_image_width = Some(1024);
+                            limits.max_image_height = Some(192);
+                            limits.max_alloc = Some(1024 * 1024);
+                            reader.limits(limits);
+                            reader.decode().ok().map(|image| image.into_rgba8())
+                        })();
+                        (key, image)
+                    })
+                    .collect()
+            })
+            .ok();
         Ok(Self {
+            loading_motion: LoadingMotion::default(),
+            loading_art,
             font: Font {
                 font: crate::labels::font()?,
                 glyphs: Default::default(),
@@ -1387,7 +1445,7 @@ impl View {
         }
     }
     fn loading(&mut self, dst: &mut RgbaImage, f: &Frontend, now: Duration) {
-        let frame = (f.progress(now) * 97.0).round() as usize;
+        let frame = (self.loading_motion.sample(f.progress(now), now) * 97.0).round() as usize;
         let key = format!("loading/{frame}.png");
         self.load(&key);
         // Preserve both dragon ends and the central lettering; only empty bar spans stretch.
@@ -1421,6 +1479,21 @@ impl View {
         ] {
             self.image(dst, &format!("{key}#{suffix}"), Rect(x, y, w, 192.0));
         }
+        // The native lettering has its own 40-frame / 30 Hz dot loop.
+        // Replace the complete lower center crop, including its background,
+        // so the progress-selected bitmap cannot leave stale dots behind.
+        let label_key = format!("loading/{}.png", loading_label_frame(now));
+        self.load(&label_key);
+        let label = format!("{label_key}#lettering");
+        if !self.images.contains_key(&label) {
+            let image = self
+                .images
+                .get(&label_key)
+                .and_then(|i| i.as_ref())
+                .map(|source| image::imageops::crop_imm(source, 448, 128, 128, 64).to_image());
+            self.images.insert(label.clone(), image);
+        }
+        self.image(dst, &label, Rect(82.0 + middle, y + 128.0, 128.0, 64.0));
     }
     fn tooltip(&self, f: &Frontend) -> Option<String> {
         let action = f.hover?;
@@ -1468,6 +1541,20 @@ impl View {
         result
     }
     pub fn render(&mut self, f: &Frontend, now: Duration) -> (&RgbaImage, u64) {
+        if self
+            .loading_art
+            .as_ref()
+            .is_some_and(|job| job.is_finished())
+            && let Some(job) = self.loading_art.take()
+            && let Ok(images) = job.join()
+        {
+            for (key, image) in images {
+                self.images.entry(key).or_insert(image);
+            }
+        }
+        if !matches!(f.page, Page::Loading(..)) {
+            self.loading_motion = LoadingMotion::default();
+        }
         if f.page == Page::Login {
             if self.last_server != Some((f.group, f.server)) {
                 self.server_started = now;
@@ -1802,9 +1889,57 @@ pub fn benchmark(view: &mut View, front: &mut Frontend) -> Result<()> {
     Ok(())
 }
 
+fn loading_label_frame(now: Duration) -> usize {
+    const LETTERING: [usize; 4] = [48, 64, 80, 97];
+    let tick = now.as_nanos() * 30 / 1_000_000_000;
+    LETTERING[((tick % 40) / 10) as usize]
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn loading_bar_eases_changes_without_getting_ahead_of_real_progress_at_any_fps() {
+        for fps in [30, 60, 144, 240] {
+            let mut motion = LoadingMotion::default();
+            assert_eq!(motion.sample(0.2, Duration::ZERO), 0.2);
+            let first = motion.sample(0.8, Duration::from_millis(16));
+            assert!(first > 0.2 && first < 0.8);
+            let mut previous = first;
+            for frame in 1..=fps {
+                let value = motion.sample(
+                    0.8,
+                    Duration::from_secs_f64(0.016 + f64::from(frame) / f64::from(fps)),
+                );
+                assert!(value >= previous && value <= 0.8);
+                previous = value;
+            }
+            assert!((previous - 0.8).abs() < 0.0001);
+            assert!(motion.sample(1.0, Duration::from_millis(1100)) < 1.0);
+            assert_eq!(motion.sample(1.0, Duration::from_millis(1900)), 1.0);
+            assert_eq!(motion.sample(0.1, Duration::from_secs(2)), 0.1);
+        }
+    }
+    #[test]
+    fn native_loading_dots_keep_cycling_while_online_progress_is_stationary() {
+        let mut f = front();
+        f.online = true;
+        f.online_progress = Some((0.75, "Internal preparation status".into()));
+        for (ms, frame) in [
+            (0, 48),
+            (333, 48),
+            (334, 64),
+            (667, 80),
+            (1000, 97),
+            (1334, 48),
+            (1667, 64),
+            (5000, 97),
+        ] {
+            let now = Duration::from_millis(ms);
+            assert_eq!(f.progress(now), 0.75);
+            assert_eq!(loading_label_frame(now), frame);
+        }
+    }
     #[test]
     fn padded_group_effect_maps_to_the_visible_frame_not_the_hit_canvas() {
         let bounds = Rect(21.0, 21.0, 157.0, 58.0);
@@ -1842,6 +1977,7 @@ mod tests {
     use sandbox_data::servers::{Group, Server, ServerCatalog};
     fn front() -> Frontend {
         let server = Server {
+            game_endpoint: None,
             name: "Dynamic".into(),
             wire_name: "Wire".into(),
             address: "192.0.2.1".into(),

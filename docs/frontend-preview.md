@@ -1,6 +1,7 @@
 # Native login and creation preview
 
-The Rust client starts at login. This is an offline preview for testing the
+Use `--offline` to open this preview; normal startup is [online](online-client.md).
+This is an offline preview for testing the
 screens together; it does not authenticate, create server characters, or change
 the native server/database. Do not enter a real password. Any nonempty preview
 account and password work; the password is masked and cleared on login.
@@ -21,10 +22,10 @@ Movement poses/timing and audio are reloaded for the selected equipment. Armor
 for every class/body uses the original black dye textures (ArmorColor=2
 in character.ini), including direct scene startup. Meshes and weapon effects
 retain their original colors.
-The world window title shows the selected profession. Direct --scene startup retains
+The world window title shows the selected profession. Direct --offline --scene startup retains
 the compiled character.ini equipment profile. Character choices
 are not saved. Explicitly remembered account names persist locally; passwords
-are never written. F2 in the world returns to login to repeat the flow. Use Tab
+are never written. Ctrl+F2 in the world returns to login to repeat the flow. Use Tab
 to switch login fields and Enter to continue. Escape asks for exit confirmation
 at login, follows Back during creation, and opens the in-game exit panel in the
 world. An existing modal or account dropdown is dismissed first. Held Escape
@@ -106,7 +107,7 @@ server/group hover and selection, class/body selection, buttons, account lists,
 typing, dialogs and page transitions. Music loops at the configured 40% volume;
 effects use the configured sound volume. The frontend shares the movement audio
 device, limits concurrent effects, and stops its music/effects on entering the
-world. Returning with F2 restarts frontend music. No audio device leaves the
+world. Returning with Ctrl+F2 restarts frontend music. No audio device leaves the
 preview usable with a diagnostic. Headless checks decode clips without opening
 an output device; audible timing still needs listening on the host.
 
@@ -125,9 +126,9 @@ Windows, from the repository root with Docker Desktop running:
 docker build -f tools/video/Dockerfile -t preservation-co-video:bookworm .
 ./scripts/windows/ui-assets.ps1
 ./scripts/windows/verify.ps1 -Action BuildWindows
-./scripts/windows/run.ps1
+./scripts/windows/run.ps1 -Offline
 # Skip preview and open the scene directly:
-./scripts/windows/run.ps1 -Scene
+./scripts/windows/run.ps1 -Offline -Scene
 ```
 
 Linux (Debian, Ubuntu, Fedora, Arch and Bazzite), with Docker or Podman:
@@ -137,8 +138,8 @@ bash scripts/linux/flash.sh image
 docker build -f tools/video/Dockerfile -t preservation-co-video:bookworm .
 bash scripts/linux/ui-assets.sh
 bash scripts/linux/verify.sh build-linux
-bash scripts/linux/run.sh
-bash scripts/linux/run.sh --scene
+bash scripts/linux/run.sh --offline
+bash scripts/linux/run.sh --offline --scene
 ```
 
 Artwork preparation needs the imported original assets and pinned FFDec inputs;
@@ -147,7 +148,7 @@ or artwork source. Missing exported images use native fallback controls, so
 prepare the cache for visual comparisons. No Flash installation is needed to run.
 
 For deterministic screen and interaction PNGs without opening a window, run the built
-executable with `--assets assets/5065 --preview-screens private-validation/new-run`.
+executable with `--offline --assets assets/5065 --preview-screens private-validation/new-run`.
 The output directory must not already exist. `--ui-assets <directory>` overrides
 the static artwork cache. `--check-assets` keeps its headless validation behavior.
 
@@ -256,3 +257,16 @@ caret/progress update, producing the owner's roughly 1.4 FPS regression.
 The debug game package uses optimization level 2 while retaining debug symbols,
 assertions and overflow checks. This keeps the cached CPU animation compositor
 within the frame budget; simulation and authored animation clocks remain separate.
+
+Loading lettering uses the existing original gold bitmap crop at authored
+(448,128), 128x64, centered under the bar. Its empty/one/two/three-dot states
+come from prepared frames 48/64/80/97 and run on their own 40-frame, 30 Hz cycle.
+The entire crop (including its background) replaces the progress-selected text,
+so a stationary bar cannot freeze the dots or retain dots from a previous state.
+No preparation phases/counts or replacement system-font label are displayed.
+This applies to both online loading and the independent offline preview.
+
+The bar eases toward reported progress with an 80ms response, never exceeding
+actual progress. Its visual easing cannot enter the world or change the offline
+3.5-second gate. Loading frame PNGs prefetch on a background job; the original
+lettering clock and appearance remain unchanged. No preparation text is shown.

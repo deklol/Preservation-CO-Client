@@ -38,7 +38,7 @@ Other appearances use their own selected clips and intervals.
 
 Space now clears held input and queued jumps before finishing the current
 segment. Holding the walk/run toggle no longer flips the mode on key repeat.
-F6 cycles rendering caps through 30, 60, 144 and display-paced operation; the
+Ctrl+F6 cycles rendering caps through 30, 60, 144 and display-paced operation; the
 title displays the active cap, FPS and frame time. This cap does not select the
 simulation rate. Drawing can still stall on synchronous texture loading.
 
@@ -74,7 +74,7 @@ equal travel distance at 30/60/144/240 FPS.
 
 `--check-assets` uses the actual map, collision, character motions and sounds.
 It compares walk/run action order and completion ticks, jump landing/peak/ticks
-across the five schedules, checks all six action poses and prints loaded clip
+across the five schedules, checks all sixteen supported action poses and prints loaded clip
 durations. It does not open a graphics window or certify sound playback.
 
 ```powershell
@@ -85,7 +85,7 @@ durations. It does not open a graphics window or certify sound playback.
 bash scripts/linux/run.sh --check-assets
 ```
 
-For interactive comparison, follow the same route at each F6 cap and compare
+For interactive comparison, follow the same route at each Ctrl+F6 cap and compare
 travel time, foot cycles, short/long jumps, landing, Shift-click turning, Space,
 held Ctrl-click, mode switching and focus loss/resume. Keep original-client
 speed comparison separate from proving redraw-independent simulation.
@@ -97,3 +97,19 @@ All four supported bodies passed the expanded original-asset checks on map
 and minimap validation. The owner closed the updated test window; it is left
 closed. Interactive FPS-cap and exact original-client comparisons are separate
 from those headless results.
+
+Online step boundaries hold the completed finite foot/jump pose until the worker
+publishes its next step or explicitly clears it. Do not infer an idle action from
+redraw time passing the endpoint: that creates a short idle flash between cells.
+Finite body/attachment sampling clamps to the last authored frame, not `count -
+f32::EPSILON`, which can round back to count and wrap to zero. Network pacing and
+authored durations are unchanged; independent idle/effect loops still use time.
+
+The network presentation now keeps one previous step and samples 20ms behind
+wall time to hide ordinary socket polling jitter without predicting unsent cells.
+Small lateness carries the prior deadline, capped at 50ms or half the clip,
+whichever is smaller; long stalls still emit only one new step and reset timing.
+A deterministic test crosses 207/416ms polls at constant speed for 200ms clips.
+Corrections erase both current and previous presentation history immediately.
+Online scene image decoding now uses a bounded worker and nearby prefetch;
+GPU uploads remain on the render thread with a small per-frame result budget.

@@ -8,6 +8,8 @@ use sandbox_data::ini::SectionCatalog;
 use std::collections::HashMap;
 
 pub struct FrontendAudio {
+    music_volume: f32,
+    sound_volume: f32,
     configs: [SectionCatalog; 2],
     clips: HashMap<String, SamplesBuffer>,
     voices: Vec<rodio::Player>,
@@ -99,6 +101,8 @@ impl FrontendAudio {
         }
         println!("Frontend audio OK: {} decoded original clips", clips.len());
         Ok(Self {
+            music_volume: 1.0,
+            sound_volume: 1.0,
             configs,
             clips,
             voices: Vec::new(),
@@ -110,12 +114,33 @@ impl FrontendAudio {
         })
     }
     fn volume(&self, page: Page, section: &str, fallback: f32) -> f32 {
-        self.configs[creation(page)]
+        let base = self.configs[creation(page)]
             .section(section)
             .and_then(|s| s.first("volume"))
             .and_then(|s| s.parse::<f32>().ok())
             .filter(|v| v.is_finite())
-            .map_or(fallback, |v| v.clamp(0.0, 100.0) / 100.0)
+            .map_or(fallback, |v| v.clamp(0.0, 100.0) / 100.0);
+        base * if section == "bgMusic" {
+            self.music_volume
+        } else {
+            self.sound_volume
+        }
+    }
+    pub fn set_levels(&mut self, music: f32, sound: f32) {
+        if self.music_volume == music && self.sound_volume == sound {
+            return;
+        }
+        self.music_volume = music;
+        self.sound_volume = sound;
+        let page = self.last_page.unwrap_or(Page::Login);
+        let volume = self.volume(page, "bgMusic", 0.4);
+        if let Some(voice) = &self.music {
+            voice.set_volume(volume);
+        }
+        let volume = self.volume(page, "sound", 1.0);
+        for voice in &self.voices {
+            voice.set_volume(volume);
+        }
     }
     fn play(&mut self, mixer: Option<&Mixer>, page: Page, section: &str, key: &str) {
         let Some(mixer) = mixer else { return };

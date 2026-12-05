@@ -14,10 +14,12 @@ pub enum Blend {
     Additive,
     ColorAdditive,
 }
+#[derive(Clone)]
 pub struct Timing {
     pub interval_ms: f32,
     pub blend: Blend,
 }
+#[derive(Clone)]
 pub struct ParticleEffect {
     pub system: sandbox_data::c3::C3ParticleSystem,
     pub texture: String,
@@ -63,6 +65,19 @@ impl Catalog {
         else {
             return Ok((Vec::new(), Vec::new()));
         };
+        self.named(assets, &entry.name, track, textures)
+    }
+    pub fn named(
+        &self,
+        assets: &mut Assets,
+        name: &str,
+        track: usize,
+        textures: &IdPathCatalog,
+    ) -> Result<(Vec<Part>, Vec<ParticleEffect>)> {
+        let entry = self
+            .definitions
+            .section(name)
+            .ok_or("Missing named effect")?;
         let number = |key: &str| -> Result<u32> {
             Ok(entry
                 .first(key)
@@ -126,10 +141,22 @@ impl Catalog {
             return Err("Super weapon effect has no meshes".into());
         }
         println!(
-            "Super effect {item}: {alias}, {} mesh layers, {} particle layers",
+            "Original effect {name}: {} mesh layers, {} particle layers",
             parts.len(),
             particles.len()
         );
         Ok((parts, particles))
+    }
+    pub fn delay(&self, name: &str) -> Result<f32> {
+        let delay: u32 = self
+            .definitions
+            .section(name)
+            .and_then(|s| s.first("Delay"))
+            .ok_or("Missing effect delay")?
+            .parse()?;
+        if delay > 60_000 {
+            return Err("Effect delay exceeds limit".into());
+        }
+        Ok(delay as f32 / 1000.)
     }
 }

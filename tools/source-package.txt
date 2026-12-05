@@ -37,6 +37,8 @@ tools/original-client/Conquer.exe.manifest
 tools/README.md
 tools/source-package.txt
 tools/client-tools/
+tools/protocol/generate_vectors.py
+tools/protocol/vectors.json
 scripts/
 docs/images/logo.png
 docs/movement.md
@@ -50,6 +52,12 @@ docs/compatibility-target.md
 docs/server-lab.md
 docs/login-ui-reference.md
 docs/frontend-preview.md
+docs/online-client.md
+docs/content-coverage.md
+docs/world-ui.md
+docs/actions-hotbar.md
+docs/gem-effects.md
+docs/weapon-effects.md
 docs/original-client-vm.md
 docs/reference-session.md
 docs/reference-hook.md
@@ -63,6 +71,7 @@ docs/market-npcs.md
 docs/protocol.md
 docs/protocol-packets.md
 server/README.md
+server/Server.dat
 server/baseline/manifest.json
 server/baseline/native-lab-settings.json
 crates/

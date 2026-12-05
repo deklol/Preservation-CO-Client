@@ -222,17 +222,69 @@ pub fn ani(b: &[u8]) -> Result<Animation> {
         rates,
     })
 }
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Kind {
+    Normal,
+    Button,
+    Text,
+    Pickup,
+    Npc,
+    Repair,
+}
 pub struct Cursors {
+    fix: CustomCursor,
+    npc: Vec<CustomCursor>,
+    npc_sequence: Vec<usize>,
+    npc_rates: Vec<u32>,
+    pickup: Vec<CustomCursor>,
+    pickup_sequence: Vec<usize>,
+    pickup_rates: Vec<u32>,
     normal: Vec<CustomCursor>,
     button: CustomCursor,
     sequence: Vec<usize>,
     rates: Vec<u32>,
     current: Option<usize>,
 }
+pub fn export_pickup(assets: &mut Assets, output: &std::path::Path) -> Result<()> {
+    let animation = ani(&assets.read("data/Cursor/pickup.ani")?)?;
+    std::fs::write(
+        output.join("pickup-cursor.json"),
+        serde_json::to_vec_pretty(&serde_json::json!({
+            "source":"data/Cursor/pickup.ani", "frames":animation.frames.len(),
+            "sequence":animation.sequence, "ratesJiffies":animation.rates,
+            "hotspots":animation.frames.iter().map(|f|f.hotspot).collect::<Vec<_>>(),
+        }))?,
+    )?;
+    for (i, f) in animation.frames.into_iter().enumerate() {
+        image::RgbaImage::from_raw(u32::from(f.width), u32::from(f.height), f.rgba)
+            .ok_or("Invalid decoded cursor size")?
+            .save(output.join(format!("pickup-cursor-{i}.png")))?;
+    }
+    let npc = ani(&assets.read("data/Cursor/Npc.ani")?)?;
+    std::fs::write(
+        output.join("npc-cursor.json"),
+        serde_json::to_vec_pretty(
+            &serde_json::json!({"source":"data/Cursor/Npc.ani","frames":npc.frames.len(),"sequence":npc.sequence,"ratesJiffies":npc.rates}),
+        )?,
+    )?;
+    for (i, frame) in npc.frames.into_iter().enumerate() {
+        image::RgbaImage::from_raw(u32::from(frame.width), u32::from(frame.height), frame.rgba)
+            .ok_or("Invalid NPC cursor size")?
+            .save(output.join(format!("npc-cursor-{i}.png")))?;
+    }
+    let fix = cur(&assets.read("data/Cursor/Fix.cur")?)?;
+    image::RgbaImage::from_raw(u32::from(fix.width), u32::from(fix.height), fix.rgba)
+        .ok_or("Invalid repair cursor size")?
+        .save(output.join("repair-cursor.png"))?;
+    Ok(())
+}
 impl Cursors {
     pub fn load(assets: &mut Assets, event_loop: &ActiveEventLoop) -> Result<Self> {
         let animation = ani(&assets.read("data/Cursor/Normal.ani")?)?;
         let button = cur(&assets.read("data/Cursor/Button.cur")?)?;
+        let pickup = ani(&assets.read("data/Cursor/pickup.ani")?)?;
+        let npc = ani(&assets.read("data/Cursor/Npc.ani")?)?;
+        let fix = cur(&assets.read("data/Cursor/Fix.cur")?)?;
         let convert = |f: Frame| -> Result<CustomCursor> {
             Ok(event_loop.create_custom_cursor(CustomCursor::from_rgba(
                 f.rgba,
@@ -248,6 +300,21 @@ impl Cursors {
             .map(convert)
             .collect::<Result<Vec<_>>>()?;
         Ok(Self {
+            fix: convert(fix)?,
+            npc: npc
+                .frames
+                .into_iter()
+                .map(convert)
+                .collect::<Result<Vec<_>>>()?,
+            npc_sequence: npc.sequence,
+            npc_rates: npc.rates,
+            pickup: pickup
+                .frames
+                .into_iter()
+                .map(convert)
+                .collect::<Result<Vec<_>>>()?,
+            pickup_sequence: pickup.sequence,
+            pickup_rates: pickup.rates,
             normal,
             button: convert(button)?,
             sequence: animation.sequence,
@@ -255,23 +322,50 @@ impl Cursors {
             current: None,
         })
     }
-    pub fn update(&mut self, window: &Window, now: Duration, button: bool, text: bool) {
+    pub fn update(&mut self, window: &Window, now: Duration, kind: Kind) {
+        let text = kind == Kind::Text;
+        let button = kind == Kind::Button;
+        let pickup = kind == Kind::Pickup;
+        let npc = kind == Kind::Npc;
         let index = if text {
             usize::MAX
         } else if button {
             usize::MAX - 1
+        } else if kind == Kind::Repair {
+            usize::MAX - 2
         } else {
-            let total: u64 = self.rates.iter().map(|n| u64::from(*n)).sum();
+            let rates = if npc {
+                &self.npc_rates
+            } else if pickup {
+                &self.pickup_rates
+            } else {
+                &self.rates
+            };
+            let sequence = if npc {
+                &self.npc_sequence
+            } else if pickup {
+                &self.pickup_sequence
+            } else {
+                &self.sequence
+            };
+            let total: u64 = rates.iter().map(|n| u64::from(*n)).sum();
             let mut tick = (now.as_millis() as u64 * 60 / 1000) % total;
             let mut step = 0;
-            for (i, rate) in self.rates.iter().enumerate() {
+            for (i, rate) in rates.iter().enumerate() {
                 if tick < u64::from(*rate) {
                     step = i;
                     break;
                 }
                 tick -= u64::from(*rate)
             }
-            self.sequence[step]
+            sequence[step]
+                + if npc {
+                    2048
+                } else if pickup {
+                    1024
+                } else {
+                    0
+                }
         };
         if self.current == Some(index) {
             return;
@@ -281,6 +375,12 @@ impl Cursors {
             window.set_cursor(CursorIcon::Text)
         } else if button {
             window.set_cursor(self.button.clone())
+        } else if kind == Kind::Repair {
+            window.set_cursor(self.fix.clone())
+        } else if npc {
+            window.set_cursor(self.npc[index - 2048].clone())
+        } else if pickup {
+            window.set_cursor(self.pickup[index - 1024].clone())
         } else {
             window.set_cursor(self.normal[index].clone())
         }

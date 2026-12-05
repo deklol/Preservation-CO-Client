@@ -18,6 +18,9 @@ pub struct Assets {
     resolved: HashMap<String, PathBuf>,
 }
 impl Assets {
+    pub fn root(&self) -> &Path {
+        &self.root
+    }
     pub fn open(root: &Path) -> Result<Self> {
         let root = root.canonicalize()?;
         if !root.is_dir() {

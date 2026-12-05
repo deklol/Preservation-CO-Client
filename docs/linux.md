@@ -13,7 +13,13 @@ bash scripts/linux/verify.sh check-references
 bash scripts/linux/verify.sh build-linux
 bash scripts/linux/run.sh --check-assets
 bash scripts/linux/run.sh
+bash scripts/linux/run.sh --offline
 ```
+
+Normal startup is online; `--offline` selects the local preview. See
+[online client](online-client.md) for the lab, initial server scene and online
+walking/running/jumping. Ordinary static NPCs have native lifecycle/model support.
+NPC interaction, other moving entities and full gameplay remain pending.
 
 On a fresh clone, import the supplied folders first using
 scripts/linux/import-references.sh as documented in [agent workflow](agent-workflow.md).

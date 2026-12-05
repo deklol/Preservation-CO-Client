@@ -5,6 +5,59 @@ use crate::{assets::Result, character::Character, map::Map, movement::Player};
 use std::time::Duration;
 
 pub fn weapon_hands(character: &Character) -> Result<()> {
+    let cool = character
+        .cool
+        .as_ref()
+        .ok_or("Super preview armor is missing its Cool effect")?;
+    let expected = match character.profession {
+        Some(10) => "warrior-s",
+        Some(20) => "fighter-s",
+        Some(40) => "archer-s",
+        Some(100) => "taoist-s",
+        _ => return Err("Unknown Cool effect profession".into()),
+    };
+    if cool.name != expected || !cool.duration.is_finite() || cool.duration <= 0. || cool.delay < 0.
+    {
+        return Err("Wrong native Cool effect profile".into());
+    }
+    for cool in std::iter::once(cool).chain(character.cool_full.as_ref()) {
+        let action = Action::Social(sandbox_net::social::Social::Cool);
+        if cool
+            .sample(action, Some(cool.delay + cool.duration + 1.))
+            .is_some()
+            || cool.sample(Action::Idle, Some(cool.delay)).is_some()
+        {
+            return Err("Cool effect repeats or leaks into another action".into());
+        }
+        for seconds in [0., cool.duration * 0.5, cool.duration * 0.99] {
+            for part in &cool.parts {
+                let vertices = character.vertices(part, seconds, action, 0., None);
+                if vertices.is_empty()
+                    || vertices
+                        .iter()
+                        .any(|(p, uv)| p.iter().chain(uv).any(|v| !v.is_finite()))
+                {
+                    return Err("Cool effect has invalid authored geometry".into());
+                }
+            }
+            for particle in &cool.particles {
+                if character
+                    .particle_vertices(particle, seconds, action, 0., None)
+                    .iter()
+                    .any(|(p, uv, a)| p.iter().chain(uv).any(|v| !v.is_finite()) || !a.is_finite())
+                {
+                    return Err("Cool effect has invalid particles".into());
+                }
+            }
+        }
+        println!(
+            "Cool effect OK: {} body {}, delay {:.0} ms, one {:.0} ms cycle",
+            cool.name,
+            character.body_id,
+            cool.delay * 1000.,
+            cool.duration * 1000.
+        );
+    }
     use sandbox_data::weapon_action::WeaponSlot::{Main, Off};
     let expected: &[(u32, sandbox_data::weapon_action::WeaponSlot, &str)] =
         match character.profession {
@@ -189,7 +242,7 @@ pub fn movement(map: &Map, character: &Character, spawn: [i32; 2]) -> Result<()>
         }
     }
     println!(
-        "Movement OK: original-map walk/run steps, jump arc/landing and all six action poses; matching simulation timing at 5/30/60/144/240 FPS"
+        "Movement OK: original-map walk/run steps, jump arc/landing and all sixteen supported action poses; matching simulation timing at 5/30/60/144/240 FPS"
     );
     for action in Action::ALL {
         println!(

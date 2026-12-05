@@ -26,7 +26,13 @@
 
 ## What's here
 
-This fork starts at a native offline login and character-creation preview, then loads an empty Twin City locally with the chosen name and body.
+This fork starts in **online mode**. Its Rust transport can authenticate against
+the compatibility lab, complete the native game exchange/admission and receive
+character data and the server's initial map/position through its ordered entry
+handshake. The initial online scene loads the server character's equipment and
+map, with nearby ordinary static NPCs and server-backed walking/running/jumping.
+NPC dialogs, direct portal transfers, silver shops, warehouse storage/banking and inventory/equipment controls are implemented. Disposable native-server probes cover buying/selling, equipment, storage and allocation. Combat and other moving entities remain pending; see [world UI](docs/world-ui.md) for supported controls and limits.
+Use **`--offline`** for the independent login/creation/Twin City preview.
 
 - Map and character rendering, equipment, shadows and nameplates
 - Walking, running, jumping and collision
@@ -35,7 +41,12 @@ This fork starts at a native offline login and character-creation preview, then 
 - Readers for the original client files
 - Native login, dynamic Server.dat groups/servers, creation and timed loading previews
 
-**This is the skeleton, not the full client.** There is no server connection, combat, skill system, effects or game windows. Game assets are not included.
+**This is a rewrite in progress, not the full client.** Online creation now uses
+the native registration protocol. A centered native-art HUD, status and settings
+windows show continuing character updates. Other moving entities, combat,
+trade and social windows remain pending. Offline movement,
+class equipment and Super effects are available for visual testing. Game assets
+are not included. See [online setup and current limits](docs/online-client.md).
 
 Want to play the full client? **[Try it on the Preservation CO server](https://playconqueronline.com/).**
 
@@ -58,9 +69,11 @@ Build in Docker and launch the exported Rust executable natively on Windows:
 
 Prepare the original static UI artwork using the Windows or Linux instructions
 in [frontend preview](docs/frontend-preview.md). No Flash runtime is required.
-Use any nonempty preview credentials: login, 3.5 seconds loading, character
+For the offline preview, run `./scripts/windows/run.ps1 -Offline` (Linux:
+`bash scripts/linux/run.sh --offline`). Use any nonempty preview credentials:
+login, 3.5 seconds loading, character
 creation, then another loading screen and Twin City. This does not use the server.
-Use `-Scene` (Linux `--scene`) to open the scene directly.
+Use `-Offline -Scene` (Linux `--offline --scene`) to open the scene directly.
 
 The default build exports `dist/windows-x64/debug/conquer-sandbox.exe`. Add
 `-Configuration Release` to both commands for release output. The original loader
@@ -103,8 +116,10 @@ pacing/waits; they are not GPU-only timings. Skipped surface frames are not coun
 | `/` | Toggle run/walk |
 | Shift + click | Turn |
 | Space | Stop after the current step or jump |
-| F6 | Cycle render cap: 30, 60, 144, display rate |
-| F2 in world | Return to the login preview |
+| Action panel / inventory drag to F1–F10 | Bind an action or usable item |
+| F1–F10 or right-click a shortcut | Perform the bound action or use the item |
+| Ctrl+F6 | Cycle render cap: 30, 60, 144, display rate |
+| Ctrl+F2 in world | Return to the login preview |
 | Escape | Login: confirm exit; creation: Back; world: open exit dialog |
 | Minimap buttons | Toggle crop/full-map view and expand/collapse |
 

@@ -24,6 +24,8 @@ pub struct Pose {
     pub action: Action,
     pub progress: Option<f32>,
     instance: u64,
+    pub action_elapsed: Option<f32>,
+    pub cool_echo: Option<sandbox_net::movement::CoolEcho>,
 }
 impl Pose {
     pub fn interpolate(previous: Self, current: Self, alpha: f32) -> Self {
@@ -56,6 +58,8 @@ pub struct Player {
     step_durations: [Duration; 4],
     route: VecDeque<[i32; 2]>,
     segment: Option<Segment>,
+    social: Option<sandbox_net::movement::SocialPose>,
+    pending_social: Option<sandbox_net::social::Social>,
 }
 impl Player {
     pub fn new(
@@ -97,6 +101,8 @@ impl Player {
             step_durations,
             route: VecDeque::new(),
             segment: None,
+            social: None,
+            pending_social: None,
         })
     }
     pub fn cell(&self) -> [i32; 2] {
@@ -118,12 +124,135 @@ impl Player {
             action: self.action,
             progress: self.progress(),
             instance: self.action_instance,
+            action_elapsed: self.social.map(|s| s.started.elapsed().as_secs_f32()),
+            cool_echo: self.social.and_then(|s| s.cool),
         }
     }
     pub fn stop(&mut self) {
         self.route.clear();
     }
+    pub fn play_social(&mut self, action: sandbox_net::social::Social) {
+        self.route.clear();
+        self.pending_social = Some(action);
+    }
+    pub fn present_network(
+        &mut self,
+        map: &Map,
+        snapshot: sandbox_net::movement::Snapshot,
+        now: std::time::Instant,
+    ) -> Result<(), String> {
+        // A destination position may become visible before its queued map event.
+        // Keep the last pose until the matching map is installed.
+        if snapshot.location.map != map.id {
+            return Ok(());
+        }
+        if u32::from(snapshot.location.x) >= map.data.width
+            || u32::from(snapshot.location.y) >= map.data.height
+            || snapshot.location.facing > 7
+            || snapshot.step.is_some_and(|step| {
+                [step.from, step.to].into_iter().any(|p| {
+                    u32::from(p[0]) >= map.data.width || u32::from(p[1]) >= map.data.height
+                })
+            })
+        {
+            return Err("Server movement position is outside the loaded map".into());
+        }
+        let render_time = now.checked_sub(Duration::from_millis(20)).unwrap_or(now);
+        self.sample_network(snapshot, render_time);
+        Ok(())
+    }
+    fn sample_network(
+        &mut self,
+        snapshot: sandbox_net::movement::Snapshot,
+        now: std::time::Instant,
+    ) {
+        use sandbox_net::movement::Kind;
+        self.route.clear();
+        self.segment = None;
+        self.height = 0.0;
+        self.action = Action::Idle;
+        self.social = None;
+        self.position = snapshot.destination().map(f32::from);
+        self.facing = -(f32::from(snapshot.location.facing) + 1.0) * std::f32::consts::FRAC_PI_4;
+        let step = match snapshot.step {
+            Some(step) if now >= step.started => Some(step),
+            current => {
+                let previous = snapshot
+                    .previous_step
+                    .filter(|s| now >= s.started && now < s.started + s.duration);
+                if previous.is_none()
+                    && let Some(next) = current
+                {
+                    self.position = next.from.map(f32::from);
+                }
+                previous
+            }
+        };
+        if let Some(step) = step {
+            let from = step.from.map(f32::from);
+            let to = step.to.map(f32::from);
+            self.action_instance = step.sequence;
+            if let Kind::Walk { .. } = step.kind
+                && let Ok(direction) = sandbox_net::movement::direction(step.from, step.to)
+            {
+                self.facing = -(f32::from(direction) + 1.0) * std::f32::consts::FRAC_PI_4;
+            }
+            if step.kind == Kind::Jump {
+                self.facing = jump_facing(from, to).unwrap_or(self.facing);
+            }
+            let elapsed = now
+                .saturating_duration_since(step.started)
+                .min(step.duration);
+            {
+                let progress = elapsed.as_secs_f32() / step.duration.as_secs_f32();
+                let peak = if step.kind == Kind::Jump {
+                    jump_motion(from, to, step.duration).peak_screen_pixels
+                } else {
+                    0.0
+                };
+                self.action = match step.kind {
+                    Kind::Jump => Action::Jump,
+                    Kind::Walk {
+                        running: false,
+                        right_foot: false,
+                    } => Action::WalkLeft,
+                    Kind::Walk {
+                        running: false,
+                        right_foot: true,
+                    } => Action::WalkRight,
+                    Kind::Walk {
+                        running: true,
+                        right_foot: false,
+                    } => Action::RunLeft,
+                    Kind::Walk {
+                        running: true,
+                        right_foot: true,
+                    } => Action::RunRight,
+                };
+                self.position = [0, 1].map(|axis| from[axis] + (to[axis] - from[axis]) * progress);
+                self.height = if step.kind == Kind::Jump && progress < 1.0 {
+                    jump_screen_height(peak, progress)
+                } else {
+                    0.0
+                };
+                self.segment = Some(Segment {
+                    start: from,
+                    target: to,
+                    elapsed,
+                    duration: step.duration,
+                    peak,
+                    jump: step.kind == Kind::Jump,
+                });
+            }
+        } else if let Some(social) = snapshot.social {
+            self.action = Action::Social(social.action);
+            self.action_instance = social.sequence;
+            self.social = Some(social);
+        }
+    }
     pub fn go(&mut self, map: &Map, target: [i32; 2]) {
+        self.social = None;
+        self.pending_social = None;
         let start = self
             .segment
             .as_ref()
@@ -136,6 +265,8 @@ impl Player {
         if self.segment.is_some() {
             return;
         }
+        self.social = None;
+        self.pending_social = None;
         let start = self.cell();
         let clamped =
             clamp_jump_target(self.position, requested.map(|v| v as f32)).map(|v| v.round() as i32);
@@ -169,6 +300,21 @@ impl Player {
         }
     }
     pub fn tick(&mut self, dt: f32) {
+        if self.segment.is_none() {
+            if let Some(action) = self.pending_social.take() {
+                self.action_instance = self.action_instance.wrapping_add(1);
+                self.social = Some(sandbox_net::movement::SocialPose {
+                    action,
+                    started: std::time::Instant::now(),
+                    sequence: self.action_instance,
+                    cool: None,
+                });
+            }
+            if let Some(social) = self.social {
+                self.action = Action::Social(social.action);
+                return;
+            }
+        }
         if !dt.is_finite() || dt <= 0.0 {
             return;
         }
@@ -240,6 +386,26 @@ fn line(start: [i32; 2], end: [i32; 2]) -> Vec<[i32; 2]> {
             })
         })
         .collect()
+}
+pub fn network_route(map: &Map, from: [u16; 2], target: [i32; 2]) -> Option<Vec<[u16; 2]>> {
+    let route = route(from.map(i32::from), target, |p| map.walkable(p))?;
+    if route.len() > 256 {
+        return None;
+    }
+    route
+        .into_iter()
+        .map(|p| Some([p[0].try_into().ok()?, p[1].try_into().ok()?]))
+        .collect()
+}
+pub fn network_jump(map: &Map, from: [u16; 2], target: [i32; 2]) -> Option<[u16; 2]> {
+    let start = from.map(i32::from);
+    let clamped =
+        clamp_jump_target(from.map(f32::from), target.map(|v| v as f32)).map(|v| v.round() as i32);
+    let to = line(start, clamped)
+        .into_iter()
+        .skip(1)
+        .rfind(|p| jump_allowed(map, start, *p))?;
+    Some([to[0].try_into().ok()?, to[1].try_into().ok()?])
 }
 fn jump_allowed(map: &Map, start: [i32; 2], target: [i32; 2]) -> bool {
     if start == target
@@ -318,6 +484,228 @@ fn route(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn destination_snapshot_before_map_install_keeps_the_old_pose_but_bad_same_map_coordinates_fail()
+     {
+        use sandbox_data::{
+            VirtualPath,
+            map::{DMap, MapCell},
+        };
+        let map = Map {
+            id: 1002,
+            extent: [128., 128.],
+            sprites: Vec::new(),
+            data: DMap {
+                header: [0; 2],
+                puzzle_path: VirtualPath::try_from("synthetic.pul").unwrap(),
+                width: 2,
+                height: 2,
+                cells: vec![
+                    MapCell {
+                        access: 0,
+                        surface: 0,
+                        elevation: 0
+                    };
+                    4
+                ],
+                row_checksums: Vec::new(),
+                portals: Vec::new(),
+                scene_objects: Vec::new(),
+                terrain_objects: Vec::new(),
+                effect_objects: Vec::new(),
+                sound_objects: Vec::new(),
+                transformed_effect_objects: Vec::new(),
+                additional_layer_prefix: None,
+                additional_puzzle_layers: Vec::new(),
+                trailing_bytes: Vec::new(),
+            },
+        };
+        let mut player = straight_route(false);
+        let mut network = sandbox_net::movement::Movement::default();
+        network.activate(
+            42,
+            sandbox_net::packet::WorldLocation {
+                map: 1036,
+                x: 193,
+                y: 195,
+                facing: 0,
+            },
+        );
+        let now = std::time::Instant::now();
+        assert!(
+            player
+                .present_network(&map, network.snapshot.unwrap(), now)
+                .is_ok()
+        );
+        assert_eq!(player.position, [0., 0.]);
+        network.transfer(sandbox_net::packet::WorldLocation {
+            map: 1002,
+            x: 9,
+            y: 9,
+            facing: 0,
+        });
+        assert!(
+            player
+                .present_network(&map, network.snapshot.unwrap(), now)
+                .is_err()
+        );
+        network.transfer(sandbox_net::packet::WorldLocation {
+            map: 1002,
+            x: 1,
+            y: 1,
+            facing: 0,
+        });
+        assert!(
+            player
+                .present_network(&map, network.snapshot.unwrap(), now)
+                .is_ok()
+        );
+        assert_eq!(player.position, [1., 1.]);
+    }
+    #[test]
+    fn buffered_pose_crosses_jittered_step_boundaries_at_constant_speed_and_snaps_corrections() {
+        use sandbox_net::{
+            movement::{Movement, Plan},
+            packet::{Action as NetAction, WorldLocation},
+        };
+        let start = std::time::Instant::now();
+        let mut network = Movement::default();
+        network.activate(
+            42,
+            WorldLocation {
+                map: 1002,
+                x: 100,
+                y: 100,
+                facing: 6,
+            },
+        );
+        network
+            .plan(Plan::Route {
+                epoch: 0,
+                from: [100, 100],
+                cells: vec![[101, 100], [102, 100], [103, 100]],
+                running: true,
+                durations: [Duration::from_millis(200); 4],
+            })
+            .unwrap();
+        let mut player = straight_route(true);
+        for ms in 0..=620 {
+            let now = start + Duration::from_millis(ms);
+            if [0, 207, 416, 616].contains(&ms) {
+                network.advance(now, 0).unwrap();
+            }
+            player.sample_network(
+                network.snapshot.unwrap(),
+                now.checked_sub(Duration::from_millis(20)).unwrap(),
+            );
+            let expected = 100.0 + ms.saturating_sub(20).min(600) as f32 / 200.0;
+            assert!(
+                (player.position[0] - expected).abs() < 0.0001,
+                "ms {ms}: {:?} expected {expected}",
+                player.position
+            );
+        }
+        assert_eq!(player.action, Action::Idle);
+        network
+            .receive(
+                NetAction {
+                    timestamp: 0,
+                    identity: 42,
+                    data: 0,
+                    x: 90,
+                    y: 91,
+                    facing: 6,
+                    subtype: 108,
+                },
+                0,
+            )
+            .unwrap();
+        player.sample_network(
+            network.snapshot.unwrap(),
+            start + Duration::from_millis(601),
+        );
+        assert_eq!(player.position, [90.0, 91.0]);
+        assert!(network.snapshot.unwrap().previous_step.is_none());
+    }
+    #[test]
+    fn online_pose_samples_real_time_without_redraw_dependent_advancement() {
+        use sandbox_net::{
+            movement::{Kind, Snapshot, Step},
+            packet::WorldLocation,
+        };
+        let start = std::time::Instant::now();
+        let mut snapshot = Snapshot {
+            identity: 42,
+            location: WorldLocation {
+                map: 1002,
+                x: 101,
+                y: 100,
+                facing: 6,
+            },
+            epoch: 0,
+            sent: 1,
+            confirmed: Some([100, 100]),
+            social: None,
+            social_echo: None,
+            previous_step: None,
+            step: Some(Step {
+                from: [100, 100],
+                to: [101, 100],
+                kind: Kind::Walk {
+                    running: true,
+                    right_foot: false,
+                },
+                started: start,
+                duration: Duration::from_millis(200),
+                sequence: 1,
+            }),
+        };
+        for fps in [30, 60, 144, 240] {
+            let mut player = straight_route(true);
+            for frame in 0..fps {
+                player.sample_network(
+                    snapshot,
+                    start + Duration::from_secs_f64(f64::from(frame) / f64::from(fps)),
+                );
+            }
+            player.sample_network(snapshot, start + Duration::from_millis(100));
+            assert_eq!(player.position, [100.5, 100.0]);
+            assert_eq!(player.action, Action::RunLeft);
+            assert!(player.route.is_empty());
+            assert_eq!(player.progress(), Some(0.5));
+            player.sample_network(snapshot, start + Duration::from_millis(205));
+            assert_eq!(player.action, Action::RunLeft);
+            assert_eq!(player.progress(), Some(1.0));
+            let mut stopped = snapshot;
+            stopped.step = None;
+            player.sample_network(stopped, start + Duration::from_millis(206));
+            assert_eq!(player.action, Action::Idle);
+        }
+        let mut player = straight_route(true);
+        snapshot.location.x = 104;
+        snapshot.step = Some(Step {
+            from: [100, 100],
+            to: [104, 100],
+            kind: Kind::Jump,
+            started: start,
+            duration: Duration::from_millis(600),
+            sequence: 2,
+        });
+        player.sample_network(snapshot, start + Duration::from_millis(300));
+        assert_eq!(player.position, [102.0, 100.0]);
+        assert!(player.height > 0.0);
+        assert_eq!(player.action, Action::Jump);
+        player.sample_network(snapshot, start + Duration::from_millis(600));
+        assert_eq!(player.position, [104.0, 100.0]);
+        assert_eq!(player.action, Action::Jump);
+        assert_eq!(player.height, 0.0);
+        snapshot.step = None;
+        snapshot.location.x = 90;
+        snapshot.epoch = 1;
+        player.sample_network(snapshot, start + Duration::from_millis(610));
+        assert_eq!(player.position, [90.0, 100.0]);
+        assert!(!player.moving());
+    }
     fn straight_route(running: bool) -> Player {
         Player {
             position: [0.0, 0.0],
@@ -335,6 +723,8 @@ mod tests {
             ],
             route: (1..=100).map(|x| [x, 0]).collect(),
             segment: None,
+            social: None,
+            pending_social: None,
         }
     }
     #[test]

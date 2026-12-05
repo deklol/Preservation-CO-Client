@@ -1,30 +1,48 @@
 // Source: @digitalm1nd on x.com / _dek on Discord — Preservation Conquer project — https://discord.gg/CvKPXEHYRY
 use crate::{assets::Result, character::Character};
 use image::{Pixel, Rgba, RgbaImage};
+use std::sync::{Arc, OnceLock};
 
 const FONT_SIZE: f32 = 12.0;
 const GUILD_COLOUR: [u8; 3] = [255, 255, 0];
 const RANK_COLOUR: [u8; 3] = [145, 185, 255];
-pub const BUILD_TEXT: &str =
-    "Skeleton test build by @digitalm1nd | Discord: _dek | discord.gg/CvKPXEHYRY";
 
-pub(crate) fn font() -> Result<fontdue::Font> {
-    system_font(&[fontdb::Family::Name("Arial"), fontdb::Family::SansSerif])
+type CachedFont = OnceLock<std::result::Result<Arc<fontdue::Font>, String>>;
+fn cached_font(
+    cache: &CachedFont,
+    load: impl FnOnce() -> Result<fontdue::Font>,
+) -> Result<Arc<fontdue::Font>> {
+    cache
+        .get_or_init(|| load().map(Arc::new).map_err(|e| e.to_string()))
+        .clone()
+        .map_err(Into::into)
 }
-pub(crate) fn monospace_font() -> Result<fontdue::Font> {
-    system_font(&[
-        fontdb::Family::Name("Courier New"),
-        fontdb::Family::Monospace,
-    ])
+pub(crate) fn font() -> Result<Arc<fontdue::Font>> {
+    static FONT: CachedFont = OnceLock::new();
+    cached_font(&FONT, || {
+        system_font(&[fontdb::Family::Name("Arial"), fontdb::Family::SansSerif])
+    })
+}
+pub(crate) fn monospace_font() -> Result<Arc<fontdue::Font>> {
+    static FONT: CachedFont = OnceLock::new();
+    cached_font(&FONT, || {
+        system_font(&[
+            fontdb::Family::Name("Courier New"),
+            fontdb::Family::Monospace,
+        ])
+    })
 }
 fn system_font(families: &[fontdb::Family<'_>]) -> Result<fontdue::Font> {
     system_font_style(families, fontdb::Style::Normal)
 }
-pub(crate) fn italic_font() -> Result<fontdue::Font> {
-    system_font_style(
-        &[fontdb::Family::Name("Arial"), fontdb::Family::SansSerif],
-        fontdb::Style::Italic,
-    )
+pub(crate) fn italic_font() -> Result<Arc<fontdue::Font>> {
+    static FONT: CachedFont = OnceLock::new();
+    cached_font(&FONT, || {
+        system_font_style(
+            &[fontdb::Family::Name("Arial"), fontdb::Family::SansSerif],
+            fontdb::Style::Italic,
+        )
+    })
 }
 fn system_font_style(
     families: &[fontdb::Family<'_>],
@@ -59,20 +77,30 @@ fn width(font: &fontdue::Font, text: &str) -> f32 {
 }
 
 fn text(image: &mut RgbaImage, font: &fontdue::Font, spans: &[(&str, [u8; 3])], origin: [f32; 2]) {
+    text_sized(image, font, spans, origin, FONT_SIZE);
+}
+fn text_sized(
+    image: &mut RgbaImage,
+    font: &fontdue::Font,
+    spans: &[(&str, [u8; 3])],
+    origin: [f32; 2],
+    size: f32,
+) {
     for shadow in [true, false] {
         let mut cursor = origin[0].round();
         for &(text, colour) in spans {
             let colour = if shadow { [0, 0, 0] } else { colour };
             let offset = i32::from(shadow);
             for character in text.chars() {
-                let (metrics, bitmap) = font.rasterize(character, FONT_SIZE);
+                let (metrics, bitmap) = font.rasterize(character, size);
                 for row in 0..metrics.height {
                     for column in 0..metrics.width {
                         let x = cursor.round() as i32 + metrics.xmin + column as i32 + offset;
-                        let y =
-                            origin[1].round() as i32 + 12 - metrics.ymin - metrics.height as i32
-                                + row as i32
-                                + offset;
+                        let y = origin[1].round() as i32 + size.round() as i32
+                            - metrics.ymin
+                            - metrics.height as i32
+                            + row as i32
+                            + offset;
                         if x < 0 || y < 0 || x >= image.width() as i32 || y >= image.height() as i32
                         {
                             continue;
@@ -86,6 +114,25 @@ fn text(image: &mut RgbaImage, font: &fontdue::Font, spans: &[(&str, [u8; 3])], 
             }
         }
     }
+}
+pub(crate) fn write(
+    image: &mut RgbaImage,
+    font: &fontdue::Font,
+    value: &str,
+    origin: [f32; 2],
+    color: [u8; 3],
+) {
+    text(image, font, &[(value, color)], origin);
+}
+pub(crate) fn write_sized(
+    image: &mut RgbaImage,
+    font: &fontdue::Font,
+    value: &str,
+    origin: [f32; 2],
+    size: f32,
+    color: [u8; 3],
+) {
+    text_sized(image, font, &[(value, color)], origin, size);
 }
 
 pub fn image(character: &Character) -> Result<RgbaImage> {
@@ -115,6 +162,9 @@ pub fn image(character: &Character) -> Result<RgbaImage> {
         &[(&character.name, [255, 255, 255])],
         [(256.0 - width(&font, &character.name)) * 0.5, 13.0],
     );
+    if character.maximum_health == 0 {
+        return Ok(image);
+    }
     for y in 28..34 {
         for x in 102..154 {
             image.put_pixel(x, y, Rgba([0, 0, 0, 255]));
@@ -132,16 +182,37 @@ pub fn image(character: &Character) -> Result<RgbaImage> {
 }
 
 pub fn build_banner(server: &str) -> Result<RgbaImage> {
+    status_banner(&crate::world_info::line(server, None, None, None, None))
+}
+pub fn status_banner(banner: &str) -> Result<RgbaImage> {
+    let font = italic_font()?;
+    let mut image = RgbaImage::new(width(&font, banner).ceil() as u32 + 2, 16);
+    text(&mut image, &font, &[(banner, GUILD_COLOUR)], [0.0, 0.0]);
+    Ok(image)
+}
+
+pub fn npc_name(name: &str) -> Result<RgbaImage> {
     let font = font()?;
-    let banner = format!("[{server}] {BUILD_TEXT}");
-    let mut image = RgbaImage::new(width(&font, &banner).ceil() as u32 + 2, 16);
-    text(&mut image, &font, &[(&banner, GUILD_COLOUR)], [0.0, 0.0]);
+    let mut image = RgbaImage::new(256, 18);
+    text(
+        &mut image,
+        &font,
+        &[(name, [70, 220, 70])],
+        [(256.0 - width(&font, name)) * 0.5, 0.0],
+    );
     Ok(image)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn unavailable_fonts_are_not_rescanned_for_every_new_label() {
+        let cache = OnceLock::new();
+        assert!(cached_font(&cache, || Err("Unavailable test font".into())).is_err());
+        assert!(cached_font(&cache, || panic!("font scan repeated")).is_err());
+    }
 
     #[test]
     fn translucent_text_preserves_the_shadow_under_it() {
