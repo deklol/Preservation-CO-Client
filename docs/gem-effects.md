@@ -83,8 +83,13 @@ Exact packed-string/allocation bounds need separate wire-layout verification;
 do not copy an emulator allocation size or infer a native broadcast radius from
 Redux's comments.
 
-The rewrite has no combat and does not yet consume/render these role effects.
-The next work belongs with combat and remote-actor presentation:
+The rewrite now consumes bounded native 1015/10 role-effect events and prepares
+named effects on workers; see [combat](actors-combat.md). The common C3 loader
+now includes SHAP/SMOT ribbons, including goldendragon's previously missing tails.
+Named asset/geometry replay passes for all eight listed gem effects and Aegis4.
+This does not establish live proc probabilities, spatial audio or visual parity.
+The original research sequence below is retained as context; native visual and
+long-session verification remain outstanding:
 
 1. Recover and bound native 1015/10 strings, retaining unknown fields.
 2. Queue server-issued events by actor/map/session without client proc RNG.

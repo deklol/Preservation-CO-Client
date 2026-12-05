@@ -59,6 +59,7 @@ docs/world-ui.md
 docs/unicode-text.md
 docs/actions-hotbar.md
 docs/gem-effects.md
+docs/actors-combat.md
 docs/weapon-effects.md
 docs/original-client-vm.md
 docs/reference-session.md

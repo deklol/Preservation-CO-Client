@@ -1,5 +1,12 @@
 # Online and offline launch modes
 
+Moving creatures/remote-player records and initial combat paths are now
+implemented; see [actors and combat](actors-combat.md) for native packet evidence,
+explicit disposable probes and remaining acceptance gaps. Real creature spawns,
+melee/kill results, Phoenix and Aegis4 have been observed. Remote-player sessions,
+manual spell confirmation, complete death/revive and interactive visual parity
+remain unfinished; this is not complete online combat.
+
 The top-left world label now follows the native English server/coordinates/ping/
 FPS/date/weekday/time format. Native 1033 time updates and 1009/27 ping replies
 are handled by the shared transport; ping scheduling stays on its worker, separate

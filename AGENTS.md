@@ -5,6 +5,19 @@ files import or point here; maintain shared instructions in this file.
 
 ## Original behavior first
 
+- December 6 combat follow-up: see docs/actors-combat.md for native pickup 280,
+  hit 320, TME terrain sequences and status-driven Cyclone timing. Local pickup
+  presentation starts after writing the request; never await a self-echo or use
+  the floor item ID as the picker. Incoming pickup animations drive remote actors.
+  Keep XP-ready and active-buff display clocks separate and reset both on fresh
+  character initialization. Super gem and
+  target role effects follow actor translation without inheriting actor size or
+  facing. Persistent effects loop until received status removal, preserving their
+  clocks through movement. Camera clamping and zoom picking share the displaced
+  player anchor. The XP bar is raised 10px by owner request. Active-XP extra time,
+  kill extensions, projectile/special playback and full skill visual parity remain
+  explicit gaps; never clear server buffs from a presentation timeout.
+
 - Before implementing or changing a game feature, use the repository's Docker
   REA/rea-agents 7.0.0 tools to investigate how the original 5065 client and
   supplied original server implement it. Read [the REA guide](docs/rea.md) and
@@ -31,6 +44,65 @@ files import or point here; maintain shared instructions in this file.
   does not authorize new live experiments or require a Flash runtime in the rewrite.
 
 ## Project and scope
+
+- Footer Skill and right-edge skill-tray icons/page controls keep the normal
+  cursor, per the owner's latest clarification; preserve skill tooltips. All four
+  Status pages retain their selected tab and dynamic battle-power badge.
+  Proficiency categories use Control.Ani Button90/91/92 and native level marks
+  (0x46636e / 0x4663bd), not plain replacement labels or a single rank symbol.
+  XP-ready status 26/0x10 starts a worker-owned 20-second window. Its shrinking
+  green/yellow/red bar is an independent GPU layer, not a full-HUD redraw clock.
+  Expiry sends native action 93 once; preserve received flags separately from
+  the expired presentation window. Clearing/reinitializing discards its clock.
+  Actor status 26/0x800 starts the native 3.75-second mesh fade; dead spawns must
+  retain death state. Server 132 still owns entity removal. Floor items wait for
+  native 1101/action 2; never delete them on an invented client TTL or poll the
+  server per render. See docs/actors-combat.md for lifetime assignments and limits.
+
+- Shared effect support includes native C3 SHAP/SMOT ribbons. Use the shared
+  loader for gem/skill trails; do not patch only goldendragon. Audit via
+  content.ps1 -Action CombatAssets / content.sh combat-assets. Missing source
+  assets and rejected particle profiles stay explicit. 2100096/2100097 CP-card
+  artwork is absent from the frozen English corpus; do not claim corrected icons
+  from metadata names or substitute unrelated item art as native parity.
+  Self-targeting XP selections activate without replacing the regular footer
+  skill. Disabled/passive skills are dark and silent in both UI locations; clear
+  an unusable/removed selection. Native 1025 proficiency and owned 109/110 removal
+  are server-driven, not local awards. Sent attack cues are presentation only,
+  separate from damage; preserve the committed clip and defer new locomotion on
+  the worker. See docs/actors-combat.md for native evidence and remaining limits.
+
+- December 5 feedback: the footer Skill control toggles right-edge physical/magic
+  trays, with XP between them when the received status permits it; the status
+  skill page is separate. Use Magic.Ani and its native 50-pixel icon region,
+  excluding padded DDS space. Enabled selection updates the footer icon and
+  closes every tray. Unavailable skills use dark icons and silently ignore input;
+  explicit server resources/equipment determine eligibility. Use native attack
+  sound mappings through the shared mixer. Moving actors need the ground-shadow
+  pass too. Ordinary death uses authored 330 -> 331, not hit reaction 320;
+  severity/moving variants and full corpse lifecycle visual parity remain pending.
+  Creature bars
+  start from spawn HP and are red; dead actors have no empty bar. Unknown maxima
+  remain unknown even when an alive status bar is shown. Ctrl-left-click latches
+  worker-paced repeats; other actions cancel queued melee/bow requests. Keep
+  latency/corrections/server death authoritative and never pace hits on redraws.
+  Cancellation stops approach/future attacks, not the finite attack animation
+  already playing; retain its presentation clock and finish the committed step.
+  See docs/actors-combat.md for exact evidence, secondary XP mapping and pending
+  interactive verification; do not treat the synthetic XP-ready image as live proof.
+
+- Actor/combat work is documented in docs/actors-combat.md. Keep native 1014
+  name count at wire 90 and its one-byte tail, 32-byte 1022, 12-byte 1103,
+  1105 count at 16 with twelve-byte rows/tail, and 1015's two-byte tail.
+  Actor state and appearances are bounded and reset across maps/sessions;
+  never derive a remote actor from the local preview. Reserve bounded combat
+  history for both local and remote fights. Native creature reception, melee/kill,
+  Phoenix and Aegis4 were observed in a separate disposable lab. Hercules remains
+  unconfirmed; a sent cast is not success. Remote-player sessions, spell effects,
+  complete death/revive and interactive parity remain pending. The guarded
+  actors-combat-01 probe temporarily equips an existing spare club and restores
+  the sword; inspect interrupted copies before retrying. Never promote its
+  combat/XP/equipment experiment state to the SQL baseline or working server.
 
 - Arabic/RTL/emoji presentation is an opt-in extension via
   `--experimental-unicode`; see docs/unicode-text.md. Keep UTF-8 UI strings,
@@ -623,7 +695,8 @@ bash scripts/linux/verify.sh check-references
   Fury is fastflash, not Redux's lounder1. Native selection uses occupied sockets
   and caller-specific chance gates; Tortoise recovery is defensive, with a
   separate blessed-gear Aegis override. Server sends 1015/10 role effects. Combat
-  and their bounded receiver/presentation remain pending; never fake proc timing
+  now has a bounded receiver/presentation path; live proc timing and visual parity
+  remain pending. Never fake proc timing
   locally or copy emulator probabilities. Keep the verified native rules separate
   from the existing Cool burst and continuous weapon effects.
 - Inventory/shop/storage item hover keeps the normal cursor. Left-click lifts an

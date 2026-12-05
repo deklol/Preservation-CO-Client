@@ -1,5 +1,11 @@
 # Conquer Online 5065 rewrite audit
 
+December 5 actor/combat follow-up: [actors-combat.md](actors-combat.md) records
+the native 1014/1022/1103/1105/1015 implementation, creature appearance replay and
+confirmed server melee/kill/proc results. These advance the actor/combat stages;
+neither stage is complete. Remote-player round trips, manual spells, complete
+death/revive, presentation and multiplayer validation remain acceptance work.
+
 The current project is a useful Rust rendering and movement foundation. A playable
 5065 replacement still needs the network protocol, a world containing multiple
 entities, gameplay state, the original interface, effects, and broader content

@@ -1,5 +1,32 @@
 # Tools and platform scripts
 
+`content.ps1 -Action CombatAssets -OutputPath <new-private-report.json>` and
+`bash scripts/linux/content.sh combat-assets <new-private-report.json>` run the
+Rust `client-tools audit-combat-assets` audit. They inspect every original item
+record and registered inventory/floor image, probe server-only CP-card paths,
+scan all effect objects for shared SHAP/SMOT ribbons, and retain missing files,
+decoder failures and attack timing metadata. `skillPresentation` covers every
+MagicType identity/level, role/sound/TME dependencies, timing offsets and explicit
+playback coverage gaps. This checks assets, not successful online casts. Reports must be new files under
+private-validation. No sockets, audio devices, player mutations or source-asset
+changes are involved. See [combat evidence and limits](actors-combat.md).
+
+The world-UI replay also writes a labelled synthetic local pickup sequence and
+pickup-animation.json. It exercises action 280 without an incoming echo, ignores
+self echoes during/after the clip, and checks return to idle using the recorded
+character's native motion. It does not pick up a live item or mutate inventory.
+
+Actor replay now also writes combat-effects.json for common gem/Hercules/Cyclone
+geometry/texture checks and decoded attack/death sound metadata in actors.json.
+The world-UI replay writes combat-audio.json and explicitly synthetic proficiency
+captures. None of these checks establishes audible playback or live progression.
+
+Actor model replay uses `run.ps1 -CheckActorAssets <native-probe> -UiOutput
+<new-directory>` / `run.sh --check-actor-assets <native-probe> <new-directory>`.
+It decodes the captured native actor records and checks original meshes,
+textures and poses without sockets/audio. See [actors and combat](actors-combat.md)
+for the explicit disposable fixture and current verification limits.
+
 `run.ps1 -CheckLoginIntro <new-directory>` / `run.sh --check-login-intro
 <new-directory>` export the original opening and check its input gate, with no
 server login. Platform ui-assets scripts now decode the loginFlash movie and

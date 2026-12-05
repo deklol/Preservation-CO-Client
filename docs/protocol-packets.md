@@ -1,5 +1,21 @@
 # Native packet field catalog
 
+## Weapon proficiency and removal (December 5)
+
+Frozen MsgServer.exe 0x47d891 constructs type **1025** with a 12-byte payload,
+16 bytes including the header. ID is u32 at wire 4; level is u16 at 8; bytes
+10..12 are reserved and retained; EXP is u32 at 12. Do not use Redux's 22-byte
+allocation. Native 0x4ca80b routes type/100 == 4 to one-hand, == 5 to two-hand,
+and other types to the remaining list. State is bounded to 128 records and is
+cleared on a fresh user initialization. Native CSV catalogs supply names/EXP.
+
+Conquer.exe 0x4c06dd checks local identity at wire 8 before subtype **109** calls
+magic removal 0x4c47f3, or **110** calls proficiency removal 0x4ca853. Both use
+the ID dword at wire 12. Duplicate removals are harmless; another actor's action
+must not remove local skills. UI selection reconciles against the received list
+and current requirements. See [combat documentation](actors-combat.md) for hashes,
+private evidence and the live verification boundary.
+
 ## World-info clock and ping (December 5)
 
 Client 0x469599 formats the English line as
