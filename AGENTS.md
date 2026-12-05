@@ -32,6 +32,13 @@ files import or point here; maintain shared instructions in this file.
 
 ## Project and scope
 
+- Arabic/RTL/emoji presentation is an opt-in extension via
+  `--experimental-unicode`; see docs/unicode-text.md. Keep UTF-8 UI strings,
+  shaping, bidi, grapheme editing and fallback fonts separate from the legacy
+  GBK wire profile. Never silently send UTF-8 or replacement bytes to a 5065
+  server. Future UTF-8 servers require an explicit encoding/profile agreement;
+  text rendering fixtures do not establish online chat delivery. Noto emoji
+  downloads are explicit, pinned and repository-local under assets/fonts.
 - This project builds a native MMORPG game client for Conquer Online 5065.
   Design features for a persistent, shared online world: multiple players,
   server-owned characters and inventory, NPCs/monsters, combat, progression,
@@ -256,6 +263,19 @@ files import or point here; maintain shared instructions in this file.
   Use the English start.dat login panel and the original Courier description
   typography. See the measured bounds in docs/frontend-preview.md. Inspect
   original/rewrite screenshots before describing a visual change as matching.
+- Normal launch first plays loginFlash.swf sprite 11's one-shot 27-frame/30-Hz
+  opening, before server/account interaction. Use predecoded local frames; start
+  at first successful presentation and require the final frame before unlocking.
+  Preserve its native video/timing, separate from thumbnail
+  start.dat/rsDragon selection effects. Do not replay on group changes or return
+  to login. See docs/frontend-preview.md and --check-login-intro. The direct
+  offline scene and explicit diagnostic flows can bypass the opening.
+  Start the login background music during the intro and retain the same voice
+  into login without restarting; defer interactive page/hover cues until unlock.
+  Fill the movie viewport uniformly on the GPU, cropping edges rather than
+  pillarboxing or stretching the dragons. Reflow handoff chrome with the same
+  header/account art and anchors as the login UI; do not letterbox the prepared
+  whole-stage handoff frames or crop away its final header/footer.
 - Frontend resizing reflows the reference layout through frontend_layout.rs;
   share its transforms with hit testing and retain foreground aspect ratios.
   Account history stores only explicitly remembered names in the ignored UI

@@ -1,10 +1,86 @@
 # Native login and creation preview
 
+## Opening dragon sequence
+
+The owner's `Screen Recording 2026-12-04 192939.mp4` is imported under
+references/recordings/. It shows a distinct opening before the login controls:
+two gold dragons join, followed by the header/account-panel handoff.
+Original loginFlash.swf (SHA-256
+558f1f2ebb523f05676a1cbc5fe2e6c601e67b45622e855859f34b942d78c577),
+sprite 11, runs **27 frames at 30 Hz**. Frames 1–24 display video stream 1;
+frames 25–27 replace it with the native bitmap/mask matrices. The sprite's
+frame-1 mask consumes clicks, and frame 27 stops the sprite and calls
+`_root.play()` to release the parent login timeline. The original root also has
+an 8.5-second load-failure fallback; that is not the normal animation duration.
+This local presentation has no server transaction to emulate.
+
+The platform ui-assets scripts extract the original FLV offline with JPEXS and
+decode PNGs with FFmpeg. Rust `prepare-ui-assets --finish-intro` combines the
+first 24 movie frames and the last three native bitmap/mask poses into bounded
+1024x768 `login-intro/1.png` through `27.png`, preserving source provenance.
+Native subpixel placements are rounded to pixels. Prepared handoff frames retain
+the authored bitmap labels as reference material; responsive playback instead
+uses the same English header/account artwork and anchors as the interactive UI.
+No Flash runtime, video
+decoder, ActionScript execution or shell process is needed by the game.
+
+Normal startup predecodes all 27 frames before the game window starts displaying
+them. Windows startup explicitly restores the window and requests focus once
+after initialization; the PowerShell launcher requests a normal window state.
+Later user minimization is left alone. Windows foreground activation policy can
+still decline the focus request. The playback clock starts at the first
+successfully presented frame, advances with elapsed time and holds the last
+frame until it has been presented.
+After the authored 900 ms it releases controls. Clicks, keyboard/IME insertion,
+Tab, Enter and login/group/server actions cannot pass through the opening.
+Login background music begins during the opening and continues into login
+without restarting. Interactive page/hover cues wait until the opening ends;
+the extracted movie itself contains no authored audio stream. The movie fills
+the viewport with uniform GPU scaling, preserving dragon proportions and
+cropping outer edges as needed instead of adding black
+side bars. The last three handoff poses reflow between the viewport center and
+the UI edges; horizontal strips expand while the dragon/account artwork keeps
+its existing proportions. The last pose lands on the normal responsive login
+layout. Native-sized video frames are uploaded once per authored frame; the
+runtime does not resize large movie bitmaps on the CPU for each frame.
+
+Play once per normal process launch in both online and offline modes. Returning
+to login or changing groups does not replay it. `--offline --scene` and explicit
+diagnostic/ordinary frontend screenshot flows bypass it; they do not establish
+interactive intro presentation. The dedicated check exports every frame and a
+wide/ultrawide/tall/small-window samples without sockets/audio/GPU:
+
+```powershell
+./scripts/windows/run.ps1 -CheckLoginIntro private-validation/dragon-intro/new-check
+```
+
+```sh
+bash scripts/linux/run.sh --check-login-intro private-validation/dragon-intro/new-check
+```
+
+`checks.json` records input blocking, final-frame presentation and release to
+login. Timing/input tests cover both launch modes and delayed first/final
+presentation. Original recording frames and exported rewrite frames were
+inspected; live desktop playback remains a separate check.
+
+December 5 validation passed 254 workspace tests, Clippy, Windows/MSVC/Linux
+build checks and the dedicated 27-frame intro export with wide-window/input-gate
+checks. Prepared frames are sealed into the UI manifest; frozen inputs and server
+state are unchanged.
+The resize follow-up also exported movie/handoff/end samples at wide,
+ultrawide, tall and small sizes; wide movie and wide/tall final chrome were
+visually inspected. The runtime GPU path and headless export share the same
+uniform-fill rectangle calculation.
+
+## Preview flow
+
 Use `--offline` to open this preview; normal startup is [online](online-client.md).
 This is an offline preview for testing the
 screens together; it does not authenticate, create server characters, or change
 the native server/database. Do not enter a real password. Any nonempty preview
 account and password work; the password is masked and cleared on login.
+Normal online and offline launches first play the original one-shot dragon
+opening; server selection and text input become available after it finishes.
 
 1. Select a group and server, enter preview credentials and click Login.
 2. Loading lasts 3.5 seconds, then opens character selection.
@@ -81,9 +157,10 @@ the authored frame-23-to-47 loop. Hover uses the separate 34-frame sprite 84;
 launch and group changes restart that thumbnail sequence. These are separate from
 the working character-selection effects in role.dat. All run at elapsed 30 Hz,
 independent of monitor FPS. Tooltips remain above controls.
-The full-stage rsDragon.swf overlay is not rendered. The owner requested that
-dragons stay within the selected server thumbnail, so startup and group changes
-use the thumbnail's own authored effect rather than rescaling the large dragons. Selected
+The full-stage rsDragon.swf server-selection overlay is not rendered. The owner
+requested thumbnail-sized selection dragons, so the first selection after the
+opening and later group changes use the thumbnail's own authored effect.
+This is separate from the loginFlash.swf opening described above. Selected
 groups use Group1.swf's 25-frame fire background under their own label. The
 group fire and hover glow align to the normal card's painted alpha bounds,
 excluding the transparent space at the bottom of the 158x58 stage. Effect

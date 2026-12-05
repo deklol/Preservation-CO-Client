@@ -15,6 +15,7 @@ mod hotbar;
 mod inventory_slots;
 mod item_catalog;
 mod labels;
+mod login_intro;
 mod map;
 mod minimap;
 mod motion_math;
@@ -32,6 +33,7 @@ mod scene_zoom;
 mod simulation_clock;
 mod texture_stream;
 mod transfer_view;
+mod unicode_text;
 mod validation;
 mod vitals;
 mod warmup_check;
@@ -162,6 +164,14 @@ impl ApplicationHandler for App {
                 window.inner_size().height as f32,
             ]);
             let cursors = cursors::Cursors::load(&mut self.assets, event_loop)?;
+            #[cfg(target_os = "windows")]
+            {
+                // Restore once after initialization; background launchers may
+                // supply a minimized startup state. Later user minimization wins.
+                window.set_visible(true);
+                window.set_minimized(false);
+                window.focus_window();
+            }
             Ok((window, renderer, cursors))
         })();
         match result {
@@ -1586,12 +1596,35 @@ impl App {
             }
             _ => {
                 let control = self.modifiers.control_key();
+                let visual = self.front.focus != frontend::Field::Password;
                 if let Some(input) = self.front.input() {
                     match event.physical_key {
                         PhysicalKey::Code(KeyCode::Backspace) => input.backspace(),
                         PhysicalKey::Code(KeyCode::Delete) => input.delete(),
-                        PhysicalKey::Code(KeyCode::ArrowLeft) => input.left(),
-                        PhysicalKey::Code(KeyCode::ArrowRight) => input.right(),
+                        PhysicalKey::Code(KeyCode::ArrowLeft) => {
+                            if let Some(caret) = visual
+                                .then(|| {
+                                    unicode_text::visual_move(&input.value, input.caret, false)
+                                })
+                                .flatten()
+                            {
+                                input.caret = caret;
+                                input.selected = false;
+                            } else {
+                                input.left();
+                            }
+                        }
+                        PhysicalKey::Code(KeyCode::ArrowRight) => {
+                            if let Some(caret) = visual
+                                .then(|| unicode_text::visual_move(&input.value, input.caret, true))
+                                .flatten()
+                            {
+                                input.caret = caret;
+                                input.selected = false;
+                            } else {
+                                input.right();
+                            }
+                        }
                         PhysicalKey::Code(KeyCode::Home) => {
                             input.caret = 0;
                             input.selected = false;
@@ -2135,11 +2168,31 @@ impl App {
             self.previous_pose = self.player.pose();
             return;
         }
-        let (image, revision) = self.front_view.render(&self.front, now);
+        let movie_frame = self
+            .front
+            .intro
+            .as_ref()
+            .map(|i| i.frame(now))
+            .filter(|frame| *frame <= 24);
+        let (image, revision) = if let Some(frame) = movie_frame {
+            self.front_view
+                .intro_movie_image(frame)
+                .expect("predecoded intro movie frame")
+        } else {
+            self.front_view.render(&self.front, now)
+        };
         if let Some(renderer) = &mut self.renderer {
-            match renderer.draw_front(image, revision) {
+            let result = if movie_frame.is_some() {
+                renderer.draw_front_movie(image, revision)
+            } else {
+                renderer.draw_front(image, revision)
+            };
+            match result {
                 Ok(true) => {
                     self.frame_stats_count += 1;
+                    if let Some(intro) = &mut self.front.intro {
+                        intro.presented(now);
+                    }
                     if self.front_view.loading_complete()
                         && let Some(gate) = &mut self.world_handoff
                         && gate.gpu_ready()
@@ -2325,6 +2378,9 @@ fn run() -> Result<()> {
     let mut spawn = None;
     let mut check = false;
     let mut check_creation = false;
+    let mut check_login_intro = None;
+    let mut experimental_unicode = false;
+    let mut check_unicode = None;
     let mut check_online_world = None;
     let mut check_world_ui = None;
     let mut check_online_warmup = None;
@@ -2376,6 +2432,19 @@ fn run() -> Result<()> {
             }
             "--check-assets" => check = true,
             "--check-creation" => check_creation = true,
+            "--check-login-intro" => {
+                check_login_intro = Some(PathBuf::from(
+                    args.next()
+                        .ok_or("--check-login-intro requires a new directory")?,
+                ))
+            }
+            "--experimental-unicode" => experimental_unicode = true,
+            "--check-unicode" => {
+                check_unicode = Some(PathBuf::from(
+                    args.next()
+                        .ok_or("--check-unicode requires a new directory")?,
+                ))
+            }
             "--export-npc-dialog" => {
                 export_npc_dialog = Some(PathBuf::from(
                     args.next().ok_or("Missing NPC dialog PNG destination")?,
@@ -2426,6 +2495,9 @@ fn run() -> Result<()> {
             }
             "--help" | "-h" => {
                 println!(
+                    "Experimental text: --experimental-unicode enables Arabic shaping, bidi, fallback fonts and emoji; --check-unicode <new-directory> exports local text/NPC fixtures. Legacy server encoding remains GBK."
+                );
+                println!(
                     "You must supply your own Conquer Online 5065 installation.\nconquer-sandbox --assets <installation> [--online | --offline] [--server-catalog <file>] [--map 1002] [--spawn X Y] [--body 1..4] [--scene] [--ui-assets <directory>] [--preview-screens <new-directory>] [--check-assets] [--check-online-world <private-probe.json>] [--check-online-warmup <new-private-report.json>] [--check-world-ui <private-probe.json> <new-directory>]\nOnline is the default: real login and an initial server-backed character/map view; walking/running/jumping use the server; NPC dialogs and portal requests are enabled; silver shops, warehouse and inventory controls are enabled; other moving entities, combat and full gameplay remain pending. --offline enables the independent local login/creation/world preview; --offline --scene opens Twin City directly. --check-online-world checks recorded server snapshot assets without sockets, audio or GUI. --check-online-warmup runs an explicit loopback admin/Test[PM] window/GPU startup check, without movement or grants, and writes a new private-validation report. No bundled assets."
                 );
                 return Ok(());
@@ -2451,7 +2523,19 @@ fn run() -> Result<()> {
         .ok_or("You must supply your own 5065 installation: --assets <directory>")?
         .canonicalize()?;
     let ui_root = ui_root.unwrap_or_else(|| root.parent().unwrap_or(&root).join("ui/5065"));
+    if experimental_unicode {
+        unicode_text::enable(&root)?;
+    }
     let mut assets = Assets::open(&root)?;
+    if let Some(directory) = check_login_intro {
+        return frontend_view::export_intro(&ui_root, &mut assets, &directory);
+    }
+    if let Some(directory) = check_unicode {
+        unicode_text::export(&directory)?;
+        npc_dialog::View::export_unicode(&mut assets, &directory)?;
+        frontend_view::export_unicode(&ui_root, &mut assets, &directory)?;
+        return Ok(());
+    }
     if let Some(path) = export_npc_dialog {
         if path.exists() {
             return Err("Use a new NPC dialog preview file".into());
@@ -2496,6 +2580,9 @@ fn run() -> Result<()> {
         view.export_interaction_checks(&output, &character)?;
         view.export_hotbar_checks(&mut assets, &output, &character)?;
         view.export_shop_checks(&mut assets, &output, &character)?;
+        if unicode_text::enabled() {
+            view.export_unicode(&character, &output)?;
+        }
         npc_dialog::View::export_checks(&mut assets, &output)?;
         let sample = world_info::line(
             "Lab5065",
@@ -2702,6 +2789,9 @@ fn run() -> Result<()> {
     };
     let mut catalog = sandbox_data::servers::ServerCatalog::parse(&catalog_bytes)?;
     let mut front_view = frontend_view::View::new(&ui_root, &mut assets)?;
+    if !scene && check_online_warmup.is_none() && preview_screens.is_none() && !benchmark_ui {
+        front_view.prepare_intro()?;
+    }
     for group in &mut catalog.groups {
         if let Some(name) = front_view.labels.get(&group.movie) {
             group.name = name.clone();
@@ -2709,6 +2799,9 @@ fn run() -> Result<()> {
     }
     let mut front = frontend::Frontend::new(catalog, scene);
     front.online = !offline;
+    if !scene && check_online_warmup.is_none() && preview_screens.is_none() && !benchmark_ui {
+        front.begin_intro();
+    }
     let profile_path = ui_root.join(if offline {
         "account-history.json"
     } else {

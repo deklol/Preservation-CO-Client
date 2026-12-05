@@ -3029,6 +3029,49 @@ impl View {
         )?;
         Ok(())
     }
+    pub fn export_unicode(
+        &mut self,
+        character: &Character,
+        directory: &std::path::Path,
+    ) -> Result<()> {
+        let old = self.status.clone();
+        let Some(status) = self.status.as_mut() else {
+            return Err("Unicode UI check needs a recorded snapshot".into());
+        };
+        status.messages = vec![(1, "مرحباً بالعالم 👋🏽 — Conquer 5065 — أهلاً يا أحمد 🇪🇬".into())];
+        let item = status
+            .items
+            .iter()
+            .find(|i| i.slot == 0)
+            .cloned()
+            .ok_or("Unicode tooltip check needs an inventory item")?;
+        let info = self
+            .catalog
+            .items
+            .get_mut(&item.kind)
+            .ok_or("Missing tooltip metadata")?;
+        let name = std::mem::replace(&mut info.name, "سيف خارق ⚔️ — العربية".into());
+        self.inventory = true;
+        self.panel = None;
+        self.hover = Some(Action::Item(item.identity));
+        self.cursor = [900., 200.];
+        self.revision = self.revision.wrapping_add(1);
+        let result = self
+            .render(character)
+            .0
+            .save(directory.join("unicode-chat-tooltip.png"));
+        self.catalog
+            .items
+            .get_mut(&item.kind)
+            .expect("retained metadata")
+            .name = name;
+        self.status = old;
+        self.hover = None;
+        self.revision = self.revision.wrapping_add(1);
+        result?;
+        Ok(())
+    }
+
     pub fn export(&mut self, directory: &std::path::Path, character: &Character) -> Result<()> {
         std::fs::create_dir(directory)?;
         let original = self.panel;
@@ -4339,6 +4382,15 @@ impl View {
                     };
                     let mut wrapped = Vec::new();
                     for line in lines {
+                        if let Some(rows) = crate::unicode_text::wrap(
+                            &line.text,
+                            240.,
+                            12.,
+                            crate::unicode_text::Style::Sans,
+                        ) {
+                            wrapped.extend(rows.into_iter().map(|row| (row, line.color)));
+                            continue;
+                        }
                         let mut row = String::new();
                         for word in line.text.split_whitespace() {
                             let next = if row.is_empty() {
@@ -4366,9 +4418,12 @@ impl View {
                     let width = (wrapped
                         .iter()
                         .map(|(l, _)| {
-                            l.chars()
-                                .map(|c| font.metrics(c, 12.0).advance_width)
-                                .sum::<f32>()
+                            crate::unicode_text::width(l, 12., crate::unicode_text::Style::Sans)
+                                .unwrap_or_else(|| {
+                                    l.chars()
+                                        .map(|c| font.metrics(c, 12.0).advance_width)
+                                        .sum::<f32>()
+                                })
                         })
                         .fold(0.0, f32::max)
                         + text_x
@@ -4423,7 +4478,16 @@ impl View {
                             &mut tip,
                             font,
                             line,
-                            [text_x, 4.0 + i as f32 * 18.0],
+                            [
+                                crate::unicode_text::right_aligned_x(
+                                    line,
+                                    12.,
+                                    crate::unicode_text::Style::Sans,
+                                    text_x,
+                                    width as f32 - text_x - 6.,
+                                ),
+                                4.0 + i as f32 * 18.0,
+                            ],
                             12.0,
                             *color,
                         );

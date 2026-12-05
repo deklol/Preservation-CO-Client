@@ -1,5 +1,17 @@
 # Tools and platform scripts
 
+`run.ps1 -CheckLoginIntro <new-directory>` / `run.sh --check-login-intro
+<new-directory>` export the original opening and check its input gate, with no
+server login. Platform ui-assets scripts now decode the loginFlash movie and
+call Rust `prepare-ui-assets --finish-intro` before sealing frame provenance.
+See [frontend opening](frontend-preview.md#opening-dragon-sequence).
+
+Experimental Arabic/RTL/emoji rendering and checks use
+`run.ps1 -ExperimentalUnicode` / `run.sh --experimental-unicode`.
+`unicode-fonts.ps1` / `unicode-fonts.sh` explicitly prepare the pinned local Noto
+emoji font and license. See [Unicode text](unicode-text.md) for offline/online
+examples and the separate legacy GBK boundary.
+
 ## Item services and headless UI checks
 
 `run.ps1 -CheckWorldUi <saved-probe.json> -UiOutput <new-directory>` or

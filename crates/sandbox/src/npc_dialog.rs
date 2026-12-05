@@ -33,9 +33,14 @@ fn layout(
     } else {
         page.text.replace('~', " ")
     };
+    let right = if crate::unicode_text::rtl(&description, 14., crate::unicode_text::Style::Sans) {
+        42.
+    } else {
+        18.
+    };
     let lines = wrap(
         &description,
-        (width as f32 - start - 18.).max(80.),
+        (width as f32 - start - right).max(80.),
         &measure,
     );
     let text_pages = lines.len().div_ceil(10).max(1);
@@ -136,6 +141,36 @@ pub struct View {
     pages: usize,
 }
 impl View {
+    pub fn export_unicode(assets: &mut Assets, directory: &std::path::Path) -> Result<()> {
+        let mut view = Self::load(assets)?;
+        view.replace(
+            assets,
+            Snapshot {
+                revision: 1,
+                visible: true,
+                text: "مرحباً بك في مدينة التوأم! Conquer 5065 — السلام عليكم 👋🏽 ❤️".into(),
+                options: vec![
+                    (1, "السوق 🛒".into()),
+                    (2, "المستودع 📦".into()),
+                    (255, "إلى اللقاء 👨‍👩‍👧‍👦".into()),
+                ],
+                input: Some((3, 127, "رسالتك:".into())),
+                ..Default::default()
+            },
+        );
+        view.insert("مرحباً بالعالم 🇪🇬");
+        view.overlay([1024., 768.])
+            .ok_or("Missing Unicode NPC preview")?
+            .0
+            .save(directory.join("unicode-npc.png"))?;
+        let mut input = crate::frontend::Input::default();
+        input.insert("سَلام 👨‍👩‍👧‍👦");
+        input.backspace();
+        if input.value != "سَلام " {
+            return Err("Grapheme textbox deletion failed".into());
+        }
+        Ok(())
+    }
     pub fn export_checks(assets: &mut Assets, directory: &std::path::Path) -> Result<()> {
         let mut view = Self::load(assets)?;
         for (revision, name, count) in [
@@ -348,16 +383,27 @@ impl View {
         }
     }
     pub fn insert(&mut self, text: &str) {
+        if text.len() > 1024 {
+            return;
+        }
         if let Some((_, limit, _)) = &self.page.input {
             let next = format!("{}{text}", self.input);
-            if sandbox_net::dialog::answer(0, &next, *limit).is_ok() {
+            if if crate::unicode_text::enabled() {
+                crate::unicode_text::valid_field(&next, (*limit).min(127))
+            } else {
+                sandbox_net::dialog::answer(0, &next, *limit).is_ok()
+            } {
                 self.input = next;
                 self.rebuild();
             }
         }
     }
     pub fn backspace(&mut self) {
-        self.input.pop();
+        if crate::unicode_text::enabled() {
+            crate::unicode_text::pop(&mut self.input);
+        } else {
+            self.input.pop();
+        }
         self.rebuild();
     }
     // Wheel input is consumed inside the panel; it never scrolls choices or world.
@@ -445,6 +491,17 @@ impl View {
             );
         }
         for (s, p, a) in plan.text {
+            let right = if a.is_none() { 42. } else { 18. };
+            let p = [
+                crate::unicode_text::right_aligned_x(
+                    &s,
+                    14.,
+                    crate::unicode_text::Style::Sans,
+                    p[0],
+                    w as f32 - p[0] - right,
+                ),
+                p[1],
+            ];
             paint(
                 &mut self.image,
                 &self.font,
@@ -459,7 +516,16 @@ impl View {
                     &mut self.image,
                     &self.font,
                     line,
-                    [r[0], r[1] + i as f32 * 20.],
+                    [
+                        crate::unicode_text::right_aligned_x(
+                            line,
+                            14.,
+                            crate::unicode_text::Style::Sans,
+                            r[0],
+                            r[2],
+                        ),
+                        r[1] + i as f32 * 20.,
+                    ],
                     text_color(Some(a), self.hover),
                 );
             }
@@ -489,6 +555,16 @@ fn paint(
     origin: [f32; 2],
     color: [u8; 3],
 ) {
+    if crate::unicode_text::draw(
+        image,
+        [origin[0] * 2., origin[1] * 2.],
+        28.,
+        text,
+        [color[0], color[1], color[2], 255],
+        crate::unicode_text::Style::Sans,
+    ) {
+        return;
+    }
     let mut pen = origin[0] * 2.0;
     for c in text.chars() {
         let (m, mask) = font.rasterize(c, 28.0);
@@ -515,6 +591,11 @@ fn paint(
 }
 
 fn wrap(text: &str, width: f32, measure: impl Fn(char) -> f32) -> Vec<String> {
+    if let Some(lines) =
+        crate::unicode_text::wrap(text, width, 14., crate::unicode_text::Style::Sans)
+    {
+        return lines;
+    }
     let mut lines = Vec::new();
     for paragraph in text.split('\n') {
         let mut line = String::new();

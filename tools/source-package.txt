@@ -39,6 +39,7 @@ tools/source-package.txt
 tools/client-tools/
 tools/protocol/generate_vectors.py
 tools/protocol/vectors.json
+tools/fonts/manifest.tsv
 scripts/
 docs/images/logo.png
 docs/movement.md
@@ -55,6 +56,7 @@ docs/frontend-preview.md
 docs/online-client.md
 docs/content-coverage.md
 docs/world-ui.md
+docs/unicode-text.md
 docs/actions-hotbar.md
 docs/gem-effects.md
 docs/weapon-effects.md

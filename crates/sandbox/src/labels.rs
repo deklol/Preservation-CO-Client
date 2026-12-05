@@ -71,6 +71,11 @@ fn system_font_style(
 }
 
 fn width(font: &fontdue::Font, text: &str) -> f32 {
+    if let Some(width) =
+        crate::unicode_text::width(text, FONT_SIZE, crate::unicode_text::Style::Sans)
+    {
+        return width;
+    }
     text.chars()
         .map(|c| font.metrics(c, FONT_SIZE).advance_width)
         .sum()
@@ -86,6 +91,10 @@ fn text_sized(
     origin: [f32; 2],
     size: f32,
 ) {
+    if crate::unicode_text::draw_spans(image, origin, size, spans, crate::unicode_text::Style::Sans)
+    {
+        return;
+    }
     for shadow in [true, false] {
         let mut cursor = origin[0].round();
         for &(text, colour) in spans {

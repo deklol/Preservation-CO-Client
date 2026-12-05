@@ -5,6 +5,9 @@ param(
     [uint32]$Map = 1002,
     [ValidateRange(1,4)][int]$Body = 3,
     [switch]$CheckAssets,
+    [string]$CheckLoginIntro,
+    [switch]$ExperimentalUnicode,
+    [string]$CheckUnicode,
     [string]$CheckOnlineWorld,
     [string]$CheckWorldUi,
     [string]$UiOutput,
@@ -23,6 +26,12 @@ if (-not $HelpOnly) {
     $assets = Resolve-ProjectPath $AssetsPath -MustExist
     $clientArgs = @('--assets',$assets,'--map',"$Map",'--body',"$Body")
     if ($CheckAssets) { $clientArgs += '--check-assets' }
+    if ($CheckLoginIntro) { $clientArgs += @('--check-login-intro',(Resolve-ProjectPath $CheckLoginIntro)) }
+    if ($ExperimentalUnicode) { $clientArgs += '--experimental-unicode' }
+    if ($CheckUnicode) {
+        if (-not $ExperimentalUnicode) {throw '-CheckUnicode requires -ExperimentalUnicode.'}
+        $clientArgs += @('--check-unicode',(Resolve-ProjectPath $CheckUnicode))
+    }
     if ($CheckOnlineWorld) { $clientArgs += @('--check-online-world',(Resolve-ProjectPath $CheckOnlineWorld -MustExist)) }
     if ($CheckWorldUi) {
         if (-not $UiOutput) {throw '-CheckWorldUi requires -UiOutput with a new output directory.'}
@@ -38,5 +47,5 @@ if (-not $HelpOnly) {
 # GUI executables are asynchronous with PowerShell's call operator. Wait
 # explicitly; quote each literal argument for paths containing spaces.
 $quotedArgs = @($clientArgs | ForEach-Object { '"' + ([regex]::Replace(([regex]::Replace($_,'(\\*)"','$1$1\"')),'(\\+)$','$1$1')) + '"' })
-$process = Start-Process -FilePath $executable -ArgumentList $quotedArgs -WorkingDirectory $script:Repository -Wait -PassThru
+$process = Start-Process -FilePath $executable -ArgumentList $quotedArgs -WorkingDirectory $script:Repository -WindowStyle Normal -Wait -PassThru
 if ($process.ExitCode -ne 0) { throw "Client exited with code $($process.ExitCode)." }

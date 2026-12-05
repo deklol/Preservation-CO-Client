@@ -1228,13 +1228,28 @@ impl Renderer {
         Ok(())
     }
     pub fn draw_front(&mut self, image: &image::RgbaImage, revision: u64) -> Result<bool> {
+        self.draw_front_scaled(image, revision, false)
+    }
+    pub fn draw_front_movie(&mut self, image: &image::RgbaImage, revision: u64) -> Result<bool> {
+        self.draw_front_scaled(image, revision, true)
+    }
+    fn draw_front_scaled(
+        &mut self,
+        image: &image::RgbaImage,
+        revision: u64,
+        movie: bool,
+    ) -> Result<bool> {
         if self.front_revision != Some(revision) {
             self.upload("@front", image.clone());
             self.front_revision = Some(revision);
         }
         let viewport = [self.config.width as f32, self.config.height as f32];
-        let size = viewport;
-        let origin = [0.0, 0.0];
+        let (origin, size) = if movie {
+            let r = crate::frontend_layout::intro_movie_rect(viewport);
+            ([r.0, r.1], [r.2, r.3])
+        } else {
+            ([0., 0.], viewport)
+        };
         self.present(vec![Draw {
             texture: "@front".into(),
             vertices: quad(origin, size, viewport),

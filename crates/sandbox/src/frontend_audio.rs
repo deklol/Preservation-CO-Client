@@ -208,6 +208,11 @@ impl FrontendAudio {
                 self.music = Some(voice);
             }
         }
+        // The intro and login share one continuous music voice. Delay only
+        // interactive page/hover cues until the opening releases its input gate.
+        if f.intro.is_some() {
+            return;
+        }
         if self.last_page != Some(f.page) {
             match f.page {
                 Page::Login => self.play(mixer, f.page, "serverSelection", "show"),

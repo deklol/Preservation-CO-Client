@@ -87,7 +87,36 @@ pub struct Input {
 }
 impl Input {
     pub fn insert(&mut self, text: &str) {
-        if text.chars().any(char::is_control) {
+        if text.len() > 1024 || text.chars().any(char::is_control) {
+            return;
+        }
+        if crate::unicode_text::enabled() {
+            let mut next = if self.selected {
+                String::new()
+            } else {
+                self.value.clone()
+            };
+            let caret = if self.selected { 0 } else { self.caret };
+            next.insert_str(caret, text);
+            if !crate::unicode_text::valid_field(&next, 15) {
+                return;
+            }
+            self.clear_selection();
+            self.value = next;
+            self.caret = caret + text.len();
+            // An insertion may merge with following combining marks/ZWJ text.
+            while self.caret < self.value.len()
+                && !unicode_segmentation::UnicodeSegmentation::grapheme_indices(
+                    self.value.as_str(),
+                    true,
+                )
+                .any(|(i, _)| i == self.caret)
+            {
+                self.caret += self.value[self.caret..]
+                    .chars()
+                    .next()
+                    .map_or(0, char::len_utf8);
+            }
             return;
         }
         let current = if self.selected {
@@ -114,6 +143,12 @@ impl Input {
             self.clear_selection();
             return;
         }
+        if crate::unicode_text::enabled() {
+            let start = crate::unicode_text::previous(&self.value, self.caret);
+            self.value.drain(start..self.caret);
+            self.caret = start;
+            return;
+        }
         if let Some((index, _)) = self.value[..self.caret].char_indices().next_back() {
             self.value.drain(index..self.caret);
             self.caret = index;
@@ -124,12 +159,21 @@ impl Input {
             self.clear_selection();
             return;
         }
+        if crate::unicode_text::enabled() {
+            let end = crate::unicode_text::next(&self.value, self.caret);
+            self.value.drain(self.caret..end);
+            return;
+        }
         if let Some(c) = self.value[self.caret..].chars().next() {
             self.value.drain(self.caret..self.caret + c.len_utf8());
         }
     }
     pub fn left(&mut self) {
         self.selected = false;
+        if crate::unicode_text::enabled() {
+            self.caret = crate::unicode_text::previous(&self.value, self.caret);
+            return;
+        }
         self.caret = self.value[..self.caret]
             .char_indices()
             .next_back()
@@ -137,6 +181,10 @@ impl Input {
     }
     pub fn right(&mut self) {
         self.selected = false;
+        if crate::unicode_text::enabled() {
+            self.caret = crate::unicode_text::next(&self.value, self.caret);
+            return;
+        }
         self.caret += self.value[self.caret..]
             .chars()
             .next()
@@ -145,6 +193,7 @@ impl Input {
 }
 
 pub struct Frontend {
+    pub intro: Option<crate::login_intro::Playback>,
     pub online: bool,
     pub online_progress: Option<(f32, String)>,
     pub online_phase: Option<sandbox_net::session::Phase>,
@@ -175,6 +224,7 @@ pub struct Frontend {
 impl Frontend {
     pub fn new(catalog: ServerCatalog, scene: bool) -> Self {
         Self {
+            intro: None,
             online: false,
             online_progress: None,
             online_phase: None,
@@ -206,6 +256,13 @@ impl Frontend {
     pub fn has_modal(&self) -> bool {
         self.error.is_some() || self.notice.is_some() || self.confirmation.is_some()
     }
+    pub fn begin_intro(&mut self) {
+        self.intro = Some(Default::default());
+        self.hover = None;
+        self.pressed = None;
+        self.history_open = false;
+        self.revision = self.revision.wrapping_add(1);
+    }
     pub fn modal_action(&self) -> Action {
         if self.error.is_none() && self.notice.is_none() && self.confirmation.is_some() {
             Action::DialogAccept
@@ -224,7 +281,7 @@ impl Frontend {
         })
     }
     pub fn input(&mut self) -> Option<&mut Input> {
-        if self.has_modal() {
+        if self.has_modal() || self.intro.is_some() {
             return None;
         }
         match (self.page, self.focus) {
@@ -245,7 +302,7 @@ impl Frontend {
         }
     }
     pub fn tab(&mut self, backwards: bool) {
-        if self.has_modal() {
+        if self.has_modal() || self.intro.is_some() {
             return;
         }
         if self.page == Page::Login {
@@ -340,6 +397,13 @@ impl Frontend {
         }
     }
     pub fn update(&mut self, now: Duration, world_ready: bool) {
+        if let Some(intro) = &self.intro {
+            if !intro.finished(now) {
+                return;
+            }
+            self.intro = None;
+            self.revision = self.revision.wrapping_add(1);
+        }
         if self.online {
             return;
         }
@@ -358,6 +422,9 @@ impl Frontend {
         }
     }
     pub fn enter(&mut self, now: Duration) -> Event {
+        if self.intro.is_some() {
+            return Event::None;
+        }
         if self.has_modal() {
             return self.apply(self.modal_action(), now);
         }
@@ -374,6 +441,9 @@ impl Frontend {
         self.apply(action, now)
     }
     pub fn escape(&mut self, now: Duration) -> Event {
+        if self.intro.is_some() {
+            return Event::None;
+        }
         if self.has_modal() {
             return self.apply(Action::DialogCancel, now);
         }
@@ -393,6 +463,9 @@ impl Frontend {
         }
     }
     pub fn apply(&mut self, action: Action, now: Duration) -> Event {
+        if self.intro.is_some() {
+            return Event::None;
+        }
         if self.page == Page::World
             && self.confirmation == Some(Confirmation::Exit)
             && action == Action::OfflineTraining
@@ -584,6 +657,36 @@ mod tests {
             },
             false,
         )
+    }
+    #[test]
+    fn intro_blocks_both_modes_and_does_not_replay_after_return_to_login() {
+        for online in [false, true] {
+            let mut f = front();
+            f.online = online;
+            f.begin_intro();
+            f.insert("blocked");
+            f.tab(false);
+            assert!(f.account.value.is_empty());
+            assert!(f.input().is_none());
+            assert_eq!(f.focus, Field::Account);
+            assert!(matches!(
+                f.apply(Action::Group(0), Duration::ZERO),
+                Event::None
+            ));
+            assert!(matches!(f.enter(Duration::ZERO), Event::None));
+            f.update(Duration::from_secs(2), true);
+            assert!(f.intro.is_some());
+            f.intro.as_mut().unwrap().presented(Duration::from_secs(2));
+            f.update(Duration::from_secs(3), true);
+            assert!(f.intro.is_some());
+            f.intro.as_mut().unwrap().presented(Duration::from_secs(3));
+            f.update(Duration::from_secs(3), true);
+            assert!(f.intro.is_none());
+            f.insert("ready");
+            assert_eq!(f.account.value, "ready");
+            f.return_login();
+            assert!(f.intro.is_none());
+        }
     }
     #[test]
     fn online_login_never_uses_preview_timers_and_can_be_cancelled() {

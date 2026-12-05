@@ -34,6 +34,11 @@ map, with nearby ordinary static NPCs and server-backed walking/running/jumping.
 NPC dialogs, direct portal transfers, silver shops, warehouse storage/banking and inventory/equipment controls are implemented. Disposable native-server probes cover buying/selling, equipment, storage and allocation. Combat and other moving entities remain pending; see [world UI](docs/world-ui.md) for supported controls and limits.
 Use **`--offline`** for the independent login/creation/Twin City preview.
 
+Arabic/RTL shaping and color emoji are available behind **`--experimental-unicode`**
+(`run.ps1 -ExperimentalUnicode`). See [Unicode text](docs/unicode-text.md) for font
+preparation and checks. This prepares client presentation for a future UTF-8
+server; the current transport retains its strict legacy GBK encoding.
+
 - Map and character rendering, equipment, shadows and nameplates
 - Walking, running, jumping and collision
 - Movement sounds

@@ -320,6 +320,17 @@ pub fn user_info(bytes: &[u8]) -> Result<UserInfo> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn legacy_wire_never_silently_replaces_future_unicode_input() {
+        for text in ["مرحبا", "👋🏽", "👨‍👩‍👧‍👦", "🇪🇬"] {
+            assert!(legacy(text).is_err());
+            assert!(crate::dialog::answer(1, text, 127).is_err());
+        }
+        let bytes = legacy("中文").unwrap();
+        assert_eq!(self::text(&bytes).unwrap(), "中文");
+        assert_eq!(legacy("admin").unwrap(), b"admin");
+    }
     fn unhex(text: &str) -> Vec<u8> {
         text.as_bytes()
             .chunks_exact(2)

@@ -102,32 +102,65 @@ impl View {
             let mut image = RgbaImage::new(SIZE[0] as u32, SIZE[1] as u32);
             image::imageops::overlay(&mut image, &self.background, 0, 0);
             let text = f.modal_message().unwrap_or_default();
-            let mut pen = [10.0, 14.0];
-            for word in text.split_whitespace() {
-                let width: f32 = word
-                    .chars()
-                    .map(|c| self.font.metrics(c, 12.0).advance_width)
-                    .sum();
-                if pen[0] + width > 280.0 {
-                    pen = [10.0, pen[1] + 15.0]
+            if let Some(lines) =
+                crate::unicode_text::wrap(&text, 270., 12., crate::unicode_text::Style::Sans)
+            {
+                let mut label = RgbaImage::new(image.width(), 65);
+                for (i, line) in lines.iter().take(3).enumerate() {
+                    let x = crate::unicode_text::right_aligned_x(
+                        line,
+                        12.,
+                        crate::unicode_text::Style::Sans,
+                        10.,
+                        270.,
+                    );
+                    if !crate::unicode_text::draw(
+                        &mut label,
+                        [x, 14. + i as f32 * 15.],
+                        12.,
+                        line,
+                        [255, 255, 0, 255],
+                        crate::unicode_text::Style::Sans,
+                    ) {
+                        crate::labels::write_sized(
+                            &mut label,
+                            &self.font,
+                            line,
+                            [x, 14. + i as f32 * 15.],
+                            12.,
+                            [255, 255, 0],
+                        );
+                    }
                 }
-                for c in word.chars().chain(std::iter::once(' ')) {
-                    let (m, mask) = self.font.rasterize(c, 12.0);
-                    for y in 0..m.height {
-                        for x in 0..m.width {
-                            let px = pen[0].round() as i32 + m.xmin + x as i32;
-                            let py = pen[1] as i32 + 12 - m.ymin - m.height as i32 + y as i32;
-                            if px >= 0 && py >= 0 && px < image.width() as i32 && py < 65 {
-                                image.get_pixel_mut(px as u32, py as u32).blend(&Rgba([
-                                    255,
-                                    255,
-                                    0,
-                                    mask[y * m.width + x],
-                                ]));
+                image::imageops::overlay(&mut image, &label, 0, 0);
+            } else {
+                let mut pen = [10.0, 14.0];
+                for word in text.split_whitespace() {
+                    let width: f32 = word
+                        .chars()
+                        .map(|c| self.font.metrics(c, 12.0).advance_width)
+                        .sum();
+                    if pen[0] + width > 280.0 {
+                        pen = [10.0, pen[1] + 15.0]
+                    }
+                    for c in word.chars().chain(std::iter::once(' ')) {
+                        let (m, mask) = self.font.rasterize(c, 12.0);
+                        for y in 0..m.height {
+                            for x in 0..m.width {
+                                let px = pen[0].round() as i32 + m.xmin + x as i32;
+                                let py = pen[1] as i32 + 12 - m.ymin - m.height as i32 + y as i32;
+                                if px >= 0 && py >= 0 && px < image.width() as i32 && py < 65 {
+                                    image.get_pixel_mut(px as u32, py as u32).blend(&Rgba([
+                                        255,
+                                        255,
+                                        0,
+                                        mask[y * m.width + x],
+                                    ]));
+                                }
                             }
                         }
+                        pen[0] += m.advance_width;
                     }
-                    pen[0] += m.advance_width;
                 }
             }
             for (action, rect) in buttons(f) {

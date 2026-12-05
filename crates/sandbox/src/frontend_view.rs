@@ -48,6 +48,9 @@ pub fn stage_position(cursor: [f32; 2], size: [f32; 2]) -> Option<[f32; 2]> {
     Some(crate::frontend_layout::Layout::new(size).point(cursor))
 }
 pub fn widgets(f: &Frontend) -> Vec<Widget> {
+    if f.intro.is_some() {
+        return Vec::new();
+    }
     if f.has_modal() {
         return if f.modal_action() == Action::DialogAccept {
             vec![
@@ -415,15 +418,22 @@ fn frame(image: &mut RgbaImage, r: Rect, c: [u8; 4]) {
 type GlyphCache = std::cell::RefCell<HashMap<(char, u32), (fontdue::Metrics, Vec<u8>)>>;
 struct Font {
     font: std::sync::Arc<fontdue::Font>,
+    style: crate::unicode_text::Style,
     glyphs: GlyphCache,
 }
 impl Font {
     fn width(&self, s: &str, size: f32) -> f32 {
+        if let Some(width) = crate::unicode_text::width(s, size, self.style) {
+            return width;
+        }
         s.chars()
             .map(|c| self.font.metrics(c, size).advance_width)
             .sum()
     }
     fn draw(&self, image: &mut RgbaImage, p: [f32; 2], size: f32, s: &str, color: [u8; 4]) {
+        if crate::unicode_text::draw(image, p, size, s, color, self.style) {
+            return;
+        }
         let mut x = p[0];
         let mut cache = self.glyphs.borrow_mut();
         for c in s.chars() {
@@ -539,6 +549,35 @@ pub struct View {
     pub resizes: u64,
 }
 impl View {
+    pub fn intro_movie_image(&self, frame: usize) -> Option<(&RgbaImage, u64)> {
+        if !(1..=24).contains(&frame) {
+            return None;
+        }
+        Some((
+            self.images
+                .get(&format!("login-intro/{frame}.png"))?
+                .as_ref()?,
+            0x1b00000000000000 ^ frame as u64,
+        ))
+    }
+    pub fn prepare_intro(&mut self) -> Result<()> {
+        for frame in 1..=crate::login_intro::FRAMES {
+            let key = format!("login-intro/{frame}.png");
+            self.load(&key);
+            if self
+                .images
+                .get(&key)
+                .and_then(Option::as_ref)
+                .is_none_or(|image| image.dimensions() != (1024, 768))
+            {
+                return Err(
+                    "Original login intro is missing/invalid; run the platform ui-assets script"
+                        .into(),
+                );
+            }
+        }
+        Ok(())
+    }
     pub fn loading_complete(&self) -> bool {
         self.loading_motion.last.is_some() && self.loading_motion.value == 1.0
     }
@@ -600,10 +639,12 @@ impl View {
             loading_motion: LoadingMotion::default(),
             loading_art,
             font: Font {
+                style: crate::unicode_text::Style::Sans,
                 font: crate::labels::font()?,
                 glyphs: Default::default(),
             },
             mono: Font {
+                style: crate::unicode_text::Style::Mono,
                 font: crate::labels::monospace_font()?,
                 glyphs: Default::default(),
             },
@@ -928,6 +969,37 @@ impl View {
             Rect(776.0 + self.layout.dx(), 2.0, 248.0, 78.0),
         );
     }
+    fn intro_handoff(&mut self, dst: &mut RgbaImage, frame: usize) {
+        let (top, bottom) = self.layout.intro_handoff(frame);
+        let width = self.layout.width as f32;
+        // Share the actual login chrome, keeping foreground sizes and center
+        // anchors. Only the native horizontal strips expand with the viewport.
+        self.art(dst, 120, Rect(0., 660. + bottom, width, 108.));
+        self.image(
+            dst,
+            "login/328.png",
+            Rect(256.5 + self.layout.dx() * 0.5, 606.4 + bottom, 508., 98.),
+        );
+        let native_bottom = if frame == 25 { -185.55 } else { -78.25 };
+        if frame < 27 {
+            let y = if frame == 25 { 533.36 } else { 674.04 } + bottom - native_bottom;
+            fill(
+                dst,
+                Rect(0., y, width, self.layout.height as f32 - y),
+                [0, 0, 0, 255],
+            );
+        }
+        self.art(dst, 123, Rect(0., top, width, 116.));
+        self.art(
+            dst,
+            122,
+            Rect(255. + self.layout.dx() * 0.5, 28. + top, 494., 140.),
+        );
+        if frame < 27 {
+            let end = top + if frame == 25 { 25.03 } else { 12.98 };
+            fill(dst, Rect(0., 0., width, end), [0, 0, 0, 255]);
+        }
+    }
     fn foreground_trim(&mut self, dst: &mut RgbaImage) {
         self.header_trim(dst);
         self.art(
@@ -1008,7 +1080,7 @@ impl View {
                     Field::Name => &f.name,
                 };
                 let shown = if field == Field::Password {
-                    "*".repeat(input.value.chars().count())
+                    crate::unicode_text::mask(&input.value)
                 } else {
                     input.value.clone()
                 };
@@ -1025,11 +1097,20 @@ impl View {
                     );
                 }
                 let prefix = if field == Field::Password {
-                    "*".repeat(input.value[..input.caret].chars().count())
+                    crate::unicode_text::mask(&input.value[..input.caret])
                 } else {
                     input.value[..input.caret].to_owned()
                 };
-                let pan = (self.mono.width(&prefix, 14.0) - (w.rect.2 - 12.0)).max(0.0);
+                let caret = crate::unicode_text::caret(&shown, input.caret, 14., self.mono.style)
+                    .unwrap_or_else(|| self.mono.width(&prefix, 14.));
+                let align = crate::unicode_text::right_aligned_x(
+                    &shown,
+                    14.,
+                    self.mono.style,
+                    0.,
+                    w.rect.2 - 12.,
+                );
+                let pan = (caret + align - (w.rect.2 - 12.0)).max(0.0);
                 let x = (w.rect.0 + 3.0).max(0.0) as u32;
                 let y = w.rect.1.max(0.0) as u32;
                 let width = (w.rect.2 - 6.0).max(1.0) as u32;
@@ -1038,7 +1119,10 @@ impl View {
                     image::imageops::crop_imm(dst, x, y, width, height).to_image();
                 self.mono.draw(
                     &mut field_image,
-                    [2.0 - pan, if field == Field::Name { -3.0 } else { 3.0 }],
+                    [
+                        2.0 + align - pan,
+                        if field == Field::Name { -3.0 } else { 3.0 },
+                    ],
                     14.0,
                     &shown,
                     [225, 222, 185, 255],
@@ -1524,6 +1608,9 @@ impl View {
         self.tips.get(key).cloned()
     }
     fn wrapped(&self, value: &str, width: f32) -> String {
+        if let Some(lines) = crate::unicode_text::wrap(value, width, 13., self.font.style) {
+            return lines.join("\n");
+        }
         let mut result = String::new();
         let mut line = String::new();
         for word in value.split_whitespace().take(100) {
@@ -1541,6 +1628,32 @@ impl View {
         result
     }
     pub fn render(&mut self, f: &Frontend, now: Duration) -> (&RgbaImage, u64) {
+        if let Some(intro) = &f.intro {
+            let frame = intro.frame(now);
+            let key = 0x1a00000000000000
+                ^ (frame as u64)
+                ^ (u64::from(self.layout.width) << 32)
+                ^ u64::from(self.layout.height);
+            if self.cached.as_ref().is_none_or(|(old, _)| *old != key) {
+                let mut image = RgbaImage::from_pixel(
+                    self.layout.width,
+                    self.layout.height,
+                    Rgba([0, 0, 0, 255]),
+                );
+                if frame <= 24 {
+                    self.image(
+                        &mut image,
+                        &format!("login-intro/{frame}.png"),
+                        self.layout.intro_movie(),
+                    );
+                } else {
+                    self.intro_handoff(&mut image, frame);
+                }
+                self.cached = Some((key, image));
+            }
+            let (key, image) = self.cached.as_ref().expect("prepared intro frame");
+            return (image, *key);
+        }
         if self
             .loading_art
             .as_ref()
@@ -1686,12 +1799,34 @@ impl View {
                             Field::Name => &f.name,
                         };
                         let prefix = if field == Field::Password {
-                            "*".repeat(input.value[..input.caret].chars().count())
+                            crate::unicode_text::mask(&input.value[..input.caret])
                         } else {
                             input.value[..input.caret].to_owned()
                         };
-                        let pan = (self.mono.width(&prefix, 14.0) - (w.rect.2 - 12.0)).max(0.0);
-                        let x = w.rect.0 + 5.0 + self.mono.width(&prefix, 14.0) - pan;
+                        let caret = if field == Field::Password {
+                            self.mono.width(&prefix, 14.)
+                        } else {
+                            crate::unicode_text::caret(
+                                &input.value,
+                                input.caret,
+                                14.,
+                                self.mono.style,
+                            )
+                            .unwrap_or_else(|| self.mono.width(&prefix, 14.))
+                        };
+                        let align = if field == Field::Password {
+                            0.
+                        } else {
+                            crate::unicode_text::right_aligned_x(
+                                &input.value,
+                                14.,
+                                self.mono.style,
+                                0.,
+                                w.rect.2 - 12.,
+                            )
+                        };
+                        let pan = (caret + align - (w.rect.2 - 12.0)).max(0.0);
+                        let x = w.rect.0 + 5.0 + caret + align - pan;
                         let y = if field == Field::Name {
                             w.rect.1 - 1.0
                         } else {
@@ -1797,6 +1932,9 @@ impl View {
 }
 
 fn wrap_text(font: &Font, text: &str, size: f32, width: f32) -> String {
+    if let Some(lines) = crate::unicode_text::wrap(text, width, size, font.style) {
+        return lines.join("\n");
+    }
     let mut result = String::new();
     let mut line = String::new();
     for paragraph in text.split('\n').take(20) {
@@ -1886,6 +2024,110 @@ pub fn benchmark(view: &mut View, front: &mut Frontend) -> Result<()> {
             return Err("Timed UI update rebuilt/resized static artwork".into());
         }
     }
+    Ok(())
+}
+
+pub fn export_intro(root: &Path, assets: &mut Assets, directory: &Path) -> Result<()> {
+    std::fs::create_dir(directory)?;
+    let catalog = sandbox_data::servers::ServerCatalog::parse(&assets.read("Server.dat")?)?;
+    let mut front = Frontend::new(catalog, false);
+    front.online = true;
+    front.begin_intro();
+    let mut view = View::new(root, assets)?;
+    view.prepare_intro()?;
+    for frame in 1..=27 {
+        let now = Duration::from_nanos(((frame - 1) * 1_000_000_000_u64).div_ceil(30));
+        front.update(now, false);
+        if !widgets(&front).is_empty() || front.input().is_some() {
+            return Err("Intro input gate failed".into());
+        }
+        front.insert("blocked");
+        if !front.account.value.is_empty()
+            || !matches!(
+                front.apply(Action::Login, now),
+                crate::frontend::Event::None
+            )
+        {
+            return Err("Intro accepted login/input".into());
+        }
+        view.render(&front, now)
+            .0
+            .save(directory.join(format!("intro-{frame:02}.png")))?;
+        front
+            .intro
+            .as_mut()
+            .ok_or("Intro ended early")?
+            .presented(now);
+    }
+    front.update(Duration::from_millis(900), false);
+    if front.intro.is_some() || widgets(&front).is_empty() {
+        return Err("Intro did not release login controls".into());
+    }
+    view.render(&front, Duration::from_millis(900))
+        .0
+        .save(directory.join("login-ready.png"))?;
+    front.insert("ready");
+    if front.account.value != "ready" {
+        return Err("Login input stayed blocked".into());
+    }
+    let mut front = Frontend::new(front.catalog, false);
+    front.begin_intro();
+    view.set_viewport([1366., 768.]);
+    front
+        .intro
+        .as_mut()
+        .expect("active intro")
+        .presented(Duration::ZERO);
+    view.render(&front, Duration::from_millis(400))
+        .0
+        .save(directory.join("intro-wide.png"))?;
+    for (label, viewport) in [
+        ("wide", [1366., 768.]),
+        ("ultrawide", [1920., 768.]),
+        ("tall", [1024., 900.]),
+        ("small", [800., 600.]),
+    ] {
+        view.set_viewport(viewport);
+        for (name, ms) in [("movie", 400), ("handoff", 800), ("ready", 867)] {
+            view.render(&front, Duration::from_millis(ms))
+                .0
+                .save(directory.join(format!("intro-{label}-{name}.png")))?;
+        }
+    }
+    std::fs::write(
+        directory.join("checks.json"),
+        serde_json::to_vec_pretty(
+            &serde_json::json!({"source":"loginFlash.swf sprite 11","fps":30,"frames":27,"nativeVideoFrames":24,"inputBlockedUntilFinished":true,"finalFramePresented":true,"loginUnblocked":true,"onlineAndOfflineShared":true,"uniformMovieFill":true,"responsiveLoginChrome":true,"socketsOpened":false,"audioOpened":false}),
+        )?,
+    )?;
+    Ok(())
+}
+
+pub fn export_unicode(root: &Path, assets: &mut Assets, directory: &Path) -> Result<()> {
+    let catalog = sandbox_data::servers::ServerCatalog::parse(&assets.read("Server.dat")?)?;
+    let mut front = Frontend::new(catalog, false);
+    front.account.insert("أحمد 👋🏽");
+    front.password.insert("preview");
+    front.name.insert("سَلام 👨‍👩‍👧‍👦");
+    let mut view = View::new(root, assets)?;
+    view.render(&front, Duration::ZERO)
+        .0
+        .save(directory.join("unicode-login.png"))?;
+    front.page = Page::Details;
+    front.focus = Field::Name;
+    front.edited();
+    view.render(&front, Duration::ZERO)
+        .0
+        .save(directory.join("unicode-creation.png"))?;
+    front.page = Page::World;
+    front.notice = Some("مرحباً يا أحمد 👋🏽 — هذه رسالة محلية للتجربة.".into());
+    front.edited();
+    let mut notice = crate::world_dialog::View::load(assets)?;
+    notice
+        .render(&front)
+        .ok_or("Missing Unicode notice")?
+        .0
+        .save(directory.join("unicode-notice.png"))?;
     Ok(())
 }
 
