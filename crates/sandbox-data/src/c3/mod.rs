@@ -2,11 +2,13 @@
 mod mesh;
 mod motion;
 mod particle;
+mod shape;
 
 use crate::{ContentError, SliceReader};
 pub use mesh::{C3Mesh, C3Vertex, DrawKey, TextureKey, TransparencyKey};
 pub use motion::{C3Motion, MotionKey};
 pub use particle::{C3Particle, C3ParticleFrame, C3ParticleSystem};
+pub use shape::C3Shape;
 
 const FILE_HEADER_LENGTH: usize = 16;
 const CHUNK_HEADER_LENGTH: usize = 8;
@@ -82,6 +84,8 @@ pub struct UnknownChunk {
 
 #[derive(Clone, Debug, Default, serde::Serialize, serde::Deserialize)]
 pub struct C3Document {
+    #[serde(default)]
+    pub shapes: Vec<C3Shape>,
     pub version: String,
     pub meshes: Vec<C3Mesh>,
     pub motions: Vec<C3Motion>,
@@ -118,6 +122,12 @@ impl C3Document {
                 }
                 b"MOTI" => document.motions.push(C3Motion::parse(chunk)?),
                 b"PTCL" => document.particles.push(C3ParticleSystem::parse(chunk)?),
+                b"SHAP" => document.shapes.push(C3Shape::parse(chunk)?),
+                b"SMOT" => document
+                    .shapes
+                    .last_mut()
+                    .ok_or_else(|| invalid("SMOT without SHAP"))?
+                    .motion(chunk)?,
                 _ => document.unknown_chunks.push(UnknownChunk {
                     tag,
                     length: chunk_length,
