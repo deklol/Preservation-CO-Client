@@ -8,6 +8,14 @@ pub enum Action {
     RunLeft,
     RunRight,
     Jump,
+    Attack,
+    Hurt,
+    Dead,
+    Corpse,
+    Pickup,
+    Hit,
+    Magic,
+    Spin,
     Social(sandbox_net::social::Social),
 }
 
@@ -24,7 +32,7 @@ impl Action {
             _ => (self, Some(progress.fract())),
         }
     }
-    pub const ALL: [Self; 16] = [
+    pub const ALL: [Self; 24] = [
         Self::Idle,
         Self::WalkLeft,
         Self::WalkRight,
@@ -41,6 +49,14 @@ impl Action {
         Self::Social(sandbox_net::social::Social::Wave),
         Self::Social(sandbox_net::social::Social::Bow),
         Self::Social(sandbox_net::social::Social::Sit),
+        Self::Attack,
+        Self::Hurt,
+        Self::Dead,
+        Self::Corpse,
+        Self::Pickup,
+        Self::Hit,
+        Self::Magic,
+        Self::Spin,
     ];
 
     pub const fn index(self) -> usize {
@@ -52,6 +68,14 @@ impl Action {
             Self::RunRight => 4,
             Self::Jump => 5,
             Self::Social(action) => 6 + action.index(),
+            Self::Attack => 16,
+            Self::Hurt => 17,
+            Self::Dead => 18,
+            Self::Corpse => 19,
+            Self::Pickup => 20,
+            Self::Hit => 21,
+            Self::Magic => 22,
+            Self::Spin => 23,
         }
     }
 
@@ -64,6 +88,14 @@ impl Action {
             Self::RunRight => 121,
             Self::Jump => 130,
             Self::Social(action) => action.id(),
+            Self::Attack => 401,
+            Self::Hurt => 310,
+            Self::Dead => 330,
+            Self::Corpse => 331,
+            Self::Pickup => 280,
+            Self::Hit => 320,
+            Self::Magic => 903,
+            Self::Spin => 403,
         }
     }
 
@@ -101,7 +133,8 @@ mod tests {
         assert_eq!(
             Action::ALL.map(Action::catalog_id),
             [
-                100, 110, 111, 120, 121, 130, 230, 210, 170, 150, 160, 270, 1, 190, 200, 250
+                100, 110, 111, 120, 121, 130, 230, 210, 170, 150, 160, 270, 1, 190, 200, 250, 401,
+                310, 330, 331, 280, 320, 903, 403
             ]
         );
     }

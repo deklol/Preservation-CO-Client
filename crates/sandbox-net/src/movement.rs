@@ -163,6 +163,7 @@ pub fn direction(from: [u16; 2], to: [u16; 2]) -> Result<u8> {
 }
 #[derive(Default)]
 pub struct Movement {
+    status_flags: u64,
     pub snapshot: Option<Snapshot>,
     route: VecDeque<[u16; 2]>,
     jump: Option<([u16; 2], Duration, u16)>,
@@ -174,6 +175,9 @@ pub struct Movement {
     social: Option<crate::social::Social>,
 }
 impl Movement {
+    pub fn set_status_flags(&mut self, flags: u64) {
+        self.status_flags = flags;
+    }
     pub fn transfer(&mut self, location: WorldLocation) {
         if let Some(old) = self.snapshot {
             self.activate(old.identity, location);
@@ -307,11 +311,18 @@ impl Movement {
                 self.jumps.pop_front();
             }
             self.jumps.push_back(to);
-            (to, Kind::Jump, duration, bytes)
+            (
+                to,
+                Kind::Jump,
+                crate::combat::locomotion_duration(duration, self.status_flags),
+                bytes,
+            )
         } else if let Some(to) = self.route.pop_front() {
             let facing = direction(from, to)?;
-            let duration =
-                self.durations[usize::from(self.running) * 2 + usize::from(self.right_foot)];
+            let duration = crate::combat::locomotion_duration(
+                self.durations[usize::from(self.running) * 2 + usize::from(self.right_foot)],
+                self.status_flags,
+            );
             let kind = Kind::Walk {
                 running: self.running,
                 right_foot: self.right_foot,
@@ -739,5 +750,39 @@ mod tests {
         assert_eq!(state.snapshot.unwrap().sent, 1);
         assert_eq!(state.snapshot.unwrap().destination(), [101, 100]);
         assert!(state.snapshot.unwrap().step.is_none());
+    }
+    #[test]
+    fn cyclone_changes_future_steps_and_clear_restores_authored_duration() {
+        let start = Instant::now();
+        let mut state = state();
+        state.plan(route()).unwrap();
+        state.advance(start, 0).unwrap();
+        assert_eq!(
+            state.snapshot.unwrap().step.unwrap().duration,
+            Duration::from_millis(200)
+        );
+        state.set_status_flags(0x800000);
+        // The committed step finishes on its existing deadline.
+        assert!(
+            state
+                .advance(start + Duration::from_millis(100), 0)
+                .unwrap()
+                .is_none()
+        );
+        state
+            .advance(start + Duration::from_millis(200), 0)
+            .unwrap();
+        assert_eq!(
+            state.snapshot.unwrap().step.unwrap().duration,
+            Duration::from_millis(100)
+        );
+        state.set_status_flags(0);
+        state
+            .advance(start + Duration::from_millis(300), 0)
+            .unwrap();
+        assert_eq!(
+            state.snapshot.unwrap().step.unwrap().duration,
+            Duration::from_millis(200)
+        );
     }
 }

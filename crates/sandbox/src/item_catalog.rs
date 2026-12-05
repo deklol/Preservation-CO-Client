@@ -136,6 +136,36 @@ impl Catalog {
                 map.entry(1060039).or_insert(path);
             }
         }
+        // Two broken stock floor registrations. Keep corrections outside the
+        // frozen source files; the inventory art for BlueCrane is intact.
+        if assets.image("data/MapItemIcon/410285.dds").is_ok() {
+            floor_paths.insert(410318, "data/MapItemIcon/410285.dds".into());
+        }
+        if let Some(path) = paths.get(&723466)
+            && assets.image(path).is_ok()
+        {
+            floor_paths.insert(723466, path.clone());
+        }
+        // Server-only CP cards: verified native SQL names/requirements. Their
+        // art is absent from both supplied ANI catalogs and client archives;
+        // never substitute an unrelated item while claiming native parity.
+        for (id, name) in [(2100096, "LargeCPCard"), (2100097, "SmallCPCard")] {
+            items.entry(id).or_insert_with(|| Item {
+                name: name.into(),
+                level: 0,
+                price: 0,
+                cp_price: 0,
+                amount: [1, 1],
+                sockets: [0; 2],
+                plus: 0,
+                description: "CP card supplied by the server.".into(),
+                requirements: [0; 4],
+                handling: [0; 2],
+                recovery: [0; 2],
+                flags: 0,
+                combat: [0; 5],
+            });
+        }
         let ini = SectionCatalog::parse(&assets.read("ini/Shop.dat")?);
         let count: usize = ini
             .section("Header")
@@ -395,6 +425,8 @@ impl Catalog {
                     serde_json::json!({"kind":item.kind,"name":self.name(item.kind),
                 "knownMetadata":self.items.contains_key(&item.kind),
                 "iconPath":self.paths.get(&icon),"iconDecoded":self.icons.contains_key(&icon),
+                "defaultInventoryIcon":!self.paths.contains_key(&icon),
+                "defaultFloorIcon":self.floor_path(item.kind,item.color).ends_with("Default.dds"),
                 "floorPath":self.floor_path(item.kind,item.color),
                 "requiredClass":self.items.get(&item.kind).and_then(|meta|self.professions.get(&meta.requirements[0]))})
                 })

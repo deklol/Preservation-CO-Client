@@ -150,6 +150,7 @@ impl Login {
 }
 
 pub struct Session {
+    repeat: Arc<Mutex<Option<crate::combat::Repeat>>>,
     telemetry: Arc<Mutex<crate::telemetry::Telemetry>>,
     state: Arc<Mutex<crate::state::State>>,
     creation: Arc<Mutex<crate::creation::Credentials>>,
@@ -181,7 +182,9 @@ impl Session {
         let commands = Arc::new(Mutex::new(std::collections::VecDeque::new()));
         let paused = Arc::new(AtomicBool::new(false));
         let portals = Arc::new(Mutex::new(crate::portals::Portals::default()));
+        let repeat = Arc::new(Mutex::new(None));
         let worker = Worker {
+            repeat: repeat.clone(),
             telemetry: telemetry.clone(),
             state: state.clone(),
             creation: creation.clone(),
@@ -219,6 +222,7 @@ impl Session {
                 }
             })?;
         Ok(Self {
+            repeat,
             telemetry,
             state,
             creation,
@@ -264,6 +268,7 @@ impl Session {
             .unwrap_or_default()
     }
     fn transaction(&self, bytes: Vec<u8>) -> Result<()> {
+        self.cancel_attack();
         if self.cancelled.load(Ordering::Relaxed) || self.paused.load(Ordering::Relaxed) {
             return Err("Wait for an active world connection".into());
         }
@@ -593,6 +598,100 @@ impl Session {
     pub fn received_packets(&self) -> u64 {
         self.packets.load(Ordering::Relaxed)
     }
+    pub fn attack(&self, target: u32) -> Result<()> {
+        let movement = self.movement().ok_or("World is not ready")?;
+        if self
+            .entities
+            .lock()
+            .map_err(|_| "Entity state lock failed")?
+            .actor(target)
+            .is_none()
+        {
+            return Err("Target is no longer visible".into());
+        }
+        let status = self.status(None).ok_or("Character is not ready")?;
+        if status.attributes.get(&0).copied() == Some(0) {
+            return Err("Cannot attack while dead".into());
+        }
+        let request = if status
+            .items
+            .iter()
+            .any(|i| i.slot == 4 && i.kind / 1000 == 500)
+        {
+            crate::combat::shoot
+        } else {
+            crate::combat::attack
+        };
+        self.transaction(request(
+            movement.identity,
+            target,
+            [movement.location.x, movement.location.y],
+        )?)
+    }
+    pub fn cancel_attack(&self) {
+        cancel_attacks(&self.repeat, &self.commands);
+    }
+    pub fn set_attack_clip(&self, duration: Duration) -> Result<()> {
+        if duration < Duration::from_millis(100) || duration > Duration::from_secs(5) {
+            return Err("Unsupported attack clip duration".into());
+        }
+        self.entities
+            .lock()
+            .map_err(|_| "Entity state lock failed")?
+            .set_attack_duration(duration);
+        Ok(())
+    }
+    pub fn attack_busy(&self) -> bool {
+        self.entities
+            .lock()
+            .is_ok_and(|e| e.attack_active(Instant::now()))
+    }
+    pub fn repeat_attack(&self, target: u32, interval: Duration) -> Result<()> {
+        if interval < Duration::from_millis(100) || interval > Duration::from_secs(5) {
+            return Err("Unsupported attack animation interval".into());
+        }
+        self.attack(target)?;
+        let movement = self.movement().ok_or("World is not ready")?;
+        let flags = self
+            .state
+            .lock()
+            .map_err(|_| "Character state lock failed")?
+            .status_flags();
+        *self.repeat.lock().map_err(|_| "Attack lock failed")? = Some(crate::combat::Repeat {
+            target,
+            epoch: movement.epoch,
+            map: movement.location.map,
+            interval,
+            next: Instant::now() + crate::combat::attack_duration(interval, flags),
+        });
+        Ok(())
+    }
+    pub fn cast(&self, skill: u16, target: u32, position: [u16; 2]) -> Result<()> {
+        let movement = self.movement().ok_or("World is not ready")?;
+        let status = self.status(None).ok_or("Character is not ready")?;
+        let learned = status
+            .skills
+            .iter()
+            .find(|s| s.identity == skill)
+            .ok_or("Skill is not learned")?;
+        crate::combat::validate_equipment(skill, &status.items)?;
+        if status.attributes.get(&0).copied() == Some(0) {
+            return Err("Cannot cast while dead".into());
+        }
+        // Conquer.exe 0x4c4c9e explicitly centers Hercules on the caster.
+        let position = if skill == 1115 && target != 0 {
+            [movement.location.x, movement.location.y]
+        } else {
+            position
+        };
+        self.transaction(crate::combat::cast(
+            movement.identity,
+            target,
+            position,
+            skill,
+            learned.level,
+        )?)
+    }
     pub fn npcs(&self, revision: Option<u64>) -> Option<crate::entities::Snapshot> {
         self.entities.lock().ok()?.snapshot(revision)
     }
@@ -600,6 +699,7 @@ impl Session {
         self.movement.lock().ok()?.snapshot
     }
     pub fn plan(&self, plan: crate::movement::Plan) -> Result<bool> {
+        self.cancel_attack();
         plan.validate()?;
         if self.paused.load(Ordering::Relaxed)
             && !matches!(plan, crate::movement::Plan::Stop { .. })
@@ -755,6 +855,7 @@ impl Drop for Session {
 }
 
 struct Worker {
+    repeat: Arc<Mutex<Option<crate::combat::Repeat>>>,
     telemetry: Arc<Mutex<crate::telemetry::Telemetry>>,
     state: Arc<Mutex<crate::state::State>>,
     creation: Arc<Mutex<crate::creation::Credentials>>,
@@ -777,13 +878,128 @@ struct Output {
     cipher: Cfb,
     started: Instant,
 }
+fn cancel_attacks(
+    repeat: &Mutex<Option<crate::combat::Repeat>>,
+    commands: &Mutex<std::collections::VecDeque<Vec<u8>>>,
+) {
+    if let Ok(mut repeat) = repeat.lock() {
+        *repeat = None;
+    }
+    if let Ok(mut commands) = commands.lock() {
+        commands.retain(|bytes| {
+            !(packet::word(bytes, 2).ok() == Some(1022)
+                && matches!(packet::word(bytes, 20).ok(), Some(2 | 25)))
+        });
+    }
+}
 impl Worker {
+    fn pump_attack(&self) -> Result<()> {
+        let requested = self
+            .repeat
+            .lock()
+            .map_err(|_| "Attack lock failed")?
+            .clone();
+        let Some(attack) = requested.as_ref() else {
+            return Ok(());
+        };
+        let movement = self
+            .movement
+            .lock()
+            .map_err(|_| "Movement lock failed")?
+            .snapshot;
+        let status = self
+            .state
+            .lock()
+            .map_err(|_| "Character lock failed")?
+            .snapshot();
+        let entities = self.entities.lock().map_err(|_| "Entity lock failed")?;
+        let target = entities.actor(attack.target);
+        let valid = movement
+            .zip(status.as_ref())
+            .zip(target)
+            .filter(|((m, s), target)| {
+                !self.paused.load(Ordering::Relaxed)
+                    && m.epoch == attack.epoch
+                    && m.location.map == attack.map
+                    && s.attributes
+                        .get(&0)
+                        .copied()
+                        .unwrap_or(u64::from(s.character.health))
+                        > 0
+                    && target.motion != crate::actors::Motion::Dead
+                    && target
+                        .attributes
+                        .get(&0)
+                        .copied()
+                        .unwrap_or(u64::from(target.spawn.health))
+                        > 0
+            });
+        let mut repeat = self.repeat.lock().map_err(|_| "Attack lock failed")?;
+        if *repeat != requested {
+            return Ok(());
+        }
+        let Some(((movement, status), target)) = valid else {
+            *repeat = None;
+            return Ok(());
+        };
+        if movement.step.is_some()
+            || movement
+                .location
+                .x
+                .abs_diff(target.position[0])
+                .max(movement.location.y.abs_diff(target.position[1]))
+                > 1
+        {
+            return Ok(());
+        }
+        drop(entities);
+        if !repeat
+            .as_mut()
+            .expect("unchanged repeat intent")
+            .due(Instant::now())
+        {
+            return Ok(());
+        }
+        let flags = status.attributes.get(&26).copied().unwrap_or(0);
+        let repeat_state = repeat.as_mut().expect("unchanged repeat intent");
+        repeat_state.next =
+            Instant::now() + crate::combat::attack_duration(repeat_state.interval, flags);
+        let request = if status
+            .items
+            .iter()
+            .any(|i| i.slot == 4 && i.kind / 1000 == 500)
+        {
+            crate::combat::shoot
+        } else {
+            crate::combat::attack
+        };
+        let mut bytes = request(movement.identity, attack.target, movement.destination())?;
+        crate::combat::stamp_request(&mut bytes, self.timestamp())?;
+        drop(repeat);
+        self.send(bytes)
+    }
     fn send(&self, mut bytes: Vec<u8>) -> Result<()> {
+        let local_identity = if packet::word(&bytes, 2)? == 1101 {
+            self.movement
+                .lock()
+                .map_err(|_| "Movement lock failed")?
+                .snapshot
+                .map(|m| m.identity)
+        } else {
+            None
+        };
+        let presentation = crate::combat::Event::sent(&bytes, local_identity)?;
         let mut output = self.output.borrow_mut();
         let output = output.as_mut().ok_or("Game writer is not ready")?;
         bytes.extend_from_slice(b"TQClient");
         output.cipher.encrypt(&mut bytes);
         output.stream.write_all(&bytes)?;
+        if let Some(event) = presentation {
+            self.entities
+                .lock()
+                .map_err(|_| "Entity state lock failed")?
+                .combat(event);
+        }
         Ok(())
     }
     fn timestamp(&self) -> u32 {
@@ -796,6 +1012,28 @@ impl Worker {
         if self.output.borrow().is_none() {
             return Ok(());
         }
+        let flags = self
+            .state
+            .lock()
+            .map_err(|_| "Character state lock failed")?
+            .status_flags();
+        self.movement
+            .lock()
+            .map_err(|_| "Movement lock failed")?
+            .set_status_flags(flags);
+        self.entities
+            .lock()
+            .map_err(|_| "Entity state lock failed")?
+            .set_local_flags(flags);
+        let xp_clear = self
+            .state
+            .lock()
+            .map_err(|_| "Character state lock failed")?
+            .expire_xp(Instant::now());
+        if let Some(mut action) = xp_clear {
+            action.timestamp = self.timestamp();
+            self.send(action.encode())?;
+        }
         for _ in 0..16 {
             let bytes = self
                 .commands
@@ -805,6 +1043,9 @@ impl Worker {
             let Some(mut bytes) = bytes else {
                 break;
             };
+            if packet::word(&bytes, 2)? == 1022 {
+                crate::combat::stamp_request(&mut bytes, self.timestamp())?;
+            }
             if packet::word(&bytes, 2)? == 1010 && packet::word(&bytes, 22)? == 85 {
                 bytes[4..8].copy_from_slice(&self.timestamp().to_le_bytes());
                 self.paused.store(true, Ordering::Relaxed);
@@ -826,12 +1067,21 @@ impl Worker {
                 .movement
                 .lock()
                 .map_err(|_| "Movement state lock failed")?;
-            if let Some(plan) = self
+            let mut intent = self
                 .intent
                 .lock()
-                .map_err(|_| "Movement intent lock failed")?
-                .take()
-            {
+                .map_err(|_| "Movement intent lock failed")?;
+            let defer = matches!(
+                intent.as_ref(),
+                Some(crate::movement::Plan::Route { .. } | crate::movement::Plan::Jump { .. })
+            ) && self
+                .entities
+                .lock()
+                .map_err(|_| "Entity state lock failed")?
+                .attack_active(Instant::now());
+            let plan = if defer { None } else { intent.take() };
+            drop(intent);
+            if let Some(plan) = plan {
                 state.plan(plan)?;
             }
             if self.paused.load(Ordering::Relaxed) {
@@ -868,6 +1118,7 @@ impl Worker {
         if let Some(packet) = packet {
             self.send(packet)?;
         }
+        self.pump_attack()?;
         let active = self
             .movement
             .lock()
@@ -1188,6 +1439,10 @@ impl Worker {
                     .map_err(|_| "Character state lock failed")?
                     .initialize(character.clone())?;
                 let identity = character.identity;
+                self.entities
+                    .lock()
+                    .map_err(|_| "Entity state lock failed")?
+                    .set_local_identity(identity);
                 character_info = Some(character.clone());
                 self.phase(Phase::CharacterReceived)?;
                 self.sender
@@ -1199,6 +1454,12 @@ impl Worker {
                 self.phase(Phase::WaitingForWorld)?;
             } else if packet::word(&packet, 2)? == 1010 {
                 let action = packet::Action::decode(&packet)?;
+                if matches!(action.subtype, 109 | 110) {
+                    self.state
+                        .lock()
+                        .map_err(|_| "Character lock failed")?
+                        .forget(action);
+                }
                 if let Some(entry) = &mut entry
                     && entry.expected == 130
                     && (action.subtype == 86 && action.identity == entry.identity
@@ -1258,11 +1519,18 @@ impl Worker {
                         .map_err(|_| "Session event queue unavailable")?;
                     continue;
                 }
+                self.entities
+                    .lock()
+                    .map_err(|_| "Entity state lock failed")?
+                    .action(action);
                 let acknowledgement = self
                     .movement
                     .lock()
                     .map_err(|_| "Movement state lock failed")?
                     .receive(action, self.timestamp())?;
+                if action.subtype == 108 && acknowledgement.is_some() {
+                    cancel_attacks(&self.repeat, &self.commands);
+                }
                 if let Some(packet) = acknowledgement {
                     self.send(packet)?;
                 }
@@ -1299,7 +1567,65 @@ impl Worker {
                             .map_err(|_| "Session event queue unavailable")?;
                     }
                 }
+            } else if packet::word(&packet, 2)? == 1015 && packet.get(8) == Some(&10) {
+                self.entities
+                    .lock()
+                    .map_err(|_| "Entity state lock failed")?
+                    .combat(crate::combat::Event::RoleEffect(
+                        crate::combat::RoleEffect::decode(&packet)?,
+                    ));
+            } else if packet::word(&packet, 2)? == 1022 {
+                let interaction = crate::combat::Interaction::decode(&packet)?;
+                if interaction.kind == 14
+                    && self
+                        .movement
+                        .lock()
+                        .map_err(|_| "Movement lock failed")?
+                        .snapshot
+                        .is_some_and(|s| s.identity == interaction.target)
+                {
+                    cancel_attacks(&self.repeat, &self.commands);
+                }
+                self.state
+                    .lock()
+                    .map_err(|_| "Character state lock failed")?
+                    .combat(&interaction);
+                self.entities
+                    .lock()
+                    .map_err(|_| "Entity state lock failed")?
+                    .combat(crate::combat::Event::Interaction(interaction));
+            } else if packet::word(&packet, 2)? == 1105 {
+                let mut spell = crate::combat::SpellEffect::decode(&packet)?;
+                spell.source_position = self
+                    .movement
+                    .lock()
+                    .map_err(|_| "Movement lock failed")?
+                    .snapshot
+                    .filter(|m| m.identity == spell.actor)
+                    .map(|m| m.destination());
+                let mut entities = self
+                    .entities
+                    .lock()
+                    .map_err(|_| "Entity state lock failed")?;
+                if spell.source_position.is_none() {
+                    spell.source_position = entities.actor(spell.actor).map(|a| a.position);
+                }
+                entities.combat(crate::combat::Event::Spell(spell));
+            } else if packet::word(&packet, 2)? == 1025 {
+                self.state
+                    .lock()
+                    .map_err(|_| "Character lock failed")?
+                    .proficiency(crate::combat::Proficiency::decode(&packet)?)?;
+            } else if packet::word(&packet, 2)? == 1103 {
+                self.state
+                    .lock()
+                    .map_err(|_| "Character state lock failed")?
+                    .skill(crate::combat::Skill::decode(&packet)?)?;
             } else if packet::word(&packet, 2)? == 1017 {
+                self.entities
+                    .lock()
+                    .map_err(|_| "Entity state lock failed")?
+                    .attributes(&packet)?;
                 let mut state = self
                     .state
                     .lock()
@@ -1318,6 +1644,22 @@ impl Worker {
                     .lock()
                     .map_err(|_| "Dialog state lock failed")?
                     .receive(crate::dialog::Message::decode(&packet)?)?;
+            } else if packet::word(&packet, 2)? == 1014 {
+                let spawn = crate::actors::Spawn::decode(&packet)?;
+                if character_info
+                    .as_ref()
+                    .is_none_or(|c| c.identity != spawn.identity)
+                {
+                    self.entities
+                        .lock()
+                        .map_err(|_| "Entity state lock failed")?
+                        .spawn(spawn)?;
+                }
+            } else if packet::word(&packet, 2)? == 1005 {
+                self.entities
+                    .lock()
+                    .map_err(|_| "Entity state lock failed")?
+                    .walk(&packet)?;
             } else if packet::word(&packet, 2)? == 2030 {
                 self.entities
                     .lock()
@@ -1329,10 +1671,20 @@ impl Worker {
                     .map_err(|_| "Character state lock failed")?
                     .guild(crate::guild::Guild::decode(&packet)?);
             } else if packet::word(&packet, 2)? == 1101 {
+                let item = crate::ground::Item::decode(&packet)?;
+                if item.action == 3 {
+                    self.entities
+                        .lock()
+                        .map_err(|_| "Entity state lock failed")?
+                        .combat(crate::combat::Event::Pickup {
+                            actor: item.identity,
+                            position: [item.x, item.y],
+                        });
+                }
                 self.state
                     .lock()
                     .map_err(|_| "Character state lock failed")?
-                    .ground(crate::ground::Item::decode(&packet)?)?;
+                    .ground(item)?;
             } else if packet::word(&packet, 2)? == 1102 {
                 self.state
                     .lock()
@@ -1490,6 +1842,28 @@ fn random(bytes: &mut [u8]) -> Result<()> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn cancelling_an_attack_discards_unsent_melee_and_bow_but_keeps_other_commands() {
+        let repeat = std::sync::Mutex::new(Some(crate::combat::Repeat {
+            target: 400001,
+            map: 1002,
+            epoch: 7,
+            interval: std::time::Duration::from_millis(500),
+            next: std::time::Instant::now(),
+        }));
+        let magic = crate::combat::cast(1000001, 0, [20, 30], 1115, 0).unwrap();
+        let commands = std::sync::Mutex::new(std::collections::VecDeque::from([
+            crate::combat::attack(1000001, 400001, [20, 30]).unwrap(),
+            magic.clone(),
+            crate::combat::shoot(1000001, 400001, [20, 30]).unwrap(),
+        ]));
+        super::cancel_attacks(&repeat, &commands);
+        assert!(repeat.lock().unwrap().is_none());
+        assert_eq!(
+            commands.lock().unwrap().iter().collect::<Vec<_>>(),
+            vec![&magic]
+        );
+    }
     use super::*;
     #[test]
     fn entry_requires_ordered_acknowledgements_and_retains_the_server_location() {

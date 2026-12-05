@@ -1,5 +1,7 @@
 //! Original 5065 compatibility transport, separate from game presentation.
+pub mod actors;
 pub mod battle_power;
+pub mod combat;
 pub mod creation;
 pub mod crypto;
 pub mod dialog;

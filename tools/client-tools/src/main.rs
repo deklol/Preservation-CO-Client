@@ -5,6 +5,7 @@ mod assets;
 mod audit_assets;
 mod audit_dat;
 mod baseline;
+mod combat_audit;
 mod content_coverage;
 mod evidence;
 mod guest_client;
@@ -63,6 +64,7 @@ fn run() -> Result<()> {
         "audit-assets" => audit_assets::run(&args),
         "audit-dat" => audit_dat::run(&args),
         "audit-content" => content_coverage::run(&args),
+        "audit-combat-assets" => combat_audit::run(&args),
         "export-interface" => content_coverage::export_interface(&args),
         "lab-item-probe" => network_smoke::item_probe(&args),
         "lab-native-game" => lab_settings::run(&args),
@@ -85,6 +87,7 @@ fn run() -> Result<()> {
         "verify-protocol-vectors" => protocol::verify_vectors(&args),
         "network-smoke" => network_smoke::run(&args),
         "lab-session-probe" => network_smoke::probe(&args),
+        "lab-combat-probe" => network_smoke::combat_probe(&args),
         "lab-create-probe" => network_smoke::creation_probe(&args),
         "lab-movement-probe" => network_smoke::movement_probe(&args),
         "lab-dialog-probe" => network_smoke::dialog_probe(&args),
@@ -118,6 +121,7 @@ fn run() -> Result<()> {
                 "  audit-assets <installation> [--map ID]\n",
                 "  audit-dat <installation>\n",
                 "  audit-content <repo> <new-private-report.json>\n",
+                "  audit-combat-assets <assets> <new-private-report.json>\n",
                 "  export-interface <repo> <new-private-directory> [bitmap-path ...]\n",
                 "  admin-catalog <repo> <export-directory> <new-markdown>\n",
                 "  import-references <repo> <conquer-root> <felixco-root>\n",
@@ -127,6 +131,7 @@ fn run() -> Result<()> {
                 "  verify-protocol <repo> <wire.bin-or-capture.zip> <new-private-output>\n",
                 "  verify-protocol-vectors <repo> <public-fixture.json> <new-private-report.json>\n",
                 "  network-smoke <repo> <new-private-report.json>\n",
+                "  lab-combat-probe <repo> <new-private-report.json> (separate actors-combat-01 fixture only; mutates that copy)\n",
                 "  map-cell <repo> <map-id> <x> <y>\n",
                 "  lab-item-probe <repo> <new-private-report.json> <shop|equipment|warehouse|attributes|items>\n",
                 "  lab-native-game <new-/lab/logs/report.json> (explicit Linux owned-child lab profile only)\n",

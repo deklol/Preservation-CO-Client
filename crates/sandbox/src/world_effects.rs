@@ -50,7 +50,13 @@ pub fn load(assets: &mut Assets, map: &DMap) -> Result<Vec<Instance>> {
     }
     Ok(instances)
 }
-fn project(p: Vector3) -> [f32; 3] {
+fn project(p: Vector3, rotation: f32) -> [f32; 3] {
+    let (rs, rc) = rotation.sin_cos();
+    let p = Vector3 {
+        x: p.x * rc - p.y * rs,
+        y: p.x * rs + p.y * rc,
+        z: p.z,
+    };
     let (s, c) = (-std::f32::consts::FRAC_PI_4).sin_cos();
     [
         p.x * 0.75,
@@ -66,8 +72,31 @@ impl Model {
             .chain(self.particles.iter().map(|p| p.texture.as_str()))
     }
     pub fn sample(&self, seconds: f32) -> Vec<Batch> {
+        Self::sample_parts(&self.parts, &self.particles, seconds, true)
+    }
+    /// Standalone effect geometry has no actor skeleton, size or facing.
+    pub fn sample_parts(
+        parts: &[Part],
+        particles: &[ParticleEffect],
+        seconds: f32,
+        looping: bool,
+    ) -> Vec<Batch> {
+        Self::sample_oriented(parts, particles, seconds, looping, 0.)
+    }
+    pub fn sample_oriented(
+        parts: &[Part],
+        particles: &[ParticleEffect],
+        seconds: f32,
+        looping: bool,
+        rotation: f32,
+    ) -> Vec<Batch> {
         let mut batches = Vec::new();
-        for part in &self.parts {
+        for part in parts {
+            let seconds = if looping && part.track == usize::MAX {
+                seconds.rem_euclid(part.effect_duration().max(0.001))
+            } else {
+                seconds
+            };
             let opacity = part.opacity(seconds);
             if opacity <= 0. {
                 continue;
@@ -79,8 +108,12 @@ impl Model {
                 .effect
                 .as_ref()
                 .expect("Map effects have authored timing");
-            let frame =
-                (seconds * 1000. / timing.interval_ms).rem_euclid(motion.frame_count.max(1) as f32);
+            let frame = if looping {
+                (seconds * 1000. / timing.interval_ms).rem_euclid(motion.frame_count.max(1) as f32)
+            } else {
+                (seconds * 1000. / timing.interval_ms)
+                    .clamp(0., motion.frame_count.saturating_sub(1) as f32)
+            };
             let palette: Vec<_> = (0..motion.bone_count)
                 .map(|bone| {
                     part.mesh
@@ -101,7 +134,7 @@ impl Model {
                         .and_then(|i| palette.get(v.bone_indices[i] as usize))
                         .unwrap_or(&part.mesh.initial_matrix);
                     (
-                        project(matrix.transform_point(v.position)),
+                        project(matrix.transform_point(v.position), rotation),
                         [
                             v.texture_coordinate.x + offset.x,
                             v.texture_coordinate.y + offset.y,
@@ -116,15 +149,18 @@ impl Model {
                 blend: timing.blend,
             });
         }
-        for effect in &self.particles {
-            let index =
-                (seconds * 1000. / effect.timing.interval_ms) as usize % effect.system.frames.len();
+        for effect in particles {
+            let index = (seconds * 1000. / effect.timing.interval_ms) as usize;
+            if !looping && index >= effect.system.frames.len() {
+                continue;
+            }
+            let index = index % effect.system.frames.len();
             let sample = &effect.system.frames[index];
             let rows = effect.system.rows.clamp(1, 256);
             let cell = 1. / rows as f32;
             let mut vertices = Vec::new();
             for particle in &sample.particles {
-                let center = project(sample.matrix.transform_point(particle.position));
+                let center = project(sample.matrix.transform_point(particle.position), rotation);
                 let radius = particle.size * 0.75;
                 let tile = (particle.age.clamp(0., 1.) * (rows * rows - 1) as f32).floor() as u32;
                 let (u, v) = ((tile % rows) as f32 * cell, (tile / rows) as f32 * cell);

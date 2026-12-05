@@ -9,6 +9,7 @@ param(
     [switch]$ExperimentalUnicode,
     [string]$CheckUnicode,
     [string]$CheckOnlineWorld,
+    [string]$CheckActorAssets,
     [string]$CheckWorldUi,
     [string]$UiOutput,
     [string]$CheckOnlineWarmup,
@@ -33,10 +34,14 @@ if (-not $HelpOnly) {
         $clientArgs += @('--check-unicode',(Resolve-ProjectPath $CheckUnicode))
     }
     if ($CheckOnlineWorld) { $clientArgs += @('--check-online-world',(Resolve-ProjectPath $CheckOnlineWorld -MustExist)) }
+    if($CheckActorAssets){
+        if($CheckWorldUi -or -not $UiOutput){throw '-CheckActorAssets needs -UiOutput and excludes -CheckWorldUi.'}
+        $clientArgs += @('--check-actor-assets',(Resolve-ProjectPath $CheckActorAssets -MustExist),(Resolve-ProjectPath $UiOutput))
+    }
     if ($CheckWorldUi) {
         if (-not $UiOutput) {throw '-CheckWorldUi requires -UiOutput with a new output directory.'}
         $clientArgs += @('--check-world-ui',(Resolve-ProjectPath $CheckWorldUi -MustExist),(Resolve-ProjectPath $UiOutput))
-    } elseif ($UiOutput) {throw '-UiOutput requires -CheckWorldUi.'}
+    } elseif ($UiOutput -and -not $CheckActorAssets) {throw '-UiOutput requires -CheckWorldUi or -CheckActorAssets.'}
     if ($CheckOnlineWarmup) { $clientArgs += @('--check-online-warmup',(Resolve-ProjectPath $CheckOnlineWarmup)) }
     if ($ExportNpcDialog) { $clientArgs += @('--export-npc-dialog',(Resolve-ProjectPath $ExportNpcDialog)) }
     if ($Scene) { $clientArgs += '--scene' }

@@ -7,6 +7,13 @@ action=$1; output=$(resolve_project_path "$2"); shift 2
 mkdir -p -- "$(dirname -- "$output")"
 prepare_run rw
 case "$action" in
+ combat)
+  [[ $# = 0 ]] || exit 2
+  [[ $("$ENGINE" inspect --format '{{.State.Running}}' preservation-co-actors-combat-01) = true ]] || exit 1
+  [[ $("$ENGINE" inspect --format '{{range .Mounts}}{{if eq .Destination "/lab"}}{{.Source}}{{end}}{{end}}' preservation-co-actors-combat-01) = "$REPO_ROOT/private-validation/server-lab/actors-combat-01" ]] || { echo 'Unexpected combat fixture mount.' >&2;exit 1; }
+  [[ $("$ENGINE" port preservation-co-actors-combat-bridge-01 9958/tcp) = 127.0.0.1:49958 && $("$ENGINE" port preservation-co-actors-combat-bridge-01 5816/tcp) = 127.0.0.1:45816 ]] || exit 1
+  bash "$REPO_ROOT/scripts/linux/verify.sh" build-tools
+  "$REPO_ROOT/dist/tools/linux-x64/client-tools" lab-combat-probe "$REPO_ROOT" "$output";;
  items)
   [[ $# = 1 ]] || { echo 'Usage: network.sh items NEW_REPORT shop|equipment|warehouse|attributes|items|actions' >&2;exit 2; }
   bash "$REPO_ROOT/scripts/linux/verify.sh" build-tools
@@ -30,5 +37,5 @@ case "$action" in
   [[ $# = 5 ]] || { echo 'Usage: network.sh creation NEW_REPORT NAME BODY PROFESSION FIXTURE_ACCOUNT_IP:PORT FIXTURE_GAME_IP:PORT' >&2;exit 2; }
   bash "$REPO_ROOT/scripts/linux/verify.sh" build-tools
   "$REPO_ROOT/dist/tools/linux-x64/client-tools" lab-create-probe "$REPO_ROOT" "$4" "$5" "$output" "$1" "$2" "$3";;
- *) echo 'Specify smoke, probe, movement, dialog, creation or items.' >&2; exit 2;;
+ *) echo 'Specify smoke, probe, movement, dialog, creation, items or combat.' >&2; exit 2;;
 esac

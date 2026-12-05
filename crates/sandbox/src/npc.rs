@@ -166,6 +166,8 @@ impl Model {
 type ModelResult = (u16, std::result::Result<Model, String>);
 #[derive(Default)]
 pub struct Scene {
+    pub local_identity: u32,
+    pub actors: crate::actors::Scene,
     pub revision: Option<u64>,
     pub records: BTreeMap<u32, NpcInfo>,
     pub models: HashMap<u16, Model>,
@@ -182,6 +184,8 @@ impl Scene {
                 }))
     }
     pub fn replace(&mut self, snapshot: Snapshot) {
+        self.actors.events = snapshot.events;
+        self.actors.replace(snapshot.actors);
         self.revision = Some(snapshot.revision);
         self.records = snapshot
             .npcs
@@ -190,6 +194,7 @@ impl Scene {
             .collect();
     }
     pub fn poll(&mut self, root: &Path) {
+        self.actors.poll(root);
         if self.job.as_ref().is_some_and(|job| job.is_finished()) {
             if let Ok(results) = self.job.take().expect("finished NPC job").join() {
                 for (appearance, result) in results {

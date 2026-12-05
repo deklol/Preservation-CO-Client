@@ -385,6 +385,10 @@ impl Cursors {
             window.set_cursor(self.normal[index].clone())
         }
     }
+    /// The OS may replace the active cursor when focus or pointer ownership changes.
+    pub fn invalidate(&mut self) {
+        self.current = None;
+    }
 }
 #[cfg(test)]
 mod tests {

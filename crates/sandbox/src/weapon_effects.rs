@@ -91,6 +91,7 @@ impl Catalog {
         let interval_ms = number("FrameInterval")?.clamp(5, 1000) as f32;
         let mut parts = Vec::new();
         let mut particles = Vec::new();
+        let mut ribbon_matrices = 0usize;
         for i in 0..amount {
             let object = number(&format!("EffectId{i}"))?;
             let texture = number(&format!("TextureId{i}"))?;
@@ -113,6 +114,25 @@ impl Catalog {
                 .ok_or("Effect texture missing")?
                 .as_str()
                 .to_owned();
+            for shape in &doc.shapes {
+                ribbon_matrices = ribbon_matrices.saturating_add(
+                    shape
+                        .matrices
+                        .len()
+                        .saturating_mul(shape.segments as usize + 1),
+                );
+                if ribbon_matrices > 262144 {
+                    return Err("Effect ribbon history exceeds budget".into());
+                }
+                let (mesh, motion) = shape.ribbon()?;
+                parts.push(Part {
+                    mesh,
+                    texture: texture.clone(),
+                    local: Some(motion),
+                    track,
+                    effect: Some(Timing { interval_ms, blend }),
+                });
+            }
             for system in doc.particles {
                 particles.push(ParticleEffect {
                     system,

@@ -16,6 +16,7 @@ pub struct Part {
 }
 #[derive(Clone)]
 pub struct Character {
+    pub display_scale: f32,
     pub cool: Option<CoolEffect>,
     pub cool_full: Option<CoolEffect>,
     server_owned: bool,
@@ -42,7 +43,7 @@ pub struct CoolEffect {
     pub duration: f32,
 }
 impl CoolEffect {
-    fn load(
+    pub fn load(
         assets: &mut Assets,
         effects: &crate::weapon_effects::Catalog,
         textures: &IdPathCatalog,
@@ -83,6 +84,17 @@ pub struct WeaponBinding {
     pub track: usize,
 }
 pub type ParticleVertex = ([f32; 3], [f32; 2], f32);
+struct Gear {
+    slot: u8,
+    kind: u32,
+    color: u16,
+}
+struct Appearance {
+    name: String,
+    hair: u16,
+    health: u32,
+    items: Vec<Gear>,
+}
 impl Part {
     pub fn effect_duration(&self) -> f32 {
         self.effect.as_ref().map_or(0., |e| {
@@ -167,13 +179,73 @@ impl Character {
                 return Err(format!("Duplicate server equipment slot {slot}").into());
             }
         }
-        Self::load_with_profession(assets, body, Some(profession), Some(world))
+        let appearance = Appearance {
+            name: world.character.name.clone(),
+            hair: world.character.hair,
+            health: u32::from(world.character.health),
+            items: world
+                .items
+                .iter()
+                .map(|i| Gear {
+                    slot: i.slot,
+                    kind: i.kind,
+                    color: i.color,
+                })
+                .collect(),
+        };
+        Self::load_with_profession(assets, body, Some(profession), Some(&appearance))
+    }
+    pub fn load_actor(assets: &mut Assets, spawn: &sandbox_net::actors::Spawn) -> Result<Self> {
+        let human = spawn.human();
+        let body = spawn.lookface % 1000;
+        if body == 0 || human && !(1..=4).contains(&body) {
+            return Err("Unsupported remote body/transform".into());
+        }
+        let slots = [9, 1, 3, 4, 5];
+        let appearance = Appearance {
+            name: spawn.name().to_owned(),
+            hair: if human { spawn.hair } else { 0 },
+            health: spawn.health,
+            items: slots
+                .into_iter()
+                .zip(spawn.equipment)
+                .filter(|(_, kind)| *kind != 0)
+                .map(|(slot, kind)| Gear {
+                    slot,
+                    kind,
+                    color: match slot {
+                        1 => spawn.colors[0],
+                        3 => spawn.colors[1],
+                        5 => spawn.colors[2],
+                        _ => 0,
+                    },
+                })
+                .collect(),
+        };
+        let mut character = Self::load_with_profession(assets, body, None, Some(&appearance))?;
+        if !human {
+            let mut bytes = assets.read("ini/Monster.dat")?;
+            sandbox_data::dat::decrypt(&mut bytes, 0);
+            let definitions = SectionCatalog::parse(&bytes);
+            if let Some(definition) = definitions.section(spawn.name()) {
+                character.display_scale = definition
+                    .first("ZoomPercent")
+                    .unwrap_or("100")
+                    .parse::<f32>()?
+                    / 100.;
+                character.maximum_health = definition.first("MaxLife").unwrap_or("0").parse()?;
+            }
+            if !(0.05..=10.).contains(&character.display_scale) {
+                return Err("Invalid monster display scale".into());
+            }
+        }
+        Ok(character)
     }
     fn load_with_profession(
         assets: &mut Assets,
         body: u32,
         profession: Option<u16>,
-        online: Option<&sandbox_net::packet::World>,
+        online: Option<&Appearance>,
     ) -> Result<Self> {
         // Local display equipment, using the same level range as character.ini.
         // These are preview appearances, not server inventory grants.
@@ -185,7 +257,7 @@ impl Character {
             Some(100) => Some((134_109, 421_339, 0)),
             _ => return Err("Invalid starting profession".into()),
         };
-        if !(1..=4).contains(&body) {
+        if body == 0 || body > 999 || online.is_none() && !(1..=4).contains(&body) {
             return Err("--body must be 1, 2, 3 or 4".into());
         }
         let profile = SectionCatalog::parse(include_bytes!("../../../character.ini"));
@@ -201,8 +273,8 @@ impl Character {
                     "ArmorColor" => armor.map_or(0, |i| u32::from(i.color)),
                     "RightWeapon" => item(4).map_or(0, |i| i.kind),
                     "LeftWeapon" => item(5).map_or(0, |i| i.kind),
-                    "Hair" => u32::from(world.character.hair),
-                    "Health" => u32::from(world.character.health),
+                    "Hair" => u32::from(world.hair),
+                    "Health" => world.health,
                     "MaximumHealth" => 0, // Not present in user-info; do not invent it.
                     _ => return Err(format!("Unknown online appearance field {key}").into()),
                 });
@@ -247,6 +319,7 @@ impl Character {
             .meshes
             .iter()
             .position(|m| m.name == "v_body")
+            .or_else(|| (body > 4 && !doc.meshes.is_empty()).then_some(0))
             .ok_or("Body mesh missing")?;
         let mesh = doc.meshes[index].clone();
         let right = number("RightWeapon")?;
@@ -258,14 +331,21 @@ impl Character {
                 .chain(action.paired_action())
                 .flat_map(|action| {
                     let action = action.catalog_id();
-                    [
+                    let keys = [
                         body * 1_000_000 + weapon_action * 1000 + action,
                         1_000_000 + weapon_action * 1000 + action,
                         body * 1_000_000 + action,
                         1_000_000 + action,
-                    ]
+                    ];
+                    keys.into_iter()
+                        .filter(move |key| body <= 4 || key / 1_000_000 == body)
                 })
                 .find_map(|key| motions.get(key))
+                .or_else(|| {
+                    (body > 4)
+                        .then(|| motions.get(body * 1_000_000 + 100))
+                        .flatten()
+                })
                 .ok_or("Body action missing")?;
             Ok(C3Document::parse(&assets.read(path.as_str())?)?)
         };
@@ -452,6 +532,7 @@ impl Character {
             })
             .transpose()?;
         Ok(Self {
+            display_scale: 1.,
             cool,
             cool_full,
             server_owned: online.is_some(),
@@ -465,7 +546,7 @@ impl Character {
             profession,
             name: online.map_or_else(
                 || profile.first("Name").unwrap_or("dek").to_owned(),
-                |w| w.character.name.clone(),
+                |w| w.name.clone(),
             ),
             guild: if online.is_some() {
                 String::new()
@@ -727,9 +808,9 @@ impl Character {
                 };
                 (
                     [
-                        rotated.x * 0.75,
-                        (rotated.y * ts + rotated.z * tc) * 0.75,
-                        (rotated.y * tc - rotated.z * ts) * 0.75,
+                        rotated.x * 0.75 * self.display_scale,
+                        (rotated.y * ts + rotated.z * tc) * 0.75 * self.display_scale,
+                        (rotated.y * tc - rotated.z * ts) * 0.75 * self.display_scale,
                     ],
                     [
                         v.texture_coordinate.x + texture_offset.x,

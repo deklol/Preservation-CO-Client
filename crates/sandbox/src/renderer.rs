@@ -46,6 +46,7 @@ pub struct Renderer {
     hud: Option<(u64, [f32; 4])>,
     hud_foreground: bool,
     hud_item_use: Option<(usize, [f32; 4])>,
+    hud_xp_bar: Option<([f32; 4], usize)>,
     portrait_rect: Option<[f32; 4]>,
     portrait_fit: Option<crate::paperdoll::Fit>,
     equipment_revision: Option<u64>,
@@ -57,6 +58,7 @@ pub struct Renderer {
     warming: bool,
     warm_target: Option<wgpu::TextureView>,
     zoom: crate::scene_zoom::SceneZoom,
+    zoom_anchor: [f32; 2],
     surface: wgpu::Surface<'static>,
     device: wgpu::Device,
     queue: wgpu::Queue,
@@ -77,6 +79,8 @@ pub struct Renderer {
     world_dialog_revision: Option<u64>,
     server_name: String,
     npc_labels: HashMap<u32, String>,
+    actor_labels: HashMap<u32, String>,
+    combat_labels: HashSet<String>,
 }
 impl Renderer {
     pub async fn new(window: Arc<Window>) -> Result<Self> {
@@ -206,6 +210,7 @@ impl Renderer {
             hud: None,
             hud_foreground: false,
             hud_item_use: None,
+            hud_xp_bar: None,
             portrait_rect: None,
             portrait_fit: None,
             equipment_revision: None,
@@ -236,8 +241,11 @@ impl Renderer {
             world_dialog_revision: None,
             server_name: "Local preview".into(),
             npc_labels: HashMap::new(),
+            actor_labels: HashMap::new(),
+            combat_labels: HashSet::new(),
             ground_items: Vec::new(),
             zoom: crate::scene_zoom::SceneZoom::default(),
+            zoom_anchor: [size.width as f32 * 0.5, size.height as f32 * 0.5],
         })
     }
     pub fn resize(&mut self, width: u32, height: u32) {
@@ -308,12 +316,30 @@ impl Renderer {
         portrait: Option<[f32; 4]>,
     ) {
         let crate::world_ui::GpuLayers {
+            xp_bar,
             image,
             foreground,
             revision,
             equipment,
             item_use: (use_frames, activation),
         } = layers;
+        if xp_bar.is_some() && !self.textures.contains_key("@xp-bar") {
+            let palette = image::RgbaImage::from_fn(511, 1, |x, _| {
+                image::Rgba(crate::xp_timer::palette(x as usize))
+            });
+            self.upload("@xp-bar", palette);
+        }
+        self.hud_xp_bar = xp_bar.map(|(r, index)| {
+            (
+                [
+                    rect[0] + r[0] * rect[2] / image.width() as f32,
+                    rect[1] + r[1] * rect[3] / image.height() as f32,
+                    r[2] * rect[2] / image.width() as f32,
+                    r[3] * rect[3] / image.height() as f32,
+                ],
+                index,
+            )
+        });
         if !self.textures.contains_key("@item-use/0") {
             for (frame, image) in use_frames.iter().enumerate() {
                 self.upload(&format!("@item-use/{frame}"), image.clone());
@@ -490,10 +516,11 @@ impl Renderer {
     }
     pub fn camera(&self, map: &Map, position: [f32; 2]) -> [f32; 2] {
         let p = map.project(position);
-        [
-            p[0] - self.config.width as f32 * 0.5,
-            p[1] - self.config.height as f32 * 0.5,
-        ]
+        crate::map::camera_origin(
+            p,
+            map.extent,
+            [self.config.width as f32, self.config.height as f32],
+        )
     }
     pub fn scroll_zoom(&mut self, lines: f32) {
         self.zoom.scroll(lines);
@@ -502,10 +529,7 @@ impl Renderer {
         self.zoom.factor()
     }
     pub fn unzoom_cursor(&self, position: [f32; 2]) -> [f32; 2] {
-        self.zoom.unzoom(
-            position,
-            [self.config.width as f32, self.config.height as f32],
-        )
+        self.zoom.unzoom_about(position, self.zoom_anchor)
     }
     pub fn minimap_contains(&self, position: [f32; 2]) -> bool {
         self.minimap.as_ref().is_some_and(|m| {
@@ -620,7 +644,9 @@ impl Renderer {
                 });
             }
         }
-        let ground = [viewport[0] * 0.5, viewport[1] * 0.5];
+        let projected = map.project(player.position);
+        let ground = [projected[0] - camera[0], projected[1] - camera[1]];
+        self.zoom_anchor = ground;
         let terrain_done = started.elapsed();
         let origin = [ground[0], ground[1] - player.height];
         let actor_depth = player.position[0] + player.position[1];
@@ -667,7 +693,7 @@ impl Renderer {
                 sort_depth: actor_depth - 0.01,
             });
         }
-        let (action, action_progress) =
+        let (mut action, mut action_progress) =
             player
                 .action_elapsed
                 .map_or((player.action, player.progress), |elapsed| {
@@ -675,6 +701,66 @@ impl Renderer {
                         .action
                         .presentation(elapsed, character.duration(player.action).as_secs_f32())
                 });
+        let mut attack_facing = player.facing;
+        for (_, received, event) in scene.npcs.actors.events.iter().rev() {
+            if let sandbox_net::combat::Event::Interaction(p) = event
+                && p.target == scene.npcs.local_identity
+                && p.kind == 14
+                && character.health == 0
+            {
+                action = crate::action::Action::Dead;
+                action_progress = Some(
+                    (received.elapsed().as_secs_f32() / character.duration(action).as_secs_f32())
+                        .min(1.),
+                );
+                break;
+            }
+            if let sandbox_net::combat::Event::AttackStarted(p) = event
+                && p.actor == scene.npcs.local_identity
+            {
+                let elapsed = received.elapsed().as_secs_f32();
+                let attack = crate::action::Action::Attack;
+                let duration = sandbox_net::combat::attack_duration(
+                    character.duration(attack),
+                    scene.npcs.actors.local_flags,
+                )
+                .as_secs_f32();
+                if elapsed < duration {
+                    action = attack;
+                    action_progress = Some(elapsed / duration);
+                    if let Some(target) = scene.npcs.actors.records.get(&p.target) {
+                        let direction = crate::motion_math::direction_towards(
+                            player.position,
+                            target.position.map(f32::from),
+                        );
+                        attack_facing = -(f32::from(direction) + 1.) * std::f32::consts::FRAC_PI_4;
+                    }
+                }
+                break;
+            }
+        }
+        if !matches!(
+            action,
+            crate::action::Action::Dead | crate::action::Action::Corpse
+        ) && let Some((reaction, progress)) = scene.npcs.actors.reaction(
+            scene.npcs.local_identity,
+            player.position,
+            character,
+            std::time::Instant::now(),
+        ) && !(reaction == crate::action::Action::Pickup
+            && matches!(
+                player.action,
+                crate::action::Action::WalkLeft
+                    | crate::action::Action::WalkRight
+                    | crate::action::Action::RunLeft
+                    | crate::action::Action::RunRight
+                    | crate::action::Action::Jump
+            ))
+        {
+            action = reaction;
+            action_progress = Some(progress);
+            attack_facing = player.facing;
+        }
         let cool = character.cool_sample(player.action, player.action_elapsed, player.cool_echo);
         for (part, part_time) in character.parts.iter().map(|part| (part, time)).chain(
             cool.into_iter()
@@ -685,7 +771,7 @@ impl Renderer {
             }
             self.texture(assets, &part.texture);
             let vertices =
-                character.vertices(part, part_time, action, player.facing, action_progress);
+                character.vertices(part, part_time, action, attack_facing, action_progress);
             let triangles = part
                 .mesh
                 .opaque_indices
@@ -725,7 +811,7 @@ impl Renderer {
                 effect,
                 effect_time,
                 action,
-                player.facing,
+                attack_facing,
                 action_progress,
             );
             if vertices.is_empty() {
@@ -773,16 +859,23 @@ impl Renderer {
         // minimap, cursors and dialogs below remain in window coordinates.
         self.draw_ground(assets, scene, &mut draws);
         self.draw_npcs(assets, scene, time, &mut draws)?;
+        self.draw_actors(assets, scene, time, &mut draws)?;
+        self.draw_combat(assets, scene, &mut draws)?;
         if !self.show_names {
             draws.retain(|draw| {
-                draw.texture != "@label" && !draw.texture.starts_with("@npc-label/")
+                draw.texture != "@label"
+                    && !draw.texture.starts_with("@npc-label/")
+                    && !draw.texture.starts_with("@actor-label/")
             });
         }
         let actors_done = started.elapsed();
+        let anchor = clip(ground, 0., viewport);
         for draw in &mut draws {
             for vertex in &mut draw.vertices {
-                vertex.position[0] *= self.zoom.factor();
-                vertex.position[1] *= self.zoom.factor();
+                for (axis, origin) in anchor.iter().enumerate().take(2) {
+                    vertex.position[axis] =
+                        origin + (vertex.position[axis] - origin) * self.zoom.factor();
+                }
             }
         }
         if !self.textures.contains_key("@build") {
@@ -868,6 +961,21 @@ impl Renderer {
                 ui.push(Draw {
                     texture: format!("@item-use/{frame}"),
                     vertices: quad([r[0], r[1]], [r[2], r[3]], viewport),
+                    depth_test: false,
+                    depth_group: 0,
+                    scissor: None,
+                    blend: Blend::Alpha,
+                    sort_depth: f32::INFINITY,
+                });
+            }
+            if let Some((r, index)) = self.hud_xp_bar {
+                let mut vertices = quad([r[0], r[1]], [r[2], r[3]], viewport);
+                for vertex in &mut vertices {
+                    vertex.uv = [(index as f32 + 0.5) / 511., 0.5];
+                }
+                ui.push(Draw {
+                    texture: "@xp-bar".into(),
+                    vertices,
                     depth_test: false,
                     depth_group: 0,
                     scissor: None,
@@ -996,8 +1104,7 @@ impl Renderer {
         Ok(())
     }
     pub fn npc_at(&self, scene: Scene<'_>, point: [f32; 2], time: f32) -> Option<u32> {
-        let viewport = [self.config.width as f32, self.config.height as f32];
-        let point = self.zoom.unzoom(point, viewport);
+        let point = self.zoom.unzoom_about(point, self.zoom_anchor);
         let camera = self.camera(scene.map, scene.player.position);
         scene
             .npcs
@@ -1105,6 +1212,363 @@ impl Renderer {
             }
         }
         self.ground_items = items;
+    }
+    pub fn actor_at(&self, scene: Scene<'_>, point: [f32; 2]) -> Option<u32> {
+        let point = self.zoom.unzoom_about(point, self.zoom_anchor);
+        let camera = self.camera(scene.map, scene.player.position);
+        scene
+            .npcs
+            .actors
+            .records
+            .values()
+            .filter_map(|actor| {
+                if actor.motion == sandbox_net::actors::Motion::Dead
+                    || actor.opacity(std::time::Instant::now()) <= 0.
+                {
+                    return None;
+                }
+                let model = scene.npcs.actors.model(actor)?;
+                let pose = scene
+                    .npcs
+                    .actors
+                    .pose(actor, model, std::time::Instant::now());
+                let p = scene.map.project(pose.position);
+                let ground = [p[0] - camera[0], p[1] - camera[1] - pose.height];
+                let mut bounds = [
+                    f32::INFINITY,
+                    f32::INFINITY,
+                    f32::NEG_INFINITY,
+                    f32::NEG_INFINITY,
+                ];
+                for part in model.parts.iter().filter(|p| p.effect.is_none()) {
+                    for (p, _) in model.vertices(part, 0., pose.action, pose.facing, pose.progress)
+                    {
+                        bounds[0] = bounds[0].min(p[0]);
+                        bounds[1] = bounds[1].min(p[1]);
+                        bounds[2] = bounds[2].max(p[0]);
+                        bounds[3] = bounds[3].max(p[1]);
+                    }
+                }
+                (point[0] >= ground[0] + bounds[0]
+                    && point[0] <= ground[0] + bounds[2]
+                    && point[1] >= ground[1] + bounds[1]
+                    && point[1] <= ground[1] + bounds[3])
+                    .then_some((actor.spawn.identity, pose.position[0] + pose.position[1]))
+            })
+            .max_by(|a, b| a.1.total_cmp(&b.1))
+            .map(|(id, _)| id)
+    }
+    fn draw_actors(
+        &mut self,
+        assets: &mut Assets,
+        scene: Scene<'_>,
+        time: f32,
+        draws: &mut Vec<Draw>,
+    ) -> Result<()> {
+        let viewport = [self.config.width as f32, self.config.height as f32];
+        let camera = self.camera(scene.map, scene.player.position);
+        let stale: Vec<_> = self
+            .actor_labels
+            .keys()
+            .filter(|id| !scene.npcs.actors.records.contains_key(id))
+            .copied()
+            .collect();
+        for id in stale {
+            self.actor_labels.remove(&id);
+            self.textures.remove(&format!("@actor-label/{id}"));
+        }
+        let now = std::time::Instant::now();
+        for actor in scene.npcs.actors.records.values() {
+            let opacity = actor.opacity(now);
+            if opacity <= 0. {
+                continue;
+            }
+            let Some(model) = scene.npcs.actors.model(actor) else {
+                continue;
+            };
+            let pose = scene.npcs.actors.pose(actor, model, now);
+            let point = scene.map.project(pose.position);
+            let ground = [point[0] - camera[0], point[1] - camera[1] - pose.height];
+            if ground[0] < -512.
+                || ground[1] < -512.
+                || ground[0] > viewport[0] + 512.
+                || ground[1] > viewport[1] + 512.
+            {
+                continue;
+            }
+            let depth = pose.position[0] + pose.position[1];
+            if let Some(shadow) = self.textures.get("@shadow") {
+                let size = shadow.size.map(|n| n * 1.4 * model.display_scale);
+                let mut vertices = quad(
+                    [
+                        point[0] - camera[0] - size[0] * 0.5,
+                        point[1] - camera[1] - size[1] * 0.5,
+                    ],
+                    size,
+                    viewport,
+                );
+                for vertex in &mut vertices {
+                    vertex.opacity = opacity;
+                }
+                draws.push(Draw {
+                    texture: "@shadow".into(),
+                    vertices,
+                    depth_test: false,
+                    depth_group: 0,
+                    scissor: None,
+                    blend: Blend::Alpha,
+                    sort_depth: depth - 0.01,
+                });
+            }
+            let mut top = f32::INFINITY;
+            for part in &model.parts {
+                if part.opacity(time) <= 0. {
+                    continue;
+                }
+                self.texture(assets, &part.texture);
+                let vertices = model.vertices(part, time, pose.action, pose.facing, pose.progress);
+                for (p, _) in &vertices {
+                    top = top.min(p[1]);
+                }
+                draws.push(Draw {
+                    texture: part.texture.clone(),
+                    vertices: part
+                        .mesh
+                        .opaque_indices
+                        .iter()
+                        .chain(&part.mesh.alpha_indices)
+                        .map(|i| {
+                            let (p, uv) = vertices[*i as usize];
+                            Vertex {
+                                position: clip(
+                                    [ground[0] + p[0], ground[1] + p[1]],
+                                    (0.5 + p[2] * 0.0005).clamp(0.001, 0.999),
+                                    viewport,
+                                ),
+                                uv,
+                                opacity: part.opacity(time) * opacity,
+                            }
+                        })
+                        .collect(),
+                    depth_test: true,
+                    depth_group: u64::from(actor.spawn.identity),
+                    scissor: None,
+                    blend: part.effect.as_ref().map_or(Blend::Alpha, |e| e.blend),
+                    sort_depth: depth,
+                });
+            }
+            for effect in &model.particles {
+                self.texture(assets, &effect.texture);
+                let vertices = model
+                    .particle_vertices(effect, time, pose.action, pose.facing, pose.progress)
+                    .into_iter()
+                    .map(|(p, uv, particle_opacity)| Vertex {
+                        position: clip(
+                            [ground[0] + p[0], ground[1] + p[1]],
+                            (0.5 + p[2] * 0.0005).clamp(0.001, 0.999),
+                            viewport,
+                        ),
+                        uv,
+                        opacity: particle_opacity * opacity,
+                    })
+                    .collect();
+                draws.push(Draw {
+                    texture: effect.texture.clone(),
+                    vertices,
+                    depth_test: true,
+                    depth_group: u64::from(actor.spawn.identity),
+                    scissor: None,
+                    blend: effect.timing.blend,
+                    sort_depth: depth,
+                });
+            }
+            if !self.show_names || !top.is_finite() {
+                continue;
+            }
+            let name = actor.spawn.name();
+            let label = format!("@actor-label/{}", actor.spawn.identity);
+            let health = if actor.motion == sandbox_net::actors::Motion::Dead {
+                0
+            } else {
+                actor
+                    .attributes
+                    .get(&0)
+                    .copied()
+                    .unwrap_or(u64::from(actor.spawn.health))
+            };
+            let maximum = model.maximum_health;
+            let label_key = format!("{name}:{health}:{maximum}");
+            if self
+                .actor_labels
+                .get(&actor.spawn.identity)
+                .is_none_or(|old| *old != label_key)
+            {
+                self.upload(&label, crate::labels::actor_name(name, health, maximum)?);
+                self.actor_labels.insert(actor.spawn.identity, label_key);
+            }
+            draws.push(Draw {
+                texture: label,
+                vertices: quad(
+                    [ground[0] - 128., ground[1] + top - 36.],
+                    [256., 34.],
+                    viewport,
+                )
+                .into_iter()
+                .map(|mut vertex| {
+                    vertex.opacity *= opacity;
+                    vertex
+                })
+                .collect(),
+                depth_test: false,
+                depth_group: 0,
+                scissor: None,
+                blend: Blend::Alpha,
+                sort_depth: f32::INFINITY,
+            });
+        }
+        Ok(())
+    }
+    fn draw_combat(
+        &mut self,
+        assets: &mut Assets,
+        scene: Scene<'_>,
+        draws: &mut Vec<Draw>,
+    ) -> Result<()> {
+        let viewport = [self.config.width as f32, self.config.height as f32];
+        let camera = self.camera(scene.map, scene.player.position);
+        let mut labels = HashSet::new();
+        let mut numbers = Vec::new();
+        for (_, received, event) in scene.npcs.actors.events.iter().rev() {
+            let elapsed = received.elapsed().as_secs_f32();
+            match event {
+                sandbox_net::combat::Event::Interaction(p)
+                    if elapsed < 1. && [2, 25].contains(&p.kind) =>
+                {
+                    numbers.push((p.target, p.value, elapsed))
+                }
+                sandbox_net::combat::Event::Spell(p) if elapsed < 1. => numbers.extend(
+                    p.targets
+                        .iter()
+                        .take(16)
+                        .map(|(id, value, _)| (*id, *value, elapsed)),
+                ),
+                _ => {}
+            }
+        }
+        for (visual_index, visual) in scene.npcs.actors.visuals().into_iter().enumerate() {
+            let actor_id = visual.actor;
+            let elapsed = visual.started.elapsed().as_secs_f32() - visual.delay;
+            let (position, height) = if let Some(position) = visual.fixed_position {
+                (position, 0.)
+            } else if actor_id == scene.npcs.local_identity {
+                (scene.player.position, scene.player.height)
+            } else {
+                let Some(actor) = scene.npcs.actors.records.get(&actor_id) else {
+                    continue;
+                };
+                let Some(model) = scene.npcs.actors.model(actor) else {
+                    continue;
+                };
+                let pose = scene
+                    .npcs
+                    .actors
+                    .pose(actor, model, std::time::Instant::now());
+                (pose.position, pose.height)
+            };
+            let point = scene.map.project(position);
+            let ground = [
+                point[0] - camera[0] + visual.offset[0],
+                point[1] - camera[1] - height + visual.offset[1],
+            ];
+            let Some(effect) = scene.npcs.actors.effects.get(&visual.name) else {
+                continue;
+            };
+            let seconds = elapsed - effect.delay;
+            if seconds < 0. || !visual.looping && seconds >= effect.duration {
+                continue;
+            }
+            for batch in crate::world_effects::Model::sample_oriented(
+                &effect.parts,
+                &effect.particles,
+                seconds,
+                visual.looping,
+                visual.rotation,
+            ) {
+                self.texture(assets, &batch.texture);
+                draws.push(Draw {
+                    texture: batch.texture,
+                    vertices: batch
+                        .vertices
+                        .into_iter()
+                        .map(|(p, uv, opacity)| Vertex {
+                            position: clip(
+                                [ground[0] + p[0], ground[1] + p[1]],
+                                (0.5 + p[2] * 0.0005).clamp(0.001, 0.999),
+                                viewport,
+                            ),
+                            uv,
+                            opacity,
+                        })
+                        .collect(),
+                    depth_test: true,
+                    depth_group: (1u64 << 48) | visual_index as u64,
+                    scissor: None,
+                    blend: batch.blend,
+                    // Native role effects are their own drawing component;
+                    // intervening actors must not cover a target's hit effect.
+                    sort_depth: if visual.fixed_position.is_some() {
+                        position[0] + position[1]
+                    } else {
+                        f32::INFINITY
+                    },
+                });
+            }
+        }
+        for (target, value, elapsed) in numbers.into_iter().take(64) {
+            let position = if target == scene.npcs.local_identity {
+                scene.player.position
+            } else {
+                let Some(actor) = scene.npcs.actors.records.get(&target) else {
+                    continue;
+                };
+                actor.position.map(f32::from)
+            };
+            let name = format!("@damage/{value}");
+            if labels.insert(name.clone()) && !self.combat_labels.contains(&name) {
+                let mut label = image::RgbaImage::new(128, 32);
+                crate::labels::write_sized(
+                    &mut label,
+                    crate::labels::font()?.as_ref(),
+                    &value.to_string(),
+                    [2., 2.],
+                    20.,
+                    [255, 255, 255],
+                );
+                self.upload(&name, label);
+            }
+            let point = scene.map.project(position);
+            draws.push(Draw {
+                texture: name,
+                vertices: quad(
+                    [
+                        point[0] - camera[0] - 16.,
+                        point[1] - camera[1] - 80. - elapsed * 35.,
+                    ],
+                    [128., 32.],
+                    viewport,
+                ),
+                depth_test: false,
+                depth_group: 0,
+                scissor: None,
+                blend: Blend::Alpha,
+                sort_depth: f32::INFINITY,
+            });
+        }
+        for name in self.combat_labels.difference(&labels) {
+            self.textures.remove(name);
+        }
+        self.combat_labels = labels;
+        Ok(())
     }
     fn draw_npcs(
         &mut self,

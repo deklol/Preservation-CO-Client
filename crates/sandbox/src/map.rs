@@ -18,6 +18,17 @@ pub struct Map {
     pub sprites: Vec<Sprite>,
     pub extent: [f32; 2],
 }
+pub fn camera_origin(player: [f32; 2], extent: [f32; 2], viewport: [f32; 2]) -> [f32; 2] {
+    // Native map draw 0x481933 clamps its scroll rectangle before projection.
+    // The rewrite's coordinates are measured from the puzzle's top-left.
+    [0, 1].map(|axis| {
+        if extent[axis] >= viewport[axis] {
+            (player[axis] - viewport[axis] * 0.5).clamp(0., extent[axis] - viewport[axis])
+        } else {
+            (extent[axis] - viewport[axis]) * 0.5
+        }
+    })
+}
 impl Map {
     pub fn load(assets: &mut Assets, id: u32) -> Result<Self> {
         let catalog = GameMapCatalog::parse(&assets.read("ini/GameMap.dat")?)?;
@@ -164,4 +175,21 @@ fn frames(ani: &SectionCatalog, name: &str) -> Result<Vec<String>> {
                 .ok_or_else(|| format!("Missing {name}/Frame{i}").into())
         })
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn camera_stops_at_each_puzzle_edge_and_centers_small_maps() {
+        use super::camera_origin;
+        let size = [4096., 2048.];
+        let view = [1366., 768.];
+        assert_eq!(camera_origin([0., 0.], size, view), [0., 0.]);
+        assert_eq!(camera_origin(size, size, view), [2730., 1280.]);
+        assert_eq!(camera_origin([2000., 1000.], size, view), [1317., 616.]);
+        assert_eq!(
+            camera_origin([20., 100.], [512., 512.], [1024., 768.]),
+            [-256., -128.]
+        );
+    }
 }

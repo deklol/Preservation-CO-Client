@@ -211,10 +211,56 @@ pub fn npc_name(name: &str) -> Result<RgbaImage> {
     );
     Ok(image)
 }
+pub fn actor_name(name: &str, health: u64, maximum: u32) -> Result<RgbaImage> {
+    let font = font()?;
+    let mut image = RgbaImage::new(256, 34);
+    text(
+        &mut image,
+        &font,
+        &[(name, [255, 255, 255])],
+        [(256. - width(&font, name)) * 0.5, 0.],
+    );
+    actor_bar(&mut image, health, maximum);
+    Ok(image)
+}
+fn actor_bar(image: &mut RgbaImage, health: u64, maximum: u32) {
+    // The initial spawn is already an HP observation. No later attribute
+    // update is needed to show its bar. Unknown capacities stay unknown;
+    // an alive actor with missing catalog metadata has an unquantified full bar.
+    if health > 0 {
+        for y in 20..26 {
+            for x in 102..154 {
+                image.put_pixel(x, y, Rgba([0, 0, 0, 255]));
+            }
+        }
+        let fill = if maximum == 0 {
+            50
+        } else {
+            (50. * (health as f64 / f64::from(maximum)).clamp(0., 1.)).round() as u32
+        };
+        for y in 21..25 {
+            for x in 103..103 + fill {
+                image.put_pixel(x, y, Rgba([230, 0, 0, 255]));
+            }
+        }
+    }
+}
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn living_actor_bar_is_red_and_dead_actor_has_no_empty_black_bar() {
+        let mut alive = RgbaImage::new(256, 34);
+        actor_bar(&mut alive, 33, 33);
+        assert_eq!(alive.get_pixel(103, 21).0, [230, 0, 0, 255]);
+        let mut dead = RgbaImage::new(256, 34);
+        actor_bar(&mut dead, 0, 33);
+        assert_eq!(dead.get_pixel(103, 21).0, [0, 0, 0, 0]);
+        let mut unknown = RgbaImage::new(256, 34);
+        actor_bar(&mut unknown, 50000, 0);
+        assert_eq!(unknown.get_pixel(103, 21).0, [230, 0, 0, 255]);
+    }
 
     #[test]
     fn unavailable_fonts_are_not_rescanned_for_every_new_label() {

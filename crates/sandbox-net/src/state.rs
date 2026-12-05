@@ -4,6 +4,11 @@ use std::collections::BTreeMap;
 
 #[derive(Clone)]
 pub struct Snapshot {
+    /// Presentation clock only; expiry never changes received status flags.
+    pub xp_active_started: Option<std::time::Instant>,
+    pub xp_started: Option<std::time::Instant>,
+    pub proficiencies: Vec<crate::combat::Proficiency>,
+    pub skills: Vec<crate::combat::Skill>,
     pub guild: Option<crate::guild::Guild>,
     pub ground: Vec<crate::ground::Item>,
     pub messages: Vec<(u64, String)>,
@@ -16,8 +21,23 @@ pub struct Snapshot {
     pub items: Vec<packet::ItemInfo>,
     pub attribute_trailer: Vec<u8>,
 }
+impl Snapshot {
+    pub fn xp_ready(&self) -> bool {
+        self.attributes
+            .get(&26)
+            .is_some_and(|flags| flags & 16 != 0)
+            && self
+                .xp_started
+                .is_some_and(|start| start.elapsed() < std::time::Duration::from_secs(20))
+    }
+}
 #[derive(Default)]
 pub struct State {
+    xp_active_started: Option<std::time::Instant>,
+    xp_started: Option<std::time::Instant>,
+    xp_clear_sent: bool,
+    proficiencies: BTreeMap<u32, crate::combat::Proficiency>,
+    skills: BTreeMap<u16, crate::combat::Skill>,
     guild: Option<crate::guild::Guild>,
     ground: BTreeMap<u32, crate::ground::Item>,
     messages: Vec<(u64, String)>,
@@ -32,6 +52,29 @@ pub struct State {
     attribute_trailer: Vec<u8>,
 }
 impl State {
+    pub fn status_flags(&self) -> u64 {
+        self.attributes.get(&26).copied().unwrap_or(0)
+    }
+    pub fn expire_xp(&mut self, now: std::time::Instant) -> Option<packet::Action> {
+        if self.xp_clear_sent
+            || now.saturating_duration_since(self.xp_started?) < std::time::Duration::from_secs(20)
+        {
+            return None;
+        }
+        let identity = self.character.as_ref()?.identity;
+        self.xp_clear_sent = true;
+        self.xp_started = None;
+        self.revision = self.revision.wrapping_add(1);
+        Some(packet::Action {
+            timestamp: 0,
+            identity,
+            data: 0,
+            x: 0,
+            y: 0,
+            facing: 0,
+            subtype: 93,
+        })
+    }
     pub fn guild(&mut self, mut guild: crate::guild::Guild) {
         if let Some(previous) = &self.guild
             && previous.identity == guild.identity
@@ -178,6 +221,11 @@ impl State {
         Ok(())
     }
     pub fn initialize(&mut self, character: packet::UserInfo) -> Result<()> {
+        self.xp_started = None;
+        self.xp_active_started = None;
+        self.xp_clear_sent = false;
+        self.proficiencies.clear();
+        self.skills.clear();
         self.guild = None;
         self.ground.clear();
         self.messages.clear();
@@ -219,6 +267,10 @@ impl State {
     }
     pub fn snapshot(&self) -> Option<Snapshot> {
         Some(Snapshot {
+            xp_started: self.xp_started,
+            xp_active_started: self.xp_active_started,
+            proficiencies: self.proficiencies.values().cloned().collect(),
+            skills: self.skills.values().cloned().collect(),
             guild: self.guild.clone(),
             ground: self.ground.values().cloned().collect(),
             messages: self.messages.clone(),
@@ -237,6 +289,60 @@ impl State {
             None
         } else {
             self.snapshot()
+        }
+    }
+    pub fn skill(&mut self, skill: crate::combat::Skill) -> Result<()> {
+        if self.skills.len() >= 256 && !self.skills.contains_key(&skill.identity) {
+            return Err("Too many learned skills".into());
+        }
+        if self.skills.get(&skill.identity) != Some(&skill) {
+            self.skills.insert(skill.identity, skill);
+            self.revision = self.revision.wrapping_add(1);
+        }
+        Ok(())
+    }
+    pub fn proficiency(&mut self, p: crate::combat::Proficiency) -> Result<()> {
+        if self.proficiencies.len() >= 128 && !self.proficiencies.contains_key(&p.identity) {
+            return Err("Too many proficiencies".into());
+        }
+        if self.proficiencies.get(&p.identity) != Some(&p) {
+            self.proficiencies.insert(p.identity, p);
+            self.revision = self.revision.wrapping_add(1);
+        }
+        Ok(())
+    }
+    pub fn forget(&mut self, action: packet::Action) {
+        if self
+            .character
+            .as_ref()
+            .is_none_or(|c| c.identity != action.identity)
+        {
+            return;
+        }
+        let changed = match action.subtype {
+            109 => u16::try_from(action.data)
+                .ok()
+                .is_some_and(|id| self.skills.remove(&id).is_some()),
+            110 => self.proficiencies.remove(&action.data).is_some(),
+            _ => false,
+        };
+        if changed {
+            self.revision = self.revision.wrapping_add(1);
+        }
+    }
+    pub fn combat(&mut self, p: &crate::combat::Interaction) {
+        if p.kind == 14
+            && self
+                .character
+                .as_ref()
+                .is_some_and(|c| c.identity == p.target)
+        {
+            self.attributes.insert(0, 0);
+            if let Some(character) = &mut self.character {
+                character.health = 0;
+                character.raw[60..62].fill(0);
+            }
+            self.revision = self.revision.wrapping_add(1);
         }
     }
     pub fn nobility(&mut self, bytes: &[u8]) -> Result<()> {
@@ -333,6 +439,21 @@ impl State {
             if self.attributes.get(&kind) == Some(&value) {
                 continue;
             }
+            if kind == 26 {
+                let mask = 0x840000;
+                let previous = self.status_flags() & mask;
+                let current = value & mask;
+                if current == 0 {
+                    self.xp_active_started = None;
+                } else if previous != current {
+                    self.xp_active_started = Some(std::time::Instant::now());
+                }
+                let ready = value & 16 != 0;
+                if !ready || self.attributes.get(&26).is_none_or(|old| old & 16 == 0) {
+                    self.xp_started = ready.then(std::time::Instant::now);
+                    self.xp_clear_sent = false;
+                }
+            }
             self.attributes.insert(kind, value);
             self.revision = self.revision.wrapping_add(1);
             if [7, 12, 27].contains(&kind) {
@@ -383,6 +504,136 @@ pub fn decode(bytes: &[u8]) -> Result<Batch> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn xp_timeout_sends_one_native_clear_and_preserves_received_flags() {
+        let mut state = State::default();
+        state
+            .initialize(packet::UserInfo {
+                identity: 42,
+                name: "Fixture".into(),
+                mate: String::new(),
+                lookface: 1003,
+                level: 130,
+                profession: 15,
+                hair: 0,
+                health: 100,
+                raw: vec![0; 75],
+            })
+            .unwrap();
+        let mut bytes = vec![0; 36];
+        bytes[..2].copy_from_slice(&36u16.to_le_bytes());
+        bytes[2..4].copy_from_slice(&1017u16.to_le_bytes());
+        bytes[4..8].copy_from_slice(&42u32.to_le_bytes());
+        bytes[8..12].copy_from_slice(&1u32.to_le_bytes());
+        bytes[12..16].copy_from_slice(&26u32.to_le_bytes());
+        bytes[16..24].copy_from_slice(&16u64.to_le_bytes());
+        state.receive(&bytes).unwrap();
+        let start = state.xp_started.unwrap();
+        assert!(state.snapshot().unwrap().xp_ready());
+        state.receive(&bytes).unwrap();
+        assert_eq!(state.xp_started, Some(start));
+        assert!(
+            state
+                .expire_xp(start + std::time::Duration::from_millis(19999))
+                .is_none()
+        );
+        let clear = state
+            .expire_xp(start + std::time::Duration::from_secs(20))
+            .unwrap();
+        assert_eq!(
+            (clear.identity, clear.subtype, clear.data, clear.x, clear.y),
+            (42, 93, 0, 0, 0)
+        );
+        assert_eq!(state.attributes[&26], 16);
+        assert!(!state.snapshot().unwrap().xp_ready());
+        assert!(
+            state
+                .expire_xp(start + std::time::Duration::from_secs(40))
+                .is_none()
+        );
+        bytes[16..24].fill(0);
+        state.receive(&bytes).unwrap();
+        bytes[16..24].copy_from_slice(&16u64.to_le_bytes());
+        state.receive(&bytes).unwrap();
+        assert!(state.snapshot().unwrap().xp_ready());
+        assert!(!state.xp_clear_sent);
+        // A ready window can overlap a received active buff. Expiring the
+        // ready prompt must leave the separate active presentation clock alone.
+        bytes[16..24].copy_from_slice(&0x800010u64.to_le_bytes());
+        state.receive(&bytes).unwrap();
+        let active = state.snapshot().unwrap().xp_active_started.unwrap();
+        let ready = state.xp_started.unwrap();
+        assert!(
+            state
+                .expire_xp(ready + std::time::Duration::from_secs(20))
+                .is_some()
+        );
+        assert_eq!(state.snapshot().unwrap().xp_active_started, Some(active));
+        assert_eq!(state.status_flags(), 0x800010);
+        bytes[16..24].copy_from_slice(&0x800000u64.to_le_bytes());
+        state.receive(&bytes).unwrap();
+        let active = state.snapshot().unwrap().xp_active_started.unwrap();
+        state.receive(&bytes).unwrap();
+        assert_eq!(state.snapshot().unwrap().xp_active_started, Some(active));
+        // The ready-window timeout must never clear an active server buff.
+        assert!(
+            state
+                .expire_xp(active + std::time::Duration::from_secs(60))
+                .is_none()
+        );
+        assert_eq!(state.status_flags(), 0x800000);
+        bytes[16..24].fill(0);
+        state.receive(&bytes).unwrap();
+        assert!(state.snapshot().unwrap().xp_active_started.is_none());
+        bytes[16..24].copy_from_slice(&0x800000u64.to_le_bytes());
+        state.receive(&bytes).unwrap();
+        assert!(state.snapshot().unwrap().xp_active_started.is_some());
+        let character = state.snapshot().unwrap().character;
+        state.initialize(character).unwrap();
+        assert!(state.snapshot().unwrap().xp_active_started.is_none());
+    }
+    #[test]
+    fn removal_actions_cannot_remove_another_characters_skills() {
+        let mut state = State::default();
+        state
+            .initialize(packet::UserInfo {
+                identity: 42,
+                name: "Fixture".into(),
+                mate: String::new(),
+                lookface: 1003,
+                level: 1,
+                profession: 10,
+                hair: 0,
+                health: 100,
+                raw: vec![0; 75],
+            })
+            .unwrap();
+        state
+            .skill(crate::combat::Skill {
+                identity: 1115,
+                level: 0,
+                experience: 0,
+                raw: [0; 12],
+            })
+            .unwrap();
+        let mut action = packet::Action {
+            timestamp: 0,
+            identity: 43,
+            data: 1115,
+            x: 0,
+            y: 0,
+            facing: 0,
+            subtype: 109,
+        };
+        state.forget(action);
+        assert_eq!(state.snapshot().unwrap().skills.len(), 1);
+        action.identity = 42;
+        state.forget(action);
+        assert!(state.snapshot().unwrap().skills.is_empty());
+        let revision = state.revision;
+        state.forget(action);
+        assert_eq!(state.revision, revision);
+    }
     #[test]
     fn ground_lifecycle_and_server_messages_are_bounded_and_coalesced() {
         let mut s = State::default();

@@ -2,6 +2,7 @@
 // Source: @digitalm1nd on x.com / _dek on Discord — Preservation Conquer project — https://discord.gg/CvKPXEHYRY
 mod account_history;
 mod action;
+mod actors;
 mod assets;
 mod audio;
 mod character;
@@ -44,6 +45,7 @@ mod world_effects;
 mod world_handoff;
 mod world_info;
 mod world_ui;
+mod xp_timer;
 use action::Action;
 use assets::{Assets, Result};
 use std::{
@@ -127,6 +129,7 @@ struct App {
     queued_jump: Option<[i32; 2]>,
     online_goal: Option<([i32; 2], bool, bool)>,
     pending_pickup: Option<pickup::Intent>,
+    pending_attack: Option<(u32, u32, u64, Instant, bool, bool)>,
     movement_epoch: u64,
 }
 impl ApplicationHandler for App {
@@ -208,6 +211,9 @@ impl ApplicationHandler for App {
                 }
             }
             WindowEvent::CursorMoved { position, .. } => {
+                if let Some(cursors) = &mut self.cursors {
+                    cursors.invalidate();
+                }
                 self.cursor = [position.x as f32, position.y as f32];
                 let viewport = self.viewport();
                 if self.front.page == frontend::Page::World && !self.front.has_modal() {
@@ -283,6 +289,9 @@ impl ApplicationHandler for App {
             }
             WindowEvent::ModifiersChanged(modifiers) => self.modifiers = modifiers.state(),
             WindowEvent::Focused(focused) => {
+                if let Some(cursors) = &mut self.cursors {
+                    cursors.invalidate();
+                }
                 self.focused = focused;
                 self.last = Instant::now();
                 self.next_redraw = self.last;
@@ -343,7 +352,71 @@ impl ApplicationHandler for App {
                 {
                     return;
                 }
+                if self.front.online
+                    && !self.world_ui.contains(self.cursor, self.viewport())
+                    && let Some(skill) = self.world_ui.selected_skill
+                    && let (Some(renderer), Some(session)) = (&self.renderer, &self.session)
+                    && !renderer.minimap_contains(self.cursor)
+                {
+                    if let Some(status) = session.status(None)
+                        && !self.world_ui.skill_enabled_for(&status, skill)
+                    {
+                        self.world_ui.update(status);
+                        return;
+                    }
+                    let scene = renderer::Scene {
+                        map: &self.map,
+                        character: &self.character,
+                        player: &self.player.pose(),
+                        npcs: &self.npcs,
+                    };
+                    let target = renderer.actor_at(scene, self.cursor).unwrap_or(0);
+                    let cursor = renderer.unzoom_cursor(self.cursor);
+                    let camera = renderer.camera(&self.map, self.player.pose().position);
+                    let p = self
+                        .map
+                        .unproject([cursor[0] + camera[0], cursor[1] + camera[1]])
+                        .map(|n| n.round() as i32);
+                    if let (Ok(x), Ok(y)) = (u16::try_from(p[0]), u16::try_from(p[1])) {
+                        self.held = false;
+                        self.online_goal = None;
+                        self.pending_pickup = None;
+                        self.queued_jump = None;
+                        self.pending_attack = None;
+                        session.stop();
+                        let result = session
+                            .movement()
+                            .ok_or_else(|| -> Box<dyn std::error::Error> {
+                                "World is not ready".into()
+                            })
+                            .and_then(|movement| {
+                                self.world_ui.cast_target(
+                                    skill,
+                                    (movement.identity, movement.destination()),
+                                    self.npcs
+                                        .actors
+                                        .records
+                                        .get(&target)
+                                        .map(|a| (target, a.position)),
+                                    [x, y],
+                                )
+                            })
+                            .and_then(|(target, position)| session.cast(skill, target, position));
+                        if let Err(error) = result {
+                            if let Some(status) = session.status(None)
+                                && !self.world_ui.skill_enabled_for(&status, skill)
+                            {
+                                self.world_ui.update(status);
+                                return;
+                            }
+                            self.front.notice = Some(error.to_string());
+                            self.front.edited();
+                        }
+                    }
+                    return;
+                }
                 let command = self.world_ui.right_click(self.cursor, self.viewport());
+                self.pending_attack = None;
                 self.held = false;
                 self.world_ui_command(command, event_loop);
             }
@@ -354,6 +427,9 @@ impl ApplicationHandler for App {
             } => {
                 if state == ElementState::Released {
                     self.held = false;
+                }
+                if state == ElementState::Pressed {
+                    self.cancel_attack_intent();
                 }
                 if !self.focused {
                     return;
@@ -462,6 +538,39 @@ impl ApplicationHandler for App {
                 if state == ElementState::Pressed && self.modifiers.shift_key() {
                     self.held = false;
                     self.move_cursor();
+                    return;
+                }
+                if state == ElementState::Pressed
+                    && self.front.online
+                    && let Some(target) = self.renderer.as_ref().and_then(|r| {
+                        r.actor_at(
+                            renderer::Scene {
+                                map: &self.map,
+                                character: &self.character,
+                                player: &self.player.pose(),
+                                npcs: &self.npcs,
+                            },
+                            self.cursor,
+                        )
+                    })
+                {
+                    self.held = false;
+                    self.online_goal = None;
+                    self.pending_pickup = None;
+                    self.queued_jump = None;
+                    if let Some(session) = &self.session {
+                        session.stop();
+                        if let Some(m) = session.movement() {
+                            self.pending_attack = Some((
+                                target,
+                                m.location.map,
+                                m.epoch,
+                                Instant::now(),
+                                self.modifiers.control_key(),
+                                false,
+                            ));
+                        }
+                    }
                     return;
                 }
                 if state == ElementState::Pressed
@@ -704,6 +813,7 @@ impl ApplicationHandler for App {
                         self.pending_pickup = None;
                     }
                     PhysicalKey::Code(KeyCode::Space) => {
+                        self.pending_attack = None;
                         self.held = false;
                         self.queued_jump = None;
                         self.player.stop();
@@ -1010,6 +1120,7 @@ impl ApplicationHandler for App {
                 return;
             }
         }
+        self.update_attack();
         self.update_interactions();
         self.frontend_audio
             .update(self.audio.as_ref().and_then(|a| a.mixer()), &self.front);
@@ -1093,6 +1204,7 @@ impl App {
         )
     }
     fn world_ui_command(&mut self, command: world_ui::Command, event_loop: &ActiveEventLoop) {
+        self.cancel_attack_intent();
         if self.world_ui.modal()
             || matches!(
                 &command,
@@ -1109,6 +1221,16 @@ impl App {
             }
         }
         match command {
+            world_ui::Command::CastSelf(skill) => {
+                if let Some(session) = &self.session
+                    && let Some(m) = session.movement()
+                    && let Some(status) = session.status(None)
+                    && self.world_ui.skill_enabled_for(&status, skill)
+                    && let Err(error) = session.cast(skill, m.identity, m.destination())
+                {
+                    eprintln!("Skill activation: {error}");
+                }
+            }
             world_ui::Command::Purchase {
                 revision,
                 npc,
@@ -1815,6 +1937,9 @@ impl App {
                     self.map = world.map;
                     self.character = world.character;
                     self.player = world.player;
+                    if let Some(audio) = &mut self.audio {
+                        audio.reset_combat();
+                    }
                     self.previous_pose = self.player.pose();
                     self.initial_spawn = self.player.cell();
                     self.held = false;
@@ -1955,6 +2080,195 @@ impl App {
         }
         Ok(())
     }
+    fn cancel_attack_intent(&mut self) {
+        let approaching = self
+            .pending_attack
+            .take()
+            .is_some_and(|(_, _, _, _, _, engaged)| !engaged);
+        if let Some(session) = &self.session {
+            if approaching {
+                // Stop future chase steps; the last committed step can finish.
+                self.online_goal = None;
+                self.held = false;
+                session.stop();
+            } else {
+                session.cancel_attack();
+            }
+        }
+        // Do not clear combat presentation events or reset their animation clock.
+        // Cancelling an intent never truncates the accepted attack's finite clip.
+    }
+    fn attack_animating(&self) -> bool {
+        if self.session.as_ref().is_some_and(|s| s.attack_busy()) {
+            return true;
+        }
+        self.npcs
+            .actors
+            .events
+            .iter()
+            .rev()
+            .find_map(|(_, received, event)| {
+                if let sandbox_net::combat::Event::AttackStarted(p) = event
+                    && p.actor == self.npcs.local_identity
+                {
+                    Some(
+                        received.elapsed()
+                            < sandbox_net::combat::attack_duration(
+                                self.character.duration(Action::Attack),
+                                self.npcs.actors.local_flags,
+                            ),
+                    )
+                } else {
+                    None
+                }
+            })
+            .unwrap_or(false)
+    }
+    fn update_attack(&mut self) {
+        if !self.attack_animating()
+            && self
+                .session
+                .as_ref()
+                .and_then(|s| s.movement())
+                .is_some_and(|m| m.step.is_none())
+            && let Some(target) = self.queued_jump.take()
+        {
+            self.move_online_to(target, true);
+        }
+        let Some((target, map, epoch, next, repeating, engaged)) = self.pending_attack else {
+            return;
+        };
+        if !self.focused
+            || !self.world_ready
+            || self.front.page != frontend::Page::World
+            || self.front.has_modal()
+            || self.world_ui.modal()
+        {
+            self.pending_attack = None;
+            return;
+        }
+        let Some(session) = &self.session else {
+            self.pending_attack = None;
+            return;
+        };
+        let Some(m) = session.movement() else {
+            self.pending_attack = None;
+            return;
+        };
+        let Some(actor) = self.npcs.actors.records.get(&target) else {
+            self.pending_attack = None;
+            return;
+        };
+        if (m.location.map, m.epoch) != (map, epoch)
+            || session.status(None).is_none_or(|s| {
+                s.attributes
+                    .get(&0)
+                    .copied()
+                    .unwrap_or(u64::from(s.character.health))
+                    == 0
+            })
+            || actor.motion == sandbox_net::actors::Motion::Dead
+            || actor
+                .attributes
+                .get(&0)
+                .copied()
+                .unwrap_or(u64::from(actor.spawn.health))
+                == 0
+        {
+            self.pending_attack = None;
+            session.cancel_attack();
+            return;
+        }
+        let from = m.destination();
+        let to = actor.position;
+        let distance = from[0].abs_diff(to[0]).max(from[1].abs_diff(to[1]));
+        if distance <= 1 {
+            if engaged {
+                return;
+            }
+            session.stop();
+            self.online_goal = None;
+            if m.step.is_none() && !self.player.moving() {
+                let _ = session.set_attack_clip(
+                    self.character
+                        .duration(Action::Attack)
+                        .clamp(Duration::from_millis(100), Duration::from_secs(5)),
+                );
+                let facing = u16::from(motion_math::direction_towards(
+                    from.map(f32::from),
+                    to.map(f32::from),
+                ));
+                if m.location.facing != facing {
+                    let _ = session.plan(sandbox_net::movement::Plan::Face {
+                        epoch: m.epoch,
+                        facing,
+                    });
+                }
+                self.pending_attack = repeating.then_some((target, map, epoch, next, true, true));
+                let request = if repeating {
+                    session.repeat_attack(
+                        target,
+                        self.character
+                            .duration(Action::Attack)
+                            .clamp(Duration::from_millis(100), Duration::from_secs(5)),
+                    )
+                } else {
+                    session.attack(target)
+                };
+                if let Err(error) = request {
+                    self.pending_attack = None;
+                    self.front.notice = Some(error.to_string());
+                    self.front.edited();
+                }
+            }
+            return;
+        }
+        if engaged {
+            session.cancel_attack();
+        }
+        if Instant::now() < next {
+            return;
+        }
+        let mut candidates: Vec<_> = sandbox_net::movement::DIRECTIONS
+            .into_iter()
+            .map(|delta| [i32::from(to[0]) + delta[0], i32::from(to[1]) + delta[1]])
+            .collect();
+        candidates.sort_by_key(|goal| {
+            goal[0].abs_diff(i32::from(from[0])) + goal[1].abs_diff(i32::from(from[1]))
+        });
+        let Some((goal, cells)) = candidates.into_iter().find_map(|goal| {
+            movement::network_route(&self.map, from, goal).map(|cells| (goal, cells))
+        }) else {
+            self.pending_attack = None;
+            return;
+        };
+        if self.online_goal != Some((goal, self.player.running, false)) {
+            match session.plan(sandbox_net::movement::Plan::Route {
+                epoch,
+                from,
+                cells,
+                running: self.player.running,
+                durations: self.character.step_durations(),
+            }) {
+                Ok(true) => self.online_goal = Some((goal, self.player.running, false)),
+                Ok(false) => return,
+                Err(error) => {
+                    self.pending_attack = None;
+                    self.front.notice = Some(error.to_string());
+                    self.front.edited();
+                    return;
+                }
+            }
+        }
+        self.pending_attack = Some((
+            target,
+            map,
+            epoch,
+            Instant::now() + Duration::from_millis(200),
+            repeating,
+            false,
+        ));
+    }
     fn update_interactions(&mut self) {
         if self.front.page != frontend::Page::World {
             return;
@@ -2079,9 +2393,41 @@ impl App {
         }
     }
     fn update_npcs(&mut self) {
+        if let Some(status) = &self.world_ui.status
+            && self.npcs.actors.learned != status.skills
+        {
+            self.npcs.actors.learned = status.skills.clone();
+        }
+        if self.npcs.actors.magic.is_none() {
+            self.npcs.actors.magic = Some(self.world_ui.magic.clone());
+        }
+        if self.npcs.actors.status_catalog.is_none() {
+            self.npcs.actors.status_catalog = Some(self.world_ui.status_effects.clone());
+        }
         if let Some(session) = &self.session {
+            self.npcs.local_identity = session.movement().map_or(0, |s| s.identity);
             if let Some(snapshot) = session.npcs(self.npcs.revision) {
                 self.npcs.replace(snapshot);
+            }
+            let flags = self
+                .world_ui
+                .status
+                .as_ref()
+                .and_then(|s| s.attributes.get(&26))
+                .copied()
+                .unwrap_or(0);
+            self.npcs
+                .actors
+                .sync_status(self.npcs.local_identity, flags);
+            if self.world_ready
+                && self.front.page == frontend::Page::World
+                && let Some(audio) = &mut self.audio
+            {
+                audio.combat(
+                    &self.npcs.actors.events,
+                    self.npcs.local_identity,
+                    &self.npcs.actors,
+                );
             }
             if self.front.page == frontend::Page::World
                 || self.world_job.is_some()
@@ -2236,6 +2582,7 @@ impl App {
         }
     }
     fn move_cursor(&mut self) {
+        self.pending_attack = None;
         self.pending_pickup = None;
         if self.world_ui.contains(self.cursor, self.viewport()) {
             return;
@@ -2301,7 +2648,14 @@ impl App {
     }
     fn move_online_to(&mut self, target: [i32; 2], jump: bool) {
         self.pending_pickup = None;
+        if !jump {
+            self.queued_jump = None;
+        }
         if !self.world_ready {
+            return;
+        }
+        if jump && self.attack_animating() {
+            self.queued_jump = Some(target);
             return;
         }
         let goal = (target, self.player.running, jump);
@@ -2382,6 +2736,7 @@ fn run() -> Result<()> {
     let mut experimental_unicode = false;
     let mut check_unicode = None;
     let mut check_online_world = None;
+    let mut check_actor_assets = None;
     let mut check_world_ui = None;
     let mut check_online_warmup = None;
     let mut export_npc_dialog = None;
@@ -2437,6 +2792,11 @@ fn run() -> Result<()> {
                     args.next()
                         .ok_or("--check-login-intro requires a new directory")?,
                 ))
+            }
+            "--check-actor-assets" => {
+                let probe = PathBuf::from(args.next().ok_or("Missing actor probe")?);
+                let output = PathBuf::from(args.next().ok_or("Missing actor output directory")?);
+                check_actor_assets = Some((probe, output));
             }
             "--experimental-unicode" => experimental_unicode = true,
             "--check-unicode" => {
@@ -2498,7 +2858,7 @@ fn run() -> Result<()> {
                     "Experimental text: --experimental-unicode enables Arabic shaping, bidi, fallback fonts and emoji; --check-unicode <new-directory> exports local text/NPC fixtures. Legacy server encoding remains GBK."
                 );
                 println!(
-                    "You must supply your own Conquer Online 5065 installation.\nconquer-sandbox --assets <installation> [--online | --offline] [--server-catalog <file>] [--map 1002] [--spawn X Y] [--body 1..4] [--scene] [--ui-assets <directory>] [--preview-screens <new-directory>] [--check-assets] [--check-online-world <private-probe.json>] [--check-online-warmup <new-private-report.json>] [--check-world-ui <private-probe.json> <new-directory>]\nOnline is the default: real login and an initial server-backed character/map view; walking/running/jumping use the server; NPC dialogs and portal requests are enabled; silver shops, warehouse and inventory controls are enabled; other moving entities, combat and full gameplay remain pending. --offline enables the independent local login/creation/world preview; --offline --scene opens Twin City directly. --check-online-world checks recorded server snapshot assets without sockets, audio or GUI. --check-online-warmup runs an explicit loopback admin/Test[PM] window/GPU startup check, without movement or grants, and writes a new private-validation report. No bundled assets."
+                    "You must supply your own Conquer Online 5065 installation.\nconquer-sandbox --assets <installation> [--online | --offline] [--server-catalog <file>] [--map 1002] [--spawn X Y] [--body 1..4] [--scene] [--ui-assets <directory>] [--preview-screens <new-directory>] [--check-assets] [--check-online-world <private-probe.json>] [--check-actor-assets <private-probe.json> <new-directory>] [--check-online-warmup <new-private-report.json>] [--check-world-ui <private-probe.json> <new-directory>]\nOnline is the default: real login, server characters/maps, movement, NPC dialogs, portals, shops, warehouse and inventory. Native moving actors and initial attacks/learned-skill casting are implemented; full multiplayer combat, spells and death/revive remain unfinished. --offline enables the independent local login/creation/world preview; --offline --scene opens Twin City directly. --check-online-world and --check-actor-assets replay private captured assets without sockets or audio. --check-online-warmup runs an explicit loopback admin/Test[PM] window/GPU startup check, without movement or grants. No bundled assets."
                 );
                 return Ok(());
             }
@@ -2527,6 +2887,9 @@ fn run() -> Result<()> {
         unicode_text::enable(&root)?;
     }
     let mut assets = Assets::open(&root)?;
+    if let Some((probe, output)) = check_actor_assets {
+        return actors::check_assets(&mut assets, &probe, &output);
+    }
     if let Some(directory) = check_login_intro {
         return frontend_view::export_intro(&ui_root, &mut assets, &directory);
     }
@@ -2559,6 +2922,33 @@ fn run() -> Result<()> {
         for item in world.items {
             state.item(item)?;
         }
+        let captured: serde_json::Value = serde_json::from_slice(&std::fs::read(&input)?)?;
+        if let Some(skills) = captured["skills"].as_array() {
+            if skills.len() > 256 {
+                return Err("Too many captured skills".into());
+            }
+            for skill in skills {
+                // Visual reconstruction from observed fields; not a wire replay.
+                state.skill(sandbox_net::combat::Skill {
+                    identity: u16::try_from(
+                        skill["identity"]
+                            .as_u64()
+                            .ok_or("Missing captured skill ID")?,
+                    )?,
+                    level: u16::try_from(
+                        skill["level"]
+                            .as_u64()
+                            .ok_or("Missing captured skill level")?,
+                    )?,
+                    experience: u32::try_from(
+                        skill["experience"]
+                            .as_u64()
+                            .ok_or("Missing captured skill EXP")?,
+                    )?,
+                    raw: [0; 12],
+                })?;
+            }
+        }
         let status = state.snapshot().ok_or("Missing UI snapshot")?;
         let mut view = world_ui::View::load(&mut assets, root.join("nonpersistent-ui-check.json"))?;
         view.catalog
@@ -2579,6 +2969,11 @@ fn run() -> Result<()> {
         view.export_input_checks(&output, &character)?;
         view.export_interaction_checks(&output, &character)?;
         view.export_hotbar_checks(&mut assets, &output, &character)?;
+        view.export_skill_checks(&output, &character)?;
+        std::fs::write(
+            output.join("combat-audio.json"),
+            serde_json::to_vec_pretty(&audio::Prepared::load(&mut assets, &character)?.report())?,
+        )?;
         view.export_shop_checks(&mut assets, &output, &character)?;
         if unicode_text::enabled() {
             view.export_unicode(&character, &output)?;
@@ -2623,6 +3018,7 @@ fn run() -> Result<()> {
             serde_json::to_vec_pretty(&map_effects)?,
         )?;
         paperdoll::export_cool(&mut assets, &character, &output)?;
+        actors::export_pickup(&mut assets, &character, &output)?;
         cursors::export_pickup(&mut assets, &output)?;
         if let Some(status) = &view.status {
             std::fs::write(
@@ -3106,6 +3502,7 @@ fn run() -> Result<()> {
         queued_jump: None,
         online_goal: None,
         pending_pickup: None,
+        pending_attack: None,
         movement_epoch: 0,
     };
     if let Some(output) = check_online_warmup {

@@ -139,6 +139,10 @@ mod tests {
             raw: vec![0; 71],
         };
         let mut status = Snapshot {
+            xp_started: None,
+            xp_active_started: None,
+            skills: Vec::new(),
+            proficiencies: Vec::new(),
             guild: None,
             ground: Vec::new(),
             messages: Vec::new(),

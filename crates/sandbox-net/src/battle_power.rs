@@ -117,6 +117,10 @@ mod tests {
     use super::*;
     fn fixture() -> Snapshot {
         Snapshot {
+            xp_started: None,
+            xp_active_started: None,
+            proficiencies: Vec::new(),
+            skills: Vec::new(),
             guild: None,
             ground: Vec::new(),
             messages: Vec::new(),

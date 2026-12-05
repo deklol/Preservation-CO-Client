@@ -10,6 +10,10 @@ use sandbox_data::audio::{ActionSoundCatalog, ActionSoundKey};
 use std::{collections::HashMap, io::Cursor};
 
 pub struct MovementAudio {
+    pending_deaths: std::collections::VecDeque<(std::time::Instant, u32)>,
+    pending_sounds: std::collections::VecDeque<(std::time::Instant, String)>,
+    last_combat: Option<(std::time::Instant, u64)>,
+    last_attack: Option<(u32, std::time::Instant)>,
     volume: f32,
     device: Option<MixerDeviceSink>,
     paths: [Option<String>; Action::ALL.len()],
@@ -17,12 +21,20 @@ pub struct MovementAudio {
     voices: HashMap<String, rodio::Player>,
     last_action: Option<(Action, u64)>,
 }
+#[derive(Clone)]
 pub struct Prepared {
     paths: [Option<String>; Action::ALL.len()],
     clips: HashMap<String, SamplesBuffer>,
 }
 
 impl MovementAudio {
+    pub fn reset_combat(&mut self) {
+        self.pending_deaths.clear();
+        self.pending_sounds.clear();
+        self.last_combat = None;
+        self.last_attack = None;
+        self.voices.clear();
+    }
     pub fn mixer(&self) -> Option<&rodio::mixer::Mixer> {
         self.device.as_ref().map(|device| device.mixer())
     }
@@ -39,6 +51,10 @@ impl MovementAudio {
     pub fn load(assets: &mut Assets, character: &Character) -> Result<Self> {
         let prepared = Prepared::load(assets, character)?;
         Ok(Self {
+            pending_deaths: Default::default(),
+            pending_sounds: Default::default(),
+            last_combat: None,
+            last_attack: None,
             volume: 1.0,
             device: None,
             paths: prepared.paths,
@@ -49,6 +65,9 @@ impl MovementAudio {
     }
 }
 impl Prepared {
+    pub fn report(&self) -> serde_json::Value {
+        serde_json::json!({"deviceOpened":false,"cues":Action::ALL.into_iter().filter_map(|action|self.paths[action.index()].as_ref().map(|path|serde_json::json!({"action":action.catalog_id(),"path":path,"decoded":self.clips.contains_key(path),"seconds":self.clips.get(path).and_then(|c|c.total_duration()).map(|d|d.as_secs_f32())}))).collect::<Vec<_>>()})
+    }
     pub fn load(assets: &mut Assets, character: &Character) -> Result<Self> {
         let catalog = ActionSoundCatalog::parse(
             &assets.read("ini/sound.ini").unwrap_or_default(),
@@ -93,8 +112,107 @@ impl MovementAudio {
             return;
         }
         self.last_action = Some(action);
+        self.play_action(player.action);
+    }
+    pub fn combat(
+        &mut self,
+        events: &[(u64, std::time::Instant, sandbox_net::combat::Event)],
+        identity: u32,
+        actors: &crate::actors::Scene,
+    ) {
+        self.voices.retain(|_, voice| !voice.empty());
+        for (sequence, received, event) in events {
+            let key = (*received, *sequence);
+            if self.last_combat.is_some_and(|last| key <= last) {
+                continue;
+            }
+            self.last_combat = Some(key);
+            if let sandbox_net::combat::Event::Spell(p) = event
+                && received.elapsed() < std::time::Duration::from_secs(1)
+            {
+                for (path, delay) in actors.sound_cues(p.skill, p.level) {
+                    if self.pending_sounds.len() >= 32 {
+                        self.pending_sounds.pop_front();
+                    }
+                    self.pending_sounds
+                        .push_back((*received + std::time::Duration::from_secs_f32(delay), path));
+                }
+            }
+            if let sandbox_net::combat::Event::Interaction(p) = event
+                && p.kind == 14
+                && received.elapsed() < std::time::Duration::from_secs(1)
+            {
+                if self.pending_deaths.len() >= 32 {
+                    self.pending_deaths.pop_front();
+                }
+                self.pending_deaths
+                    .push_back((*received + std::time::Duration::from_millis(200), p.target));
+            }
+            let sandbox_net::combat::Event::AttackStarted(p) = event else {
+                continue;
+            };
+            if p.actor != identity
+                || ![2, 14, 25].contains(&p.kind)
+                || received.elapsed() > std::time::Duration::from_secs(1)
+            {
+                continue;
+            }
+            let paired_kill = p.kind == 14
+                && self.last_attack.is_some_and(|(target, time)| {
+                    target == p.target
+                        && received.saturating_duration_since(time)
+                            < std::time::Duration::from_secs(1)
+                });
+            if !paired_kill {
+                self.play_action(Action::Attack);
+            }
+            self.last_attack = Some((p.target, *received));
+        }
+        let mut waiting = std::collections::VecDeque::new();
+        while let Some((due, path)) = self.pending_sounds.pop_front() {
+            let now = std::time::Instant::now();
+            if now < due {
+                waiting.push_back((due, path));
+                continue;
+            }
+            if now.duration_since(due) > std::time::Duration::from_secs(2) {
+                continue;
+            }
+            if let Some(clip) = actors.effect_sounds.get(&path) {
+                if let Some(device) = &self.device {
+                    let voice = rodio::Player::connect_new(device.mixer());
+                    voice.set_volume(0.8 * self.volume);
+                    voice.append(clip.clone());
+                    self.voices.insert(path, voice);
+                }
+            } else {
+                waiting.push_back((due, path));
+            }
+        }
+        self.pending_sounds = waiting;
+        let mut deaths = std::collections::VecDeque::new();
+        while let Some((due, target)) = self.pending_deaths.pop_front() {
+            let now = std::time::Instant::now();
+            if now < due {
+                deaths.push_back((due, target));
+                continue;
+            }
+            if now.duration_since(due) > std::time::Duration::from_secs(2) {
+                continue;
+            }
+            if target == identity {
+                self.play_action(Action::Dead);
+            } else if let Some(sound) = actors.sound(target) {
+                self.play_prepared(sound, Action::Dead);
+            } else {
+                deaths.push_back((due, target));
+            }
+        }
+        self.pending_deaths = deaths;
+    }
+    fn play_action(&mut self, action: Action) {
         let Some(device) = &self.device else { return };
-        let Some(path) = &self.paths[player.action.index()] else {
+        let Some(path) = &self.paths[action.index()] else {
             return;
         };
         let Some(clip) = self.clips.get(path) else {
@@ -107,6 +225,19 @@ impl MovementAudio {
         voice.set_volume(0.8 * self.volume);
         voice.append(clip.clone());
         self.voices.insert(path.clone(), voice);
+    }
+    fn play_prepared(&mut self, prepared: &Prepared, action: Action) {
+        let Some(path) = &prepared.paths[action.index()] else {
+            return;
+        };
+        let Some(clip) = prepared.clips.get(path) else {
+            return;
+        };
+        let Some(device) = &self.device else { return };
+        let voice = rodio::Player::connect_new(device.mixer());
+        voice.set_volume(0.8 * self.volume);
+        voice.append(clip.clone());
+        self.voices.insert(format!("death/{path}"), voice);
     }
 
     pub fn check(&self) -> Result<()> {
