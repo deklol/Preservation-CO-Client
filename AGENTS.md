@@ -3,8 +3,49 @@
 These rules apply throughout this repository. Claude, Gemini and Cursor entry
 files import or point here; maintain shared instructions in this file.
 
+## Original behavior first
+
+- Before implementing or changing a game feature, use the repository's Docker
+  REA/rea-agents 7.0.0 tools to investigate how the original 5065 client and
+  supplied original server implement it. Read [the REA guide](docs/rea.md) and
+  existing feature evidence first. Reuse verified findings for the exact frozen
+  binaries where they already answer the question; do not repeat analysis solely
+  to satisfy this rule.
+- Check both sides: client presentation, input and timing, and server validation,
+  packet handling, state changes and responses. Follow relevant callers/callees,
+  cross-references and original asset/configuration mappings. If one side is not
+  applicable to a purely local feature, record why. Use repository-local original
+  files under assets/5065 and references/conquer/TQServer; emulator and 5721
+  sources are secondary comparison evidence, not authority for 5065 behavior.
+- Verify binary hashes before using native addresses. Record the relevant binary,
+  function addresses, packet fields, conditions and asset mappings in the feature
+  documentation; keep raw REA output and captures in ignored private-validation/.
+  Distinguish verified original behavior, observations, hypotheses and deliberate
+  compatibility workarounds. A missing packet in one session, failed search or
+  emulator implementation does not prove the original feature is absent.
+- Base the Rust implementation and regression cases on those findings before
+  guessing behavior or designing a replacement. Where evidence is incomplete,
+  state the gap and investigate the relevant original path before claiming parity.
+  Prefer static analysis before live sessions; retain the existing restrictions
+  on occupied accounts, VM interaction and player-state mutations. This rule
+  does not authorize new live experiments or require a Flash runtime in the rewrite.
+
 ## Project and scope
 
+- This project builds a native MMORPG game client for Conquer Online 5065.
+  Design features for a persistent, shared online world: multiple players,
+  server-owned characters and inventory, NPCs/monsters, combat, progression,
+  economy and social interactions. These are requirements to implement, not a
+  claim that all multiplayer systems already work.
+- Online gameplay is the primary product and acceptance target. The offline
+  preview, synthetic fixtures and headless replays are development/testing tools;
+  their success does not complete a server-backed feature. Implement applicable
+  requests, responses, entity lifecycles and synchronization as well as the UI.
+  Preserve server authority over gameplay outcomes; presentation/interpolation
+  must reconcile with server state and handle latency, corrections, disconnects
+  and map/session changes. Never substitute local grants, simulated opponents or
+  offline-only interactions for requested online functionality. Report the actual
+  online verification boundary and any remaining gaps for each feature.
 - Build a Rust rewrite matching the supplied Conquer Online 5065 behavior and
   appearance. Windows 11 x64 is primary; Linux targets are Debian, Ubuntu,
   Fedora, Arch and Bazzite. Keep wgpu/winit and prefer Rust for new logic/tools.

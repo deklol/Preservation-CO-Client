@@ -1,5 +1,13 @@
 # Coding agent workflow
 
+We are building a native MMORPG client for a persistent shared online world.
+Online gameplay is the primary acceptance target: features need the applicable
+server transactions, multiplayer/entity synchronization and authoritative state,
+alongside their presentation. Design for latency, corrections, disconnects and
+session/map changes. Offline previews and synthetic/headless checks support
+development; they do not establish that an online feature is complete. State
+what was verified against a server and what remains unsupported.
+
 Start with [AGENTS.md](../AGENTS.md), [the tool guide](tools.md) and
 [the audit and roadmap](5065-audit.md). The project is a Rust rewrite in progress;
 its executable now defaults to online login, with real compatibility transport
@@ -117,7 +125,14 @@ game runs in a native desktop session. Builds do not certify every distro.
    For original/rewrite comparisons, follow [the compatibility contract](compatibility-target.md)
    and verify the frozen installation with baseline.ps1 -Action Verify or
    bash scripts/linux/baseline.sh verify before recording a session.
-2. Use local reference copies to resolve format/protocol questions.
+2. Before implementing a feature or behavioral fix, follow AGENTS.md's
+   **Original behavior first** rule. Read existing verified evidence, then use
+   [Docker REA/rea-agents](rea.md) on the frozen original 5065 client and server
+   paths needed to establish input, presentation, timing, packets, validation and
+   state changes. Record why either side is inapplicable, if so. Verify hashes,
+   trace relevant callers/callees and original asset mappings, and document the
+   findings and remaining uncertainty. Emulator/5721 behavior is supporting
+   evidence; missing packets or failed searches do not prove native absence.
 3. Make a focused change and preserve unrelated work.
 4. Run the relevant platform checks. Rust behavioral changes need workspace
    tests; changes involving formats/movement need appropriate local asset checks.
@@ -134,6 +149,8 @@ utility validates canonical evidence, but does not certify its conclusions.
 ```text
 Read AGENTS.md and the agent/tool guides.
 Implement [one concrete task] in this workspace using containerized Rust tooling.
+First inspect existing evidence and use Docker REA on the original 5065 client
+and server to establish how this feature works; document findings and gaps.
 Use repository-local references and preserve unrelated edits.
 Done when [specific behavior and appropriate regression/asset check].
 Run relevant checks and report results without committing or pushing.
